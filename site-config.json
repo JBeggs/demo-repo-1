@@ -1,0 +1,114 @@
+{
+  "version": 1797151205831,
+  "configured": true,
+  "companyId": "102429a4-8a8e-4e3e-b5f7-0f1495c86659",
+  "companySlug": "fake-business-name",
+  "billingPlanId": "free",
+  "siteMode": "commerce",
+  "layout": "bold",
+  "headerVariant": "split",
+  "footerVariant": "standard",
+  "brandColor": "#2563EB",
+  "secondaryColor": "#38BDF8",
+  "pageContent": {
+    "about": {
+      "title": "About",
+      "heading": "About Fake Business Name",
+      "intro": "Fake Business Name focuses on Bakery & food. We deliver nationwide across South Africa."
+    },
+    "contact": {
+      "title": "Contact",
+      "heading": "Contact Fake Business Name",
+      "intro": "Questions, quotes, or orders — reach Fake Business Name directly. We serve customers across South Africa. Your next step: Get in touch."
+    },
+    "shop": {
+      "title": "Shop",
+      "heading": "Products from Fake Business Name",
+      "intro": "Browse Bakery & food from Fake Business Name. Ready to get in touch?"
+    }
+  },
+  "logoUrl": "/images/brand/logo.webp",
+  "siteIcons": {
+    "faviconUrl": "/images/brand/favicon.ico",
+    "iconUrl": "/images/brand/icon.png",
+    "appleTouchIconUrl": "/images/brand/apple-icon.png",
+    "icon192Url": "/images/brand/icon-192.png",
+    "icon512Url": "/images/brand/icon-512.png",
+    "manifestUrl": "/images/brand/site.webmanifest"
+  },
+  "name": "Fake Business Name",
+  "heroImageUrl": "/images/brand/hero-banner.webp",
+  "description": "Bakery & food",
+  "policyPages": {
+    "shipping": {
+      "body": "# Shipping\n\nWe ship orders from Fake Business Name. Delivery areas, timing, and any shipping fees are confirmed when you place your order.\n\nEmail: test@yourbusiness.co.za"
+    },
+    "returns": {
+      "body": "# Returns & exchanges\n\nIf something isn't right with your order from Fake Business Name, contact us and we'll work through returns or exchanges fairly.\n\nEmail: test@yourbusiness.co.za"
+    },
+    "faq": {
+      "body": "# Frequently asked questions\n\n**How do I place an order?**\nBrowse products, add items to your cart, and complete checkout or send your enquiry.\n\n**How can I reach Fake Business Name?**\nEmail: test@yourbusiness.co.za"
+    },
+    "privacy": {
+      "body": "# Privacy policy\n\nFake Business Name respects your privacy. We use contact and order details only to fulfil orders and respond to enquiries.\n\nEmail: test@yourbusiness.co.za"
+    },
+    "terms": {
+      "body": "# Terms of service\n\nBy using Fake Business Name's website you agree to these terms. Product descriptions and prices may change; we aim to keep information accurate.\n\nEmail: test@yourbusiness.co.za"
+    }
+  },
+  "about": "Fake Business Name focuses on Bakery & food. We deliver nationwide across South Africa.",
+  "contact": {
+    "email": "test@yourbusiness.co.za",
+    "phone": "",
+    "addressLine": "Online only — no street address"
+  },
+  "pageHeroes": {
+    "home": {
+      "imageUrl": "/images/brand/hero-banner.webp"
+    }
+  },
+  "storefront": {},
+  "social": {},
+  "productRefs": [],
+  "categoryId": "e867ac77-350f-4cbb-a82b-9839a766f774",
+  "publishedAt": "2026-12-13T08:40:05.831Z",
+  "deployId": "deploy-1797151205700",
+  "preferredLanguage": "en",
+  "preferredLanguageLabel": "English",
+  "commerce": {
+    "paymentProviders": [
+      "cash"
+    ],
+    "flatRateShippingZar": 0,
+    "collectionEnabled": true,
+    "courierGuyRates": false,
+    "onlineCheckoutEnabled": false,
+    "whatsappEmailEnquiriesEnabled": true
+  },
+  "seo": {
+    "ogImageUrl": "/images/brand/hero-banner.webp",
+    "noIndex": false
+  },
+  "integrations": {
+    "newsletterProvider": "backend"
+  },
+  "featureConsent": {
+    "whatsapp_email_enquiries": true,
+    "online_card_checkout": false,
+    "custom_domain": false,
+    "newsletter_signup": true,
+    "calcom_bookings": false,
+    "courier_guy_shipping": false,
+    "ai_assisted_edits": true,
+    "storefront_contact_form": true,
+    "storefront_about_page": true,
+    "storefront_shipping_page": true,
+    "storefront_returns_page": true,
+    "storefront_faq_page": true,
+    "storefront_privacy_page": true,
+    "storefront_terms_page": true,
+    "storefront_articles_promo": true,
+    "storefront_community_band": true,
+    "storefront_cookie_notice": true
+  }
+}

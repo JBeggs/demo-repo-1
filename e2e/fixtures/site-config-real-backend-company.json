@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "configured": true,
+  "companyId": "122e452e-10a8-4646-ae18-880935f0ce96",
+  "companySlug": "happy-chickens-1",
+  "billingPlanId": "grow",
+  "layout": "modern",
+  "siteMode": "commerce",
+  "brandColor": "#6366f1",
+  "secondaryColor": "#312e81",
+  "logoUrl": "",
+  "name": "E2E Production Tenant",
+  "tagline": "Real backend verification",
+  "description": "Launched tenant for superuser e2e against 3pillars.",
+  "contact": { "email": "e2e@example.com" },
+  "productRefs": [],
+  "featureConsent": {
+    "storefront_cookie_notice": true,
+    "ai_assisted_edits": true
+  },
+  "preferredLanguage": "en"
+}

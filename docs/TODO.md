@@ -1,0 +1,27 @@
+# Fix round TODO (`cursor/plan-product-limits-scroll-9e87`)
+
+- [x] **H1 (frontend)** Site reset 403: user message `Only the shop owner can request a reset.` + `debugError`; no `/v1/admin/tasks/` fallback; dashboard error state (not stuck loading).
+- [ ] **Blocked: H1 (backend)** `/v1/admin/tasks/owner/` superuser permission — `JBeggs/3pillars-backend` PR #15 (separate agent).
+- [x] **H2** `ai-client.ts` includes `error.cause` in thrown fetch failures.
+- [x] **H3** Site reset network errors carry real `cause` into `debugError`.
+- [x] **H4** Visible **Sign out** on `/owner`.
+- [x] **H5** `AI_USAGE_BACKEND` fails loudly on **AI routes** when unset on Vercel (`resolve-ai-usage` / `/api/ai/usage`); non-AI pages still load.
+- [x] **H6** GitHub Actions `workflow_dispatch` for `test:e2e:real-backend-owner`.
+- [x] **M1** Shopper forgot-password + mock e2e.
+- [x] **M2** Onboarding launch e2e: unlaunched `POST /api/onboarding/confirm` (mock publish) + owner re-publish spec.
+- [x] **M3** Platform change requests disabled on Vercel serverless with clear 503.
+- [x] **M4** Owner a11y: skip links, one `h1`, `@axe-core/playwright` on overview/settings/editor (serious/critical).
+- [x] **M5** Product upload e2e via dedicated mock upload route.
+- [x] **L1** Announcement dismiss helper + e2e.
+- [x] **L2** `verify:vercel-production` runs read-only fs check by default (`VERCEL_VERIFY_SKIP_READONLY=1` to opt out).
+- [x] **L3** Single real-backend Playwright config (`playwright.real-backend-owner.config.ts` removed).
+- [x] **L4** News e2e: renders articles + asserts `X-Company-Id` / `X-Company-Slug` on list fetch (e2e helper).
+- [x] **News tenant headers** Published article reads send slug/id from site config (not hardcoded Riverside).
+- [x] **Box verify (Dec 10)** O3 read-only reset-status; O3b dashboard 403 UI; O6/O7 no default AI spend (`E2E_ALLOW_AI_SPEND=1` for O6b); `/api/ai/usage` real errors; article list throws on backend failure; verify kills next server group.
+- [x] **AI refund (PR #16)** On AI failure after backend consume, POST `/v1/companies/me/ai-usage/refund/` once with consume amounts; refund errors surface in `debugError` (404 until backend deploys).
+- [x] **Pre-push fixes (Dec 10)** Box `7f151dc`: `/api/ai/usage` no default allowance on failure (R4); owner SEO suggest 400/403/503/404 use `ownerRouteErrorResponse` + `debugError`; onboarding refund via `/v1/onboarding/ai-usage/refund/` (same as owner path, no swallowed refund).
+- [x] **Onboarding AI refund** Failed onboarding metered calls refund on backend when `backendCommitted`; refund failure merged into `debugError`; unit test in `npm run test:ai-usage`.
+- [x] **News assist** `/api/owner/news/assist` no longer reserves/consumes AI (template-only); `news-assist-metering.test.ts`.
+- [x] **News list errors** `loadPublishedArticlesForDisplay` + `NewsArticlesLoadError` on storefront/news/blog callers; XML/search 503 bodies; mock e2e **(N2)** for list 500 (cookie-based force for multi-worker `next start`).
+- [ ] **Blocked: onboarding refund API** `POST /v1/onboarding/ai-usage/refund/` until `JBeggs/3pillars-backend` PR #16 deploys (404 is expected until then).
+- [x] **Final round (Dec 10)** Box `dba9601`/`75f828f`: article body from `/news/articles/{id}/`; `/sitemap.xml` route 503 on article-list failure; news force-error gated on `MOCK_API` + `E2E_TEST_HELPERS`; single-line news alert. Sitemap 503 on config/product failures + mock e2e **S1–S3**. Pushed to `site-builder-new` and merged to `site-builder-testing` `main`.

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "configured": false,
+  "companyId": "00000000-0000-4000-8000-000000000101",
+  "companySlug": "demo-bakery",
+  "billingPlanId": "free",
+  "layout": "modern",
+  "siteMode": "commerce",
+  "brandColor": "#6366f1",
+  "name": "Sunrise Bakery",
+  "description": "Not launched yet.",
+  "productRefs": [],
+  "preferredLanguage": "en"
+}

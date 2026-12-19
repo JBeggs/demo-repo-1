@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "configured": true,
+  "companyId": "00000000-0000-4000-8000-000000000101",
+  "companySlug": "demo-bakery",
+  "billingPlanId": "grow",
+  "layout": "modern",
+  "siteMode": "commerce",
+  "brandColor": "#6366f1",
+  "secondaryColor": "#312e81",
+  "logoUrl": "",
+  "name": "Sunrise Bakery",
+  "tagline": "Fresh every morning",
+  "description": "Artisan bread daily.",
+  "contact": {
+    "email": "hello@sunrise.test",
+    "phone": "+27 21 555 0100",
+    "addressLine": "12 Main Road, Cape Town"
+  },
+  "about": "We bake overnight and serve warm loaves every morning. Our dough rests for 24 hours before it hits the oven.",
+  "pageContent": {
+    "about": {
+      "heading": "About Sunrise Bakery",
+      "intro": "Neighbourhood sourdough, pastries, and seasonal treats — baked in small batches."
+    }
+  },
+  "storefront": {
+    "trustNotes": "Local ingredients where we can. No shortcuts on fermentation time.",
+    "contactHours": "Mon–Sat 7am–4pm, Sun 8am–1pm"
+  },
+  "commerce": {
+    "paymentProviders": ["cash"],
+    "flatRateShippingZar": 0,
+    "collectionEnabled": true,
+    "onlineCheckoutEnabled": false,
+    "whatsappEmailEnquiriesEnabled": true
+  },
+  "productRefs": [],
+  "featureConsent": {
+    "storefront_cookie_notice": true,
+    "ai_assisted_edits": true,
+    "storefront_contact_form": true,
+    "whatsapp_email_enquiries": true,
+    "storefront_about_page": true
+  },
+  "preferredLanguage": "en"
+}
