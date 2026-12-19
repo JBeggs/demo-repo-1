@@ -29,6 +29,16 @@ export function aiConfigured(): boolean {
   return Boolean(process.env.AI_API_KEY);
 }
 
+/**
+ * Throws a plain error naming the missing variable when AI_API_KEY is absent.
+ * Call this at the start of any Gemini chat path to fail loudly with no fallback.
+ */
+export function requireAiApiKey(): void {
+  if (!process.env.AI_API_KEY) {
+    throw new Error('AI_API_KEY is not configured');
+  }
+}
+
 /** Single path: AI_MODEL must be set explicitly (no fallback model name). */
 export function resolvedAiModel(): string {
   const model = process.env.AI_MODEL?.trim();

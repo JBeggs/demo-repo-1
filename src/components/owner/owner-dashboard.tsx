@@ -26,6 +26,7 @@ import { SuperuserStartOverControl } from '@/components/dashboard/superuser-star
 import { StorefrontOwnerNav } from '@/components/storefront/storefront-owner-nav';
 import { OwnerSignOutButton } from '@/components/storefront/owner-sign-out-button';
 import { ensurePrimaryContrastForWhiteText } from '@/lib/color/ensure-primary-contrast';
+import { OwnerSiteClone } from '@/components/owner/owner-site-clone';
 
 type Overview = {
   productCount: number;
@@ -35,9 +36,9 @@ type Overview = {
   brandColor: string;
 };
 
-type NavId = 'overview' | 'editor' | 'orders' | 'leads' | 'settings' | 'seo';
+type NavId = 'overview' | 'editor' | 'clone' | 'orders' | 'leads' | 'settings' | 'seo';
 
-const VALID_TABS: NavId[] = ['overview', 'editor', 'orders', 'leads', 'settings', 'seo'];
+const VALID_TABS: NavId[] = ['overview', 'editor', 'clone', 'orders', 'leads', 'settings', 'seo'];
 
 function parseOwnerTab(value: string | undefined): NavId {
   if (value && VALID_TABS.includes(value as NavId)) return value as NavId;
@@ -144,6 +145,17 @@ export function OwnerDashboard({
               <AiUsageWidget />
               <OwnerStatsCard />
             </>
+          )}
+          {nav === 'clone' && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-xl font-semibold text-[var(--foreground)]">Clone a site</h2>
+                <p className="mt-1 text-sm text-[var(--muted)]">
+                  Analyze a public website and launch a Cursor build to adapt it for your brand.
+                </p>
+              </div>
+              <OwnerSiteClone ownerHeaders={headers} />
+            </div>
           )}
           {nav === 'orders' && <OwnerOrdersPanel />}
           {nav === 'leads' && <OwnerLeadsPanel />}

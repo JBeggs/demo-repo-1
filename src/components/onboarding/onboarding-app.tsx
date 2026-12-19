@@ -230,7 +230,7 @@ function bootstrapFromLocal() {
   };
 }
 
-export function OnboardingApp({ walkthroughLang = 'en' }: { walkthroughLang?: ScriptedChatLang } = {}) {
+export function OnboardingApp({ walkthroughLang = 'en', onCloneSite }: { walkthroughLang?: ScriptedChatLang; onCloneSite?: () => void } = {}) {
   useOnboardingVisualViewport(true);
   const [clientReady, setClientReady] = useState(false);
   const [progressHydrated, setProgressHydrated] = useState(() => progressDemoActive());
@@ -1606,6 +1606,7 @@ export function OnboardingApp({ walkthroughLang = 'en' }: { walkthroughLang?: Sc
             chatLang={chatLang}
             siteLaunched={siteLaunched}
             onStartOver={() => void startOver()}
+            onCloneSite={onCloneSite}
           />
           <CardContent className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
             <div

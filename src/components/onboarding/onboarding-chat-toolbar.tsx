@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleHelp, Sparkles } from 'lucide-react';
+import { CircleHelp, Globe, Sparkles } from 'lucide-react';
 import { CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme/theme-toggle';
@@ -14,10 +14,12 @@ export function OnboardingChatToolbar({
   chatLang,
   siteLaunched,
   onStartOver,
+  onCloneSite,
 }: {
   chatLang: string;
   siteLaunched: boolean;
   onStartOver: () => void;
+  onCloneSite?: () => void;
 }) {
   const walkthrough = useWalkthroughControls();
   return (
@@ -58,6 +60,19 @@ export function OnboardingChatToolbar({
             ariaLabelLight={uiString(chatLang, 'themeToLight')}
             ariaLabelDark={uiString(chatLang, 'themeToDark')}
           />
+          {!siteLaunched && onCloneSite && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="hidden min-h-11 whitespace-nowrap gap-1.5 text-xs sm:inline-flex"
+              title="Clone an existing website as your starting point"
+              onClick={onCloneSite}
+            >
+              <Globe className="h-3.5 w-3.5" aria-hidden />
+              Clone a site
+            </Button>
+          )}
           {!siteLaunched && (
             <Button
               type="button"

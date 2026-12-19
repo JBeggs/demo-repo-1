@@ -1,4 +1,4 @@
-import { aiConfigured, chatCompletion } from './ai-client';
+import { aiConfigured, chatCompletion, requireAiApiKey } from './ai-client';
 import { ownerChangeSetSchema, type OwnerChangeSet } from './owner-change-schema';
 import {
   ownerChangeSetJsonSchemaText,
@@ -7,10 +7,10 @@ import {
 } from './owner-assistant-output';
 import type { SiteConfig } from '@/lib/site-config';
 import { ownerKeepOrReplaceSentence } from '@/lib/i18n/owner-assistant-copy';
-import { OWNER_QUICK_ACTIONS, OWNER_NO_AI_HINT } from '@/lib/owner/owner-editor-options';
+import { OWNER_QUICK_ACTIONS } from '@/lib/owner/owner-editor-options';
 import { ownerEditorAiProfile, ownerTabHasCustomAi, type OwnerAiCustomTab } from '@/lib/owner/owner-editor-ai-profile';
 import type { OwnerEditorTabId } from '@/lib/owner/owner-editor-tabs';
-import { ownerTabNoAiList, ownerTabPrompt } from './owner-tab-prompts';
+import { ownerTabPrompt } from './owner-tab-prompts';
 import type { AiEditReservation } from './ai-usage-store';
 
 /**
@@ -119,17 +119,9 @@ export async function proposeOwnerChanges(params: {
   }
 
   if (!aiConfigured()) {
-    const list = customTab
-      ? ownerTabNoAiList(customTab)
-      : OWNER_QUICK_ACTIONS.map((a) => `• ${a.label}: ${a.description}`).join('\n');
-    return {
-      reply: `${OWNER_NO_AI_HINT}\n\n${OWNER_OPTIONS_HINT}\n${list}`,
-      changeSet: null,
-      needsInfo: false,
-      hint: OWNER_OPTIONS_HINT,
-      quickReplies,
-      metered: false,
-    };
+    // Fail loudly — no silent fallback. The caller must check aiConfigured() first
+    // if it wants to surface a user-friendly message in a different way.
+    requireAiApiKey();
   }
 
   const actionList = OWNER_QUICK_ACTIONS.map((a) => `• ${a.label} — ${a.description}`).join('\n');

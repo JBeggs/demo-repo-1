@@ -7,6 +7,7 @@ import { useDocumentTitle } from '@/lib/onboarding/use-document-title';
 import { writeWalkthroughLangCookie } from '@/lib/onboarding/walkthrough-lang-cookie';
 import { wtString } from '@/lib/i18n/walkthrough-copy';
 import { WalkthroughControlsContext } from '@/components/onboarding/walkthrough-controls';
+import { OnboardingCloneSite } from '@/components/onboarding/onboarding-clone-site';
 import type { ScriptedChatLang } from '@/lib/i18n/scripted-chat-lang';
 import {
   markWalkthroughSeen,
@@ -19,7 +20,8 @@ import {
 type View =
   | { kind: 'pending' }
   | { kind: 'walkthrough'; mode: 'first-visit' | 'reopen' }
-  | { kind: 'wizard' };
+  | { kind: 'wizard' }
+  | { kind: 'clone' };
 
 /**
  * Unlaunched builder at "/": the first-visit walkthrough (show once, sb_walkthrough_v1),
@@ -101,6 +103,14 @@ export function OnboardingEntry() {
   const walkthroughOpen = view.kind === 'walkthrough';
   const mountWizard = view.kind === 'wizard' || (view.kind === 'walkthrough' && view.mode === 'reopen');
 
+  if (view.kind === 'clone') {
+    return (
+      <WalkthroughControlsContext.Provider value={controls}>
+        <OnboardingCloneSite onBack={() => setView({ kind: 'wizard' })} />
+      </WalkthroughControlsContext.Provider>
+    );
+  }
+
   return (
     <WalkthroughControlsContext.Provider value={controls}>
       {walkthroughOpen && view.kind === 'walkthrough' ? (
@@ -114,7 +124,10 @@ export function OnboardingEntry() {
       ) : null}
       {mountWizard ? (
         <div className={walkthroughOpen ? 'hidden' : 'contents'} data-testid="onboarding-wizard-host">
-          <OnboardingApp walkthroughLang={lang} />
+          <OnboardingApp
+            walkthroughLang={lang}
+            onCloneSite={() => setView({ kind: 'clone' })}
+          />
         </div>
       ) : null}
     </WalkthroughControlsContext.Provider>

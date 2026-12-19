@@ -2,6 +2,7 @@
 export type StorefrontOwnerNavId =
   | 'dashboard'
   | 'editor'
+  | 'clone'
   | 'products'
   | 'seo'
   | 'orders'
@@ -16,6 +17,7 @@ export const STOREFRONT_OWNER_PRIMARY_NAV: ReadonlyArray<{
 }> = [
   { id: 'dashboard', label: 'Dashboard', href: '/owner?tab=overview' },
   { id: 'editor', label: 'Edit site', href: '/owner?tab=editor' },
+  { id: 'clone', label: 'Clone a site', href: '/owner?tab=clone' },
   { id: 'products', label: 'Products', href: '/products' },
   { id: 'seo', label: 'SEO', href: '/owner?tab=seo' },
   { id: 'orders', label: 'Orders', href: '/owner?tab=orders' },
@@ -31,6 +33,8 @@ export function resolveStorefrontOwnerNavId(pathname: string, tab: string | null
     switch (tab) {
       case 'editor':
         return 'editor';
+      case 'clone':
+        return 'clone';
       case 'orders':
         return 'orders';
       case 'leads':

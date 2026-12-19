@@ -95,6 +95,14 @@ export async function POST(request: Request) {
         userMessage: err.message,
       });
     }
+    // Surface missing-env-var errors clearly (no silent fallback).
+    if (err instanceof Error && err.message === 'AI_API_KEY is not configured') {
+      return ownerRouteErrorResponse(err, {
+        status: 503,
+        code: 'ai_api_key_missing',
+        userMessage: 'AI_API_KEY is not configured',
+      });
+    }
     return ownerRouteErrorResponse(err, {
       status: 502,
       code: 'assistant_failed',
