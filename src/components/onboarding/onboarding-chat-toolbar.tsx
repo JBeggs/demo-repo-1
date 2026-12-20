@@ -14,11 +14,14 @@ export function OnboardingChatToolbar({
   chatLang,
   siteLaunched,
   onStartOver,
+  showCloneSite = false,
   onCloneSite,
 }: {
   chatLang: string;
   siteLaunched: boolean;
   onStartOver: () => void;
+  /** When false, desktop and mobile "Clone a site" controls are not rendered. */
+  showCloneSite?: boolean;
   onCloneSite?: () => void;
 }) {
   const walkthrough = useWalkthroughControls();
@@ -60,7 +63,7 @@ export function OnboardingChatToolbar({
             ariaLabelLight={uiString(chatLang, 'themeToLight')}
             ariaLabelDark={uiString(chatLang, 'themeToDark')}
           />
-          {!siteLaunched && onCloneSite && (
+          {!siteLaunched && showCloneSite && onCloneSite && (
             <>
               <Button
                 type="button"

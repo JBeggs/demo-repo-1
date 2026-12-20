@@ -12,4 +12,16 @@ describe('OnboardingChatToolbar mobile clone affordance', () => {
       /onCloneSite[\s\S]*className="hidden min-h-11 whitespace-nowrap gap-1\.5 text-xs sm:inline-flex"(?![\s\S]*onboarding-clone-site-mobile)/
     );
   });
+
+  it('only renders clone controls when showCloneSite is true and onCloneSite is set', () => {
+    const src = readFileSync('src/components/onboarding/onboarding-chat-toolbar.tsx', 'utf8');
+    assert.match(src, /showCloneSite\s*&&\s*onCloneSite/);
+    assert.match(src, /showCloneSite\s*=\s*false/);
+    assert.match(src, /data-testid="onboarding-clone-site-mobile"/);
+    assert.match(src, /data-testid="onboarding-clone-site"/);
+    const gatedBlock = src.match(
+      /\{!siteLaunched && showCloneSite && onCloneSite && \([\s\S]*?onboarding-clone-site-mobile[\s\S]*?onboarding-clone-site[\s\S]*?\)\s*\}/
+    );
+    assert.ok(gatedBlock, 'expected clone buttons inside showCloneSite gate');
+  });
 });
