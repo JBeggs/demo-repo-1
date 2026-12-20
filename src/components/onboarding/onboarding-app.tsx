@@ -136,10 +136,11 @@ import { useOnboardingChatScroll } from '@/lib/onboarding/use-onboarding-chat-sc
 import { scrollChatContainerToBottom } from '@/lib/onboarding/onboarding-chat-scroll';
 import { onboardingLaunchRequestPlan } from '@/lib/onboarding/onboarding-launch-client';
 import {
-  hasRequiredOnboardingDetails,
+  canOfferOnboardingSiteClone,
   onboardingCapturedDetailsFromState,
   type OnboardingCloneSiteCredentials,
 } from '@/lib/onboarding/onboarding-required-details';
+import { persistOwnerLaunchSessionForDashboard } from '@/lib/owner/owner-auth-tokens';
 import {
   applyImageUploadToState,
   imageUploadChatLabel,
@@ -167,7 +168,6 @@ import {
 import {
   clearOwnerLaunchSession,
   mergeOwnerLaunchSessionIntoState,
-  saveOwnerLaunchSession,
 } from '@/lib/onboarding/onboarding-owner-launch-session';
 import {
   OWNER_ACCOUNT_LAUNCH_REVIEW_FOCUS,
@@ -327,28 +327,42 @@ export function OnboardingApp({
   }, []);
   onboardingStateRef.current = state;
 
-  const showCloneSite = useMemo(() => hasRequiredOnboardingDetails(state), [state]);
+  const showCloneSite = useMemo(() => canOfferOnboardingSiteClone(state), [state]);
+  const syncOwnerLaunchSession = useCallback((partial: OnboardingState) => {
+    const merged = mergeOwnerLaunchSessionIntoState(partial);
+    const email = (merged.email || merged.contactEmail)?.trim();
+    if (!email || !merged.accessToken || !merged.backendCompanyId) return;
+    persistOwnerLaunchSessionForDashboard({
+      email,
+      accessToken: merged.accessToken,
+      refreshToken: merged.refreshToken,
+      backendCompanyId: merged.backendCompanyId,
+    });
+  }, []);
   const handleCloneSite = useCallback(() => {
     if (!onCloneSite) return;
-    const captured = onboardingCapturedDetailsFromState(state);
+    const launchReady = mergeOwnerLaunchSessionIntoState(state);
+    syncOwnerLaunchSession(launchReady);
+    const captured = onboardingCapturedDetailsFromState(launchReady);
     if (!captured) return;
-    const accountEmail = state.email?.trim();
+    const accountEmail = launchReady.email?.trim();
     if (!accountEmail) return;
-    const companyName = state.companyName?.trim();
+    const companyName = launchReady.companyName?.trim();
     if (!companyName) return;
-    const contactEmail = (state.contactEmail || state.email)?.trim();
+    const contactEmail = (launchReady.contactEmail || launchReady.email)?.trim();
     if (!contactEmail) return;
-    const password = state.password?.trim() || passwordDraft.trim() || undefined;
+    const password = launchReady.password?.trim() || passwordDraft.trim() || undefined;
     onCloneSite({
       captured,
       accountEmail,
       password,
-      firstName: state.firstName?.trim(),
-      lastName: state.lastName?.trim(),
+      firstName: launchReady.firstName?.trim(),
+      lastName: launchReady.lastName?.trim(),
       companyName,
       contactEmail,
+      wizardState: launchReady,
     });
-  }, [onCloneSite, passwordDraft, state]);
+  }, [onCloneSite, passwordDraft, state, syncOwnerLaunchSession]);
   const launchInFlightRef = useRef(false);
   const sendChatInFlight = useRef(false);
   const chatAbortRef = useRef<AbortController | null>(null);
@@ -1376,7 +1390,7 @@ export function OnboardingApp({
       const persistOwnerSession = (partial: Partial<OnboardingState>) => {
         const email = partial.email || launchState.email;
         if (!email || !partial.accessToken || !partial.backendCompanyId) return;
-        saveOwnerLaunchSession({
+        persistOwnerLaunchSessionForDashboard({
           email: email.trim(),
           accessToken: partial.accessToken,
           refreshToken: partial.refreshToken,
@@ -1516,6 +1530,8 @@ export function OnboardingApp({
           saveFlash={reviewSavedFlash}
           onLaunch={launch}
           onCheckAnswers={() => goToScreen('answer_review')}
+          showCloneSite={showCloneSite}
+          onCloneSite={onCloneSite ? handleCloneSite : undefined}
           launching={launching}
           error={error}
           errorDebug={errorDebug}

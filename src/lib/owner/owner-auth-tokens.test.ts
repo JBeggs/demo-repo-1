@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it, beforeEach } from 'node:test';
 import {
+  ownerLaunchSessionGrantsManageAccess,
   persistOwnerAuthTokens,
+  persistOwnerLaunchSessionForDashboard,
   readLegacyAuthTokens,
   readOwnerApiCredentials,
   readOwnerRefreshTokens,
 } from './owner-auth-tokens';
+import { getAuthSessionMeta } from '@/lib/auth-session';
 import { saveOwnerLaunchSession } from '@/lib/onboarding/onboarding-owner-launch-session';
 import { getCustomerTokens } from '@/lib/customer-auth/storage';
 
@@ -80,6 +83,34 @@ describe('owner auth tokens', () => {
     assert.equal(customer?.refresh, 'new-refresh');
     assert.equal(readLegacyAuthTokens()?.access, 'new-access');
     assert.equal(readOwnerRefreshTokens()?.access, 'new-access');
+  });
+
+  it('persistOwnerLaunchSessionForDashboard writes session, legacy keys, refresh, and auth_session_meta', () => {
+    persistOwnerLaunchSessionForDashboard({
+      email: 'owner@test.com',
+      accessToken: 'tok-a',
+      refreshToken: 'tok-r',
+      backendCompanyId: 'co-persist',
+    });
+    const creds = readOwnerApiCredentials();
+    assert.equal(creds.access, 'tok-a');
+    assert.equal(creds.companyId, 'co-persist');
+    assert.equal(readLegacyAuthTokens()?.access, 'tok-a');
+    assert.equal(readLegacyAuthTokens()?.refresh, 'tok-r');
+    assert.equal(localStorage.getItem('company_id'), 'co-persist');
+    const meta = getAuthSessionMeta();
+    assert.equal(meta?.isCompanyOwner, true);
+    assert.equal(ownerLaunchSessionGrantsManageAccess(), true);
+  });
+
+  it('persistOwnerLaunchSessionForDashboard omits empty refresh when not provided', () => {
+    persistOwnerLaunchSessionForDashboard({
+      email: 'owner@test.com',
+      accessToken: 'tok-only',
+      backendCompanyId: 'co-no-refresh',
+    });
+    assert.equal(readLegacyAuthTokens()?.access, 'tok-only');
+    assert.equal(readLegacyAuthTokens()?.refresh, '');
   });
 
   it('uses onboarding launch session when legacy keys are empty', () => {

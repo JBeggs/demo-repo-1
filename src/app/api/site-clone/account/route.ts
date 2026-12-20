@@ -56,7 +56,9 @@ export async function POST(request: Request) {
     return NextResponse.json({
       email,
       accessToken: owner.accessToken,
+      refreshToken: owner.refreshToken,
       companyId: owner.companyId,
+      companySlug: owner.company.slug,
       resumed: owner.resumed,
       emailVerificationPending: owner.emailVerificationPending ?? false,
     });

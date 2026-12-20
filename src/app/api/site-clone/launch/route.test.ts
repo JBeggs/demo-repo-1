@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { buildClonePrompt } from '@/lib/server/site-clone-launch-prompt';
 
 const MOCK_COMPANY_ID = '00000000-0000-4000-8000-000000000101';
 
@@ -54,4 +55,17 @@ test('POST /api/site-clone/launch passes first-setup auth and surfaces missing C
   const data = (await res.json()) as { error?: string; code?: string };
   assert.equal(data.code, 'cursor_env_missing');
   assert.match(data.error ?? '', /CURSOR_API_KEY/);
+});
+
+test('buildClonePrompt wires verified companyId and companySlug into the Cursor clone agent brief', () => {
+  const prompt = buildClonePrompt(
+    minimalBlueprint(),
+    'Use onboarding colours.',
+    'verified-co-id-99',
+    'riverside-bakery'
+  );
+  assert.match(prompt, /Company ID: verified-co-id-99/);
+  assert.match(prompt, /Company slug: riverside-bakery/);
+  assert.match(prompt, /"companyId": "verified-co-id-99"/);
+  assert.match(prompt, /"companySlug": "riverside-bakery"/);
 });
