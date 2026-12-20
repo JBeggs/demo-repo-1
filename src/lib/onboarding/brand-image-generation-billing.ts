@@ -22,6 +22,30 @@ export function isBrandImageFreeUsageKey(usageKey: string | undefined): boolean 
   return Boolean(usageKey?.startsWith('free:'));
 }
 
+type BrandImageUsageJob = {
+  chargesUsage?: boolean;
+  usageKey?: string;
+};
+
+/** Whether this cursor job should bill / show paid regeneration copy (usageKey wins when chargesUsage is omitted). */
+export function brandImageJobChargesUsage(job?: BrandImageUsageJob | null): boolean {
+  if (!job) return true;
+  if (job.chargesUsage === false) return false;
+  if (job.chargesUsage === true) return true;
+  if (isBrandImageFreeUsageKey(job.usageKey)) return false;
+  return Boolean(job.usageKey?.length);
+}
+
+export function brandImageGenerationDoneChargesUsage(params: {
+  chargesUsage?: boolean;
+  job?: BrandImageUsageJob;
+}): boolean {
+  if (params.chargesUsage === true || params.chargesUsage === false) {
+    return params.chargesUsage;
+  }
+  return brandImageJobChargesUsage(params.job);
+}
+
 export function markBrandImageGenerationCompleted(
   state: OnboardingState,
   kind: 'logo' | 'banner'

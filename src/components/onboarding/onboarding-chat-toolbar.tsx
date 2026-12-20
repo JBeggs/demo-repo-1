@@ -38,7 +38,8 @@ export function OnboardingChatToolbar({
             className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400 sm:h-5 sm:w-5"
             aria-hidden
           />
-          <span className="truncate">{uiString(chatLang, 'assistantTitle')}</span>
+          <span className="truncate sm:hidden">{uiString(chatLang, 'assistantTitleMobile')}</span>
+          <span className="hidden truncate sm:inline">{uiString(chatLang, 'assistantTitle')}</span>
         </CardTitle>
         <div className="flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
           {walkthrough && !siteLaunched ? (
@@ -56,7 +57,11 @@ export function OnboardingChatToolbar({
               <span className="hidden whitespace-nowrap sm:inline">{wtString(chatLang, 'reopen')}</span>
             </Button>
           ) : null}
-          <AiUsageRingLive language={chatLang} size="sm" className="max-[400px]:scale-90" />
+          <AiUsageRingLive
+            language={chatLang}
+            size="sm"
+            className="max-[400px]:[&_button]:min-h-11 max-[400px]:[&_button]:min-w-11 max-[400px]:[&_button]:justify-center"
+          />
           <ThemeToggle
             compact
             className="sm:h-auto sm:w-auto sm:p-2"

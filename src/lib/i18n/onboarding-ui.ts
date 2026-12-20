@@ -32,6 +32,7 @@ export type UiKey =
   | 'jumpReview'
   | 'collectedDetails'
   | 'assistantTitle'
+  | 'assistantTitleMobile'
   | 'assistantSubtitle'
   | 'inputPlaceholder'
   | 'placeholderOwnerEmail'
@@ -307,6 +308,7 @@ export const ONBOARDING_UI_KEYS: UiKey[] = [
   'jumpReview',
   'collectedDetails',
   'assistantTitle',
+  'assistantTitleMobile',
   'assistantSubtitle',
   'inputPlaceholder',
   'placeholderOwnerEmail',
@@ -574,6 +576,7 @@ export const ONBOARDING_UI_EN: Record<UiKey, string> = {
   jumpReview: 'Jump to review',
   collectedDetails: 'Collected details',
   assistantTitle: 'Site setup assistant',
+  assistantTitleMobile: 'Site setup',
   assistantSubtitle: 'Answer one question at a time — I will reply in your chosen language.',
   inputPlaceholder: 'Type your answer…',
   placeholderOwnerEmail: 'you@yourbusiness.co.za',
@@ -893,6 +896,7 @@ const af: Record<UiKey, string> = {
   jumpReview: 'Gaan na hersiening',
   collectedDetails: 'Versamelde besonderhede',
   assistantTitle: 'Werf-opstel assistent',
+  assistantTitleMobile: 'Werf-opstel',
   assistantSubtitle: 'Beantwoord een vraag op \'n slag — ek antwoord in Afrikaans.',
   inputPlaceholder: 'Tik jou antwoord…',
   placeholderOwnerEmail: 'jy@joubesigheid.co.za',
@@ -1212,6 +1216,7 @@ const zu: Record<UiKey, string> = {
   jumpReview: 'Yiya ekubuyekezeni',
   collectedDetails: 'Imininingwane eqoqiwe',
   assistantTitle: 'Umsizi wokwakha isayithi',
+  assistantTitleMobile: 'Ukusetha isayithi',
   assistantSubtitle: 'Phendula umbuzo owodwa — ngizophendula ngesiZulu.',
   inputPlaceholder: 'Thayipha impendulo…',
   placeholderOwnerEmail: 'wena@ibhizinisi.co.za',

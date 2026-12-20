@@ -51,4 +51,32 @@ describe('brand image API request bodies', () => {
     assert.equal(body.brandImageCursorJob?.agentId, 'a1');
     assert.ok(JSON.stringify(body).length < 500);
   });
+
+  it('start request includes brand image billing flags', () => {
+    const slim = stateForBrandImageStartRequest({
+      ...emptyOnboardingState(),
+      brandImageGenerationCompleted: { logo: true },
+      bannerDescribeRegenerate: true,
+    });
+    assert.deepEqual(slim.brandImageGenerationCompleted, { logo: true });
+    assert.equal(slim.bannerDescribeRegenerate, true);
+  });
+
+  it('status request preserves chargesUsage on the job', () => {
+    const body = stateForBrandImageStatusRequest({
+      ...emptyOnboardingState(),
+      brandImageCursorJob: {
+        kind: 'banner',
+        agentId: 'a1',
+        runId: 'r1',
+        fileStem: 'shop-abc',
+        modelUsed: 'composer-2.5',
+        startedAt: 1,
+        usageKey: 'free:banner',
+        chargesUsage: false,
+      },
+    });
+    assert.equal(body.brandImageCursorJob?.chargesUsage, false);
+    assert.equal(body.brandImageCursorJob?.usageKey, 'free:banner');
+  });
 });

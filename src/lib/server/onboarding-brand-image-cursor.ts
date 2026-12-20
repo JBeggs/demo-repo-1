@@ -234,7 +234,10 @@ export async function startOnboardingBrandImageCursorJob(params: {
       modelUsed: launched.modelUsed,
       startedAt: Date.now(),
       usageKey: params.usageKey,
-      chargesUsage: params.chargesUsage !== false,
+      chargesUsage:
+        params.chargesUsage === false || params.chargesUsage === true
+          ? params.chargesUsage
+          : !String(params.usageKey || '').startsWith('free:'),
     };
   } catch (err) {
     throw classifyCursorAgentCreateFailure(err);

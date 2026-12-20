@@ -3,7 +3,10 @@ import type { OnboardingBrandImageCursorJob } from './onboarding-brand-image-cur
 import { stateAfterBrandImages } from './onboarding-brand-image-cursor';
 import { packBrandImageCandidatesForClient } from './brand-image-candidate-pack';
 import { attachOnboardingResponseMeta } from './onboarding-api-response';
-import { brandImageGenerationPricingNote } from '@/lib/onboarding/brand-image-generation-billing';
+import {
+  brandImageGenerationDoneChargesUsage,
+  brandImageGenerationPricingNote,
+} from '@/lib/onboarding/brand-image-generation-billing';
 
 export async function onboardingBrandImageDoneJson(params: {
   kind: 'logo' | 'banner';
@@ -33,7 +36,10 @@ export async function onboardingBrandImageDoneJson(params: {
     brandImageCandidateSetId: packed.setId,
     pricingNote: brandImageGenerationPricingNote(
       state.chatLanguage,
-      params.chargesUsage ?? params.job?.chargesUsage !== false
+      brandImageGenerationDoneChargesUsage({
+        chargesUsage: params.chargesUsage,
+        job: params.job,
+      })
     ),
     state,
     ...params.extra,

@@ -3,6 +3,11 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 describe('OnboardingChatToolbar mobile clone affordance', () => {
+  it('shows a short assistant title on narrow viewports', () => {
+    const src = readFileSync('src/components/onboarding/onboarding-chat-toolbar.tsx', 'utf8');
+    assert.match(src, /assistantTitleMobile[\s\S]*sm:hidden/);
+    assert.match(src, /assistantTitle[\s\S]*hidden[\s\S]*sm:inline/);
+  });
   it('exposes Clone a site on narrow viewports with a dedicated mobile control', () => {
     const src = readFileSync('src/components/onboarding/onboarding-chat-toolbar.tsx', 'utf8');
     assert.match(src, /data-testid="onboarding-clone-site-mobile"[\s\S]*sm:hidden/);
