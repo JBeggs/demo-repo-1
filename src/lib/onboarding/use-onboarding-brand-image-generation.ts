@@ -11,7 +11,6 @@ import {
 import {
   activeBrandImageGenerationKind,
   brandImageGenerationStartedAt,
-  BRAND_IMAGE_GENERATION_TIMEOUT_MS,
   BRAND_IMAGE_POLL_INTERVAL_MS,
   clearBrandImageTransientsForKind,
 } from './brand-image-generation';
@@ -431,30 +430,6 @@ export function useOnboardingBrandImageGeneration({
     // once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (!activeBrandImageGenerationKind(state)) return;
-    const kind = activeBrandImageGenerationKind(state);
-    if (!kind) return;
-    const started = brandImageGenerationStartedAt(state) ?? Date.now();
-    const session = onboardingSessionRef.current;
-    const remaining = BRAND_IMAGE_GENERATION_TIMEOUT_MS - (Date.now() - started);
-    const id = window.setTimeout(
-      () =>
-        failBrandImageGenerationRef.current(kind, 'image_timeout', session, {
-          step: 'client_timeout',
-          code: 'image_timeout',
-          message: `Client wait exceeded ${BRAND_IMAGE_GENERATION_TIMEOUT_MS}ms`,
-        }),
-      Math.max(0, remaining)
-    );
-    return () => window.clearTimeout(id);
-  }, [
-    state.brandImageCursorJob?.runId,
-    state.pendingImageGeneration,
-    state.imageGenerationError,
-    state.brandImageGenerationStartedAt,
-  ]);
 
   useEffect(() => {
     const pending = state.pendingImageGeneration;

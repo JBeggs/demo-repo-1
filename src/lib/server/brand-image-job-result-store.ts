@@ -76,11 +76,3 @@ export async function clearBrandImageJobCache(
     // ignore
   }
 }
-
-export const BRAND_IMAGE_CLIENT_WAIT_MS = 90_000;
-
-export function brandImageJobPastClientWait(
-  job: Pick<OnboardingBrandImageCursorJob, 'startedAt'>
-): boolean {
-  return Date.now() - job.startedAt > BRAND_IMAGE_CLIENT_WAIT_MS;
-}

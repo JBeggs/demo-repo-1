@@ -1,7 +1,6 @@
 import type { OnboardingState } from './types';
 
-/** Hard stop for in-chat spinner; server uses the same budget. */
-export const BRAND_IMAGE_GENERATION_TIMEOUT_MS = 90_000;
+/** After this many ms in-flight, the UI may show a slow-generation hint (no hard stop). */
 export const BRAND_IMAGE_SLOW_HINT_MS = 20_000;
 export const BRAND_IMAGE_POLL_INTERVAL_MS = 4000;
 export function activeBrandImageGenerationKind(

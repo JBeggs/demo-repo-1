@@ -4,7 +4,6 @@ import {
   activeBrandImageGenerationKind,
   brandImageGenerationInFlight,
   brandImageGenerationStartedAt,
-  BRAND_IMAGE_GENERATION_TIMEOUT_MS,
   BRAND_IMAGE_SLOW_HINT_MS,
   clearBrandImageTransientsForKind,
   currentBrandingImageSlot,
@@ -83,9 +82,16 @@ describe('brand image generation UX helpers', () => {
     assert.equal(brandImageGenerationStartedAt(state), 99);
   });
 
-  it('uses sensible timeout budgets', () => {
-    assert.equal(BRAND_IMAGE_GENERATION_TIMEOUT_MS, 90_000);
+  it('exposes slow-hint timing without a client hard timeout', () => {
+    const genSrc = readFileSync('src/lib/onboarding/brand-image-generation.ts', 'utf8');
     assert.equal(BRAND_IMAGE_SLOW_HINT_MS, 20_000);
+    assert.ok(!genSrc.includes('BRAND_IMAGE_GENERATION_TIMEOUT_MS'));
+    const hook = readFileSync(
+      'src/lib/onboarding/use-onboarding-brand-image-generation.ts',
+      'utf8'
+    );
+    assert.ok(!hook.includes('client_timeout'));
+    assert.ok(!hook.includes('BRAND_IMAGE_GENERATION_TIMEOUT_MS'));
   });
 
   it('assistant wait copy precedes pricing note in logo generation turn', () => {
@@ -93,6 +99,7 @@ describe('brand image generation UX helpers', () => {
     const note = brandImageGenerationPricingNote('en', false);
     const combined = `${wait}\n\n${note}`;
     assert.ok(combined.startsWith('Generating your'));
+    assert.ok(!wait.includes('up to a minute'));
     assert.ok(combined.indexOf(wait) < combined.indexOf(note));
     assert.ok(note.includes('first logo'));
   });

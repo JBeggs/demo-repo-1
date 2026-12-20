@@ -7,8 +7,6 @@ import {
   shouldClearBrandImageJobBeforeStart,
   stripBrandImageFlightForLocalStorage,
 } from './brand-image-job-client';
-import { BRAND_IMAGE_GENERATION_TIMEOUT_MS } from './brand-image-generation';
-
 describe('brand image job client', () => {
   const job = {
     kind: 'logo' as const,
@@ -20,32 +18,21 @@ describe('brand image job client', () => {
     usageKey: 'k',
   };
 
-  it('detects stale cursor jobs', () => {
-    const now = 1_000 + BRAND_IMAGE_GENERATION_TIMEOUT_MS + 20_000;
-    assert.ok(brandImageCursorJobIsStale(job, now));
-    assert.ok(!brandImageCursorJobIsStale({ ...job, startedAt: now - 1000 }, now));
+  it('treats jobs as stale only when startedAt is missing', () => {
+    assert.equal(brandImageCursorJobIsStale(undefined), true);
+    assert.equal(brandImageCursorJobIsStale(job), false);
+    assert.equal(brandImageCursorJobIsStale({ ...job, startedAt: 0 }), true);
   });
 
-  it('clears stale or mismatched jobs before start', () => {
-    assert.ok(
-      shouldClearBrandImageJobBeforeStart('logo', {
-        ...job,
-        startedAt: Date.now() - BRAND_IMAGE_GENERATION_TIMEOUT_MS - 60_000,
-      })
-    );
+  it('clears mismatched jobs before start (not by age)', () => {
     assert.ok(shouldClearBrandImageJobBeforeStart('logo', { ...job, kind: 'banner' }));
-    assert.equal(
-      shouldClearBrandImageJobBeforeStart('logo', { ...job, startedAt: Date.now() }),
-      false
-    );
+    assert.equal(shouldClearBrandImageJobBeforeStart('logo', { ...job, startedAt: Date.now() }), false);
+    const oldStart = { ...job, startedAt: Date.now() - 24 * 60 * 60 * 1000 };
+    assert.equal(shouldClearBrandImageJobBeforeStart('logo', oldStart), false);
   });
 
-  it('does not block new start when job is stale', () => {
-    const stale = {
-      ...job,
-      startedAt: Date.now() - BRAND_IMAGE_GENERATION_TIMEOUT_MS - 60_000,
-    };
-    assert.equal(brandImageJobBlocksNewStart('logo', stale), false);
+  it('blocks new start only for non-stale same-kind jobs', () => {
+    assert.equal(brandImageJobBlocksNewStart('logo', { ...job, startedAt: undefined as unknown as number }), false);
     assert.equal(brandImageJobBlocksNewStart('logo', { ...job, startedAt: Date.now() }), true);
     assert.equal(brandImageJobBlocksNewStart('banner', { ...job, startedAt: Date.now() }), false);
   });
