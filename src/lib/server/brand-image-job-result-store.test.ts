@@ -3,12 +3,8 @@ import { describe, it, beforeEach, afterEach } from 'node:test';
 import { mkdtemp, rm } from 'fs/promises';
 import path from 'path';
 import os from 'os';
-import {
-  brandImageJobPastClientWait,
-  readBrandImageJobCache,
-  writeBrandImageJobCache,
-  BRAND_IMAGE_CLIENT_WAIT_MS,
-} from './brand-image-job-result-store';
+import { readBrandImageJobCache, writeBrandImageJobCache } from './brand-image-job-result-store';
+import { readFileSync } from 'node:fs';
 
 describe('brand image job cache', () => {
   let tmpDir: string;
@@ -52,11 +48,10 @@ describe('brand image job cache', () => {
     }
   });
 
-  it('detects client wait budget', () => {
-    assert.equal(brandImageJobPastClientWait({ startedAt: Date.now() }), false);
-    assert.equal(
-      brandImageJobPastClientWait({ startedAt: Date.now() - BRAND_IMAGE_CLIENT_WAIT_MS - 1 }),
-      true
-    );
+  it('does not enforce an artificial server client-wait cutoff', () => {
+    const storeSrc = readFileSync('src/lib/server/brand-image-job-result-store.ts', 'utf8');
+    const handlerSrc = readFileSync('src/lib/server/brand-image-status-handler.ts', 'utf8');
+    assert.ok(!storeSrc.includes('BRAND_IMAGE_CLIENT_WAIT_MS'));
+    assert.ok(!handlerSrc.includes('brandImageJobPastClientWait'));
   });
 });

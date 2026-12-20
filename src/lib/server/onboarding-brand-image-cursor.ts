@@ -29,8 +29,6 @@ import { logBrandImageFailure, type BrandImageFailureStep } from './brand-image-
 /** Repo folder name; Cursor artifact API also expects an `artifacts/` prefix for indexing. */
 export const BRAND_IMAGE_ARTIFACT_DIR = 'onboarding-brand';
 export const BRAND_IMAGE_ARTIFACT_STORAGE_PREFIX = `artifacts/${BRAND_IMAGE_ARTIFACT_DIR}`;
-export const BRAND_IMAGE_JOB_TIMEOUT_MS = 15 * 60 * 1000;
-
 export const BRAND_IMAGE_AGENT_NO_GIT_LINE =
   'Do NOT commit, push, or create branches or PRs; only save the listed run artifacts.';
 
@@ -255,24 +253,15 @@ export type BrandImageCursorPollResult =
 export async function pollOnboardingBrandImageCursorJob(
   job: OnboardingBrandImageCursorJob
 ): Promise<BrandImageCursorPollResult> {
-  if (Date.now() - job.startedAt > BRAND_IMAGE_JOB_TIMEOUT_MS) {
-    logBrandImageFailure('cursor_poll', {
-      kind: job.kind,
-      jobId: brandImageJobLogId(job),
-      runId: job.runId,
-      code: 'image_timeout',
-      message: 'Cursor run timed out',
-    });
-    return {
-      status: 'failed',
-      failureStep: 'cursor_poll',
-      error: new AiImageGenerationError('image_timeout', 'Cursor run timed out'),
-    };
-  }
-
   try {
     const run = await fetchCursorRun(job.agentId, job.runId);
     const runStatus = cursorRunStatusNormalized(run.status);
+    console.info('[onboarding/brand-image-cursor] poll', {
+      kind: job.kind,
+      jobId: brandImageJobLogId(job),
+      runId: job.runId,
+      runStatus,
+    });
     if (cursorRunStillRunning(run.status)) {
       return { status: 'running', runStatus };
     }

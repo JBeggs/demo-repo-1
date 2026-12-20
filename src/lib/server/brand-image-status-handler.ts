@@ -5,7 +5,6 @@ import {
   type OnboardingBrandImageCursorJob,
 } from './onboarding-brand-image-cursor';
 import {
-  brandImageJobPastClientWait,
   clearBrandImageJobCache,
   readBrandImageJobCache,
   writeBrandImageJobCache,
@@ -87,15 +86,20 @@ export async function handleBrandImageStatusRequest(
     return responseFromCacheDone(kind, state, job, cached);
   }
 
-  if (brandImageJobPastClientWait(job)) {
-    await refundLegacyBrandImageUsage(job);
-    return imageGenerationFailurePayload(kind, state, 'image_timeout', {
-      step: 'status_poll',
-      debugMessage: 'Client wait budget exceeded while polling Cursor job',
-    });
-  }
-
   const polled = await pollOnboardingBrandImageCursorJob(job);
+  console.info('[onboarding/generate-images/status]', {
+    kind,
+    jobId: brandImageJobLogId(job),
+    runId: job.runId,
+    mode: 'cursor_poll',
+    pollStatus: polled.status,
+    runStatus:
+      polled.status === 'running'
+        ? polled.runStatus
+        : polled.status === 'failed'
+          ? polled.error.code
+          : 'done',
+  });
   if (polled.status === 'running') {
     await writeBrandImageJobCache(job, {
       status: 'running',

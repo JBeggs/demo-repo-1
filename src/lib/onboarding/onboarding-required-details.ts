@@ -10,7 +10,7 @@ export function hasRequiredOnboardingDetails(state: OnboardingState): boolean {
   if (!emailRaw || !parseEmailInput(emailRaw).ok) return false;
 
   const phoneRaw = state.contactPhone?.trim();
-  if (!phoneRaw || !parseSaPhoneInput(phoneRaw).ok) return false;
+  if (phoneRaw && !parseSaPhoneInput(phoneRaw).ok) return false;
 
   return isAddressComplete(state);
 }
@@ -19,7 +19,7 @@ export type OnboardingCapturedDetails = {
   businessName: string;
   contactName?: string;
   email: string;
-  phone: string;
+  phone?: string;
   address: string;
 };
 
@@ -29,10 +29,15 @@ export function onboardingCapturedDetailsFromState(
   if (!hasRequiredOnboardingDetails(state)) return null;
 
   const emailParsed = parseEmailInput((state.contactEmail || state.email)!);
-  const phoneParsed = parseSaPhoneInput(state.contactPhone!);
-  if (!emailParsed.ok || !phoneParsed.ok) return null;
+  if (!emailParsed.ok) return null;
   const email = emailParsed.value;
-  const phone = phoneParsed.value;
+  const phoneRaw = state.contactPhone?.trim();
+  let phone: string | undefined;
+  if (phoneRaw) {
+    const phoneParsed = parseSaPhoneInput(phoneRaw);
+    if (!phoneParsed.ok) return null;
+    phone = phoneParsed.value;
+  }
   const businessName = state.companyName!.trim();
 
   const contactName = [state.firstName, state.lastName]
@@ -66,11 +71,11 @@ export function buildSiteCloneOwnerNotes(
   if (captured.contactName) {
     lines.push(`Contact name: ${captured.contactName}`);
   }
-  lines.push(
-    `Email: ${captured.email}`,
-    `Phone: ${captured.phone}`,
-    `Address: ${captured.address}`
-  );
+  lines.push(`Email: ${captured.email}`);
+  if (captured.phone) {
+    lines.push(`Phone: ${captured.phone}`);
+  }
+  lines.push(`Address: ${captured.address}`);
   const extra = adaptationNotes?.trim();
   if (extra) {
     lines.push('', '## Adaptation notes', extra);

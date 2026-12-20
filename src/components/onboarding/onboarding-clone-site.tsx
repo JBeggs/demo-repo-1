@@ -77,7 +77,7 @@ function CapturedDetailsSummary({ details }: { details: OnboardingCapturedDetail
         <BlueprintRow label="Contact" value={details.contactName} />
       ) : null}
       <BlueprintRow label="Email" value={details.email} />
-      <BlueprintRow label="Phone" value={details.phone} />
+      {details.phone ? <BlueprintRow label="Phone" value={details.phone} /> : null}
       <BlueprintRow label="Address" value={details.address} />
     </div>
   );
