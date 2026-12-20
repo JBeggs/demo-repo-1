@@ -8,6 +8,7 @@ import { writeWalkthroughLangCookie } from '@/lib/onboarding/walkthrough-lang-co
 import { wtString } from '@/lib/i18n/walkthrough-copy';
 import { WalkthroughControlsContext } from '@/components/onboarding/walkthrough-controls';
 import { OnboardingCloneSite } from '@/components/onboarding/onboarding-clone-site';
+import type { OnboardingCapturedDetails } from '@/lib/onboarding/onboarding-required-details';
 import type { ScriptedChatLang } from '@/lib/i18n/scripted-chat-lang';
 import {
   markWalkthroughSeen,
@@ -32,6 +33,14 @@ type View =
 export function OnboardingEntry() {
   const [view, setView] = useState<View>({ kind: 'pending' });
   const [lang, setLang] = useState<ScriptedChatLang>('en');
+  const [cloneCapturedDetails, setCloneCapturedDetails] =
+    useState<OnboardingCapturedDetails | null>(null);
+
+  useEffect(() => {
+    if (view.kind === 'clone' && !cloneCapturedDetails) {
+      setView({ kind: 'wizard' });
+    }
+  }, [view, cloneCapturedDetails]);
 
   useEffect(() => {
     let seen: boolean;
@@ -103,10 +112,16 @@ export function OnboardingEntry() {
   const walkthroughOpen = view.kind === 'walkthrough';
   const mountWizard = view.kind === 'wizard' || (view.kind === 'walkthrough' && view.mode === 'reopen');
 
-  if (view.kind === 'clone') {
+  if (view.kind === 'clone' && cloneCapturedDetails) {
     return (
       <WalkthroughControlsContext.Provider value={controls}>
-        <OnboardingCloneSite onBack={() => setView({ kind: 'wizard' })} />
+        <OnboardingCloneSite
+          capturedDetails={cloneCapturedDetails}
+          onBack={() => {
+            setCloneCapturedDetails(null);
+            setView({ kind: 'wizard' });
+          }}
+        />
       </WalkthroughControlsContext.Provider>
     );
   }
@@ -126,7 +141,10 @@ export function OnboardingEntry() {
         <div className={walkthroughOpen ? 'hidden' : 'contents'} data-testid="onboarding-wizard-host">
           <OnboardingApp
             walkthroughLang={lang}
-            onCloneSite={() => setView({ kind: 'clone' })}
+            onCloneSite={(details) => {
+              setCloneCapturedDetails(details);
+              setView({ kind: 'clone' });
+            }}
           />
         </div>
       ) : null}

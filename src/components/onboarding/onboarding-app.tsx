@@ -132,6 +132,11 @@ import { onboardingOwnerPreviewContent } from '@/lib/onboarding/onboarding-owner
 import { useOnboardingChatScroll } from '@/lib/onboarding/use-onboarding-chat-scroll';
 import { onboardingLaunchRequestPlan } from '@/lib/onboarding/onboarding-launch-client';
 import {
+  hasRequiredOnboardingDetails,
+  onboardingCapturedDetailsFromState,
+  type OnboardingCapturedDetails,
+} from '@/lib/onboarding/onboarding-required-details';
+import {
   applyImageUploadToState,
   imageUploadChatLabel,
   resolveOnboardingImageUploadKind,
@@ -230,7 +235,13 @@ function bootstrapFromLocal() {
   };
 }
 
-export function OnboardingApp({ walkthroughLang = 'en', onCloneSite }: { walkthroughLang?: ScriptedChatLang; onCloneSite?: () => void } = {}) {
+export function OnboardingApp({
+  walkthroughLang = 'en',
+  onCloneSite,
+}: {
+  walkthroughLang?: ScriptedChatLang;
+  onCloneSite?: (details: OnboardingCapturedDetails) => void;
+} = {}) {
   useOnboardingVisualViewport(true);
   const [clientReady, setClientReady] = useState(false);
   const [progressHydrated, setProgressHydrated] = useState(() => progressDemoActive());
@@ -277,6 +288,14 @@ export function OnboardingApp({ walkthroughLang = 'en', onCloneSite }: { walkthr
   const productFileRef = useRef<HTMLInputElement>(null);
   const onboardingStateRef = useRef(state);
   onboardingStateRef.current = state;
+
+  const showCloneSite = useMemo(() => hasRequiredOnboardingDetails(state), [state]);
+  const handleCloneSite = useCallback(() => {
+    if (!onCloneSite) return;
+    const details = onboardingCapturedDetailsFromState(state);
+    if (!details) return;
+    onCloneSite(details);
+  }, [onCloneSite, state]);
   const launchInFlightRef = useRef(false);
   const sendChatInFlight = useRef(false);
   const chatAbortRef = useRef<AbortController | null>(null);
@@ -1610,7 +1629,8 @@ export function OnboardingApp({ walkthroughLang = 'en', onCloneSite }: { walkthr
             chatLang={chatLang}
             siteLaunched={siteLaunched}
             onStartOver={() => void startOver()}
-            onCloneSite={onCloneSite}
+            showCloneSite={showCloneSite}
+            onCloneSite={onCloneSite ? handleCloneSite : undefined}
           />
           <CardContent className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
             <div

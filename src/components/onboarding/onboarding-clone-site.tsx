@@ -15,6 +15,10 @@ import { AlertCircle, CheckCircle2, ExternalLink, Globe, Loader2, Sparkles } fro
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { SiteBlueprint } from '@/lib/server/site-clone-analyzer';
+import {
+  buildSiteCloneOwnerNotes,
+  type OnboardingCapturedDetails,
+} from '@/lib/onboarding/onboarding-required-details';
 
 type Step = 'idle' | 'analyzing' | 'reviewed' | 'launching' | 'running' | 'done' | 'error';
 
@@ -53,11 +57,33 @@ function BlueprintRow({ label, value }: { label: string; value: string }) {
 }
 
 interface OnboardingCloneSiteProps {
+  /** Business/contact details captured in the onboarding wizard. */
+  capturedDetails?: OnboardingCapturedDetails | null;
   /** Called when the user wants to go back to the regular wizard. */
   onBack?: () => void;
 }
 
-export function OnboardingCloneSite({ onBack }: OnboardingCloneSiteProps) {
+function CapturedDetailsSummary({ details }: { details: OnboardingCapturedDetails }) {
+  return (
+    <div
+      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2"
+      data-testid="onboarding-clone-captured-details"
+    >
+      <p className="text-sm font-medium text-[var(--foreground)]">
+        Your captured business details (included in the clone build)
+      </p>
+      <BlueprintRow label="Business" value={details.businessName} />
+      {details.contactName ? (
+        <BlueprintRow label="Contact" value={details.contactName} />
+      ) : null}
+      <BlueprintRow label="Email" value={details.email} />
+      <BlueprintRow label="Phone" value={details.phone} />
+      <BlueprintRow label="Address" value={details.address} />
+    </div>
+  );
+}
+
+export function OnboardingCloneSite({ capturedDetails, onBack }: OnboardingCloneSiteProps) {
   const [url, setUrl] = useState('');
   const [notes, setNotes] = useState('');
   const [step, setStep] = useState<Step>('idle');
@@ -149,7 +175,12 @@ export function OnboardingCloneSite({ onBack }: OnboardingCloneSiteProps) {
       const res = await fetch('/api/site-clone/launch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ blueprint, ownerNotes: notes }),
+        body: JSON.stringify({
+          blueprint,
+          ownerNotes: capturedDetails
+            ? buildSiteCloneOwnerNotes(capturedDetails, notes)
+            : notes,
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         error?: string;
@@ -194,6 +225,7 @@ export function OnboardingCloneSite({ onBack }: OnboardingCloneSiteProps) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {capturedDetails ? <CapturedDetailsSummary details={capturedDetails} /> : null}
 
           {/* Step 1: URL + notes */}
           {(step === 'idle' || step === 'error') && (
@@ -215,13 +247,13 @@ export function OnboardingCloneSite({ onBack }: OnboardingCloneSiteProps) {
               </div>
               <div className="space-y-1">
                 <label htmlFor="ob-clone-notes" className="text-sm font-medium text-[var(--foreground)]">
-                  Business name &amp; notes{' '}
+                  Adaptation notes{' '}
                   <span className="font-normal text-[var(--muted)]">(optional)</span>
                 </label>
                 <textarea
                   id="ob-clone-notes"
                   rows={3}
-                  placeholder="e.g. My business is Riverside Bakery. Keep the layout but use warmer colours."
+                  placeholder="e.g. Keep the layout but use warmer colours and simplify the nav."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
