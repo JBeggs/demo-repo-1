@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "configured": true,
+  "companyId": "00000000-0000-4000-8000-000000000101",
+  "companySlug": "demo-news",
+  "billingPlanId": "news",
+  "layout": "modern",
+  "siteMode": "news",
+  "brandColor": "#6366f1",
+  "logoUrl": "",
+  "name": "Demo News Desk",
+  "description": "News magazine fixture.",
+  "contact": { "email": "news@sunrise.test" },
+  "productRefs": [],
+  "preferredLanguage": "en",
+  "news": {
+    "coverageAreas": "Demo Valley",
+    "sections": [{ "slug": "local", "name": "Local", "color": "#6366f1" }],
+    "editors": [{ "slug": "news-desk", "name": "News Desk" }],
+    "breakingHeadline": "Council approves new community hall hours for youth programmes"
+  }
+}

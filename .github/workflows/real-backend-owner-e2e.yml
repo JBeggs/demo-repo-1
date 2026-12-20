@@ -1,0 +1,29 @@
+name: Real backend superuser E2E
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  owner-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          MOCK_API: false
+          NEXT_PUBLIC_MOCK_API: false
+          AI_USAGE_BACKEND: 'true'
+      - run: npx playwright install chromium
+      - run: npm run test:e2e:real-backend-owner
+        env:
+          E2E_SUPERUSER_EMAIL: ${{ secrets.E2E_SUPERUSER_EMAIL }}
+          E2E_SUPERUSER_PASSWORD: ${{ secrets.E2E_SUPERUSER_PASSWORD }}
+          E2E_ARTIFACTS_DIR: ${{ runner.temp }}/e2e-artifacts
+          SHOW_DEBUG_ERRORS: 'true'
+          AI_USAGE_BACKEND: 'true'

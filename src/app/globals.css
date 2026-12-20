@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --onboarding-vh: 100vh;
+  --onboarding-vv-offset: 0px;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --border: #cbd5e1;
+  --muted: #64748b;
+  --accent: #4f46e5;
+  --accent-soft: #eef2ff;
+  --ring: #6366f1;
+  --ring-offset: #f8fafc;
+  --chip-bg: #ffffff;
+  --chip-border: #e0e7ff;
+  --hero-scrim: rgb(15 23 42 / 0.45);
+  --image-placeholder: #e2e8f0;
+}
+
+.dark {
+  --background: #0f1419;
+  --foreground: #e8edf4;
+  --surface: #171c26;
+  --surface-elevated: #1f2633;
+  --border: #556b8a;
+  --muted: #a9b6c8;
+  --accent: #8b9aff;
+  --accent-soft: #252d42;
+  --ring: #9aa8ff;
+  --ring-offset: #0f1419;
+  --chip-bg: #1f2633;
+  --chip-border: #556b8a;
+  --hero-scrim: rgb(8 12 18 / 0.55);
+  --image-placeholder: #252d42;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --onboarding-vh: 100dvh;
+  }
+}
+
+html {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+.onboarding-viewport-shell {
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  height: calc(var(--onboarding-vh, 100vh) - var(--onboarding-vv-offset, 0px));
+  max-height: calc(var(--onboarding-vh, 100vh) - var(--onboarding-vv-offset, 0px));
+}
+
+/* Desktop and tablet have no on-screen keyboard or collapsing toolbar to track: size the
+   wizard to the layout viewport so the chat card always reaches the bottom edge. */
+@media (min-width: 640px) {
+  .onboarding-viewport-shell {
+    height: 100vh;
+    max-height: 100vh;
+  }
+  @supports (height: 100dvh) {
+    .onboarding-viewport-shell {
+      height: 100dvh;
+      max-height: 100dvh;
+    }
+  }
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+}
+
+:where(button, a, input, textarea, select, [role='button']):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.dark img,
+.dark picture {
+  opacity: 1;
+}
+
+.prose {
+  max-width: none;
+  color: var(--foreground);
+}
+
+.prose img {
+  border-radius: 0.5rem;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .surface-card {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  }
+
+  .dark .surface-card {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  }
+
+  .chat-chip {
+    border: 1px solid var(--chip-border);
+    background: var(--chip-bg);
+    color: var(--foreground);
+  }
+
+  .chat-chip:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .media-placeholder {
+    background-color: var(--image-placeholder);
+  }
+}
+
+input[type="color"] {
+  -webkit-appearance: none;
+  border: none;
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 4px;
+}
+/*
+ * Cookie notice placement. A fixed bottom bar only on screens that are both wide and tall enough
+ * to keep it clear of content; phones (portrait or landscape) get the in-flow bar at the page top.
+ */
+.cookie-wrap-inline {
+  display: block;
+}
+.cookie-wrap-fixed {
+  display: none;
+}
+@media (min-width: 640px) and (min-height: 501px) {
+  .cookie-wrap-inline {
+    display: none;
+  }
+  .cookie-wrap-fixed {
+    display: block;
+  }
+}

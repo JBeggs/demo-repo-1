@@ -1,0 +1,16 @@
+---
+description: Theme-aware UI — CSS variables, shared components, WCAG AA
+alwaysApply: true
+---
+
+# UI styling
+
+- Use theme CSS variables only: `var(--surface)`, `var(--surface-elevated)`, `var(--foreground)`, `var(--muted)`, `var(--border)`, `var(--accent)`, `var(--accent-soft)`, `var(--ring)`, `var(--background)`.
+- Do **not** use hard-coded Tailwind palette utilities in `src/components` or `src/app`: no `bg-white`, `text-gray-*`, `bg-gray-*`, `text-black`, `slate-*`, or arbitrary hex in class names.
+- Use shared primitives: `Dialog` / `ConfirmDialog`, `Input`, `Label`, `Textarea`, `Button`, `Card`, `Select` / `ProductCategorySelect`.
+- Meet **WCAG AA** contrast in light and dark (labels readable; no disabled-looking controls unless `disabled`).
+- Avoid horizontal overflow at **360px** width (`min-w-0`, wrap flex rows, `flex-col` on narrow screens).
+- Surface API errors as `Backend returned {status} for {path}.` — never raw HTML.
+- One code path; no silent fallbacks.
+
+To allow a rare brand-on-color exception, add `ui-styling-allow` on that line (comment or end of line).

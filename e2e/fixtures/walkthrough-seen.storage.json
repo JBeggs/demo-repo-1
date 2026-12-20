@@ -1,0 +1,23 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://127.0.0.1:3010",
+      "localStorage": [
+        {
+          "name": "sb_walkthrough_v1",
+          "value": "{\"exit\":\"skipped\",\"at\":\"e2e-fixture\"}"
+        }
+      ]
+    },
+    {
+      "origin": "http://127.0.0.1:3014",
+      "localStorage": [
+        {
+          "name": "sb_walkthrough_v1",
+          "value": "{\"exit\":\"skipped\",\"at\":\"e2e-fixture\"}"
+        }
+      ]
+    }
+  ]
+}
