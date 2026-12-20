@@ -35,6 +35,10 @@ describe('hasRequiredOnboardingDetails', () => {
     );
     assert.equal(
       hasRequiredOnboardingDetails({ ...base, contactPhone: undefined }),
+      true
+    );
+    assert.equal(
+      hasRequiredOnboardingDetails({ ...base, contactPhone: 'not-a-phone' }),
       false
     );
     assert.equal(
@@ -45,6 +49,21 @@ describe('hasRequiredOnboardingDetails', () => {
       }),
       false
     );
+  });
+
+  it('allows skipped phone when email and address are complete', () => {
+    const state = {
+      ...completeState(),
+      contactPhone: undefined,
+      contactPhoneSkipped: true,
+    };
+    assert.equal(hasRequiredOnboardingDetails(state), true);
+    const captured = onboardingCapturedDetailsFromState(state);
+    assert.ok(captured);
+    assert.equal(captured!.phone, undefined);
+    const brief = buildSiteCloneOwnerNotes(captured!, 'Warm palette.');
+    assert.match(brief, /shop@bakery\.test/);
+    assert.ok(!brief.includes('Phone:'));
   });
 
   it('is true with online-only address and valid contact fields', () => {

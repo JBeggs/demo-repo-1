@@ -113,7 +113,7 @@ const en: Row = {
   bannerAlreadySavedIntro:
     'You already have a banner saved. Tap Use this banner to continue, upload a different file, or generate new options with AI.',
   creatingImageOptions:
-    'Generating your {kind} — this can take up to a minute, please wait…',
+    'Generating your {kind} — the AI agent may take a few minutes, please wait…',
   uploadImageHint: 'Use the upload button below the chat to choose an image file from your device.',
   aiImageUnavailable:
     'AI image generation is not available right now — upload an image or skip this step.',
@@ -212,7 +212,7 @@ const af: Row = {
   bannerAlreadySavedIntro:
     'Jy het reeds \'n banier gestoor. Tik Gebruik hierdie banier om voort te gaan, laai \'n ander lêer op, of genereer nuwe opsies met KI.',
   creatingImageOptions:
-    'Genereer jou {kind} — dit kan tot ’n minuut neem, wag asseblief…',
+    'Genereer jou {kind} — die KI-agent kan ’n paar minute neem, wag asseblief…',
   uploadImageHint: 'Gebruik die oplaai-knoppie onder die klets om ’n beeldlêer te kies.',
   aiImageUnavailable:
     'KI-beeldgenerering is nie nou beskikbaar nie — laai ’n beeld op of slaan hierdie stap oor.',
@@ -309,7 +309,7 @@ const zu: Row = {
   bannerAlreadySavedIntro:
     'Usuvele ulondoloze ibhanera. Thepha Sebenzisa le bhanera ukuze uqhubeke, layisha esinye ifayela, noma khiqiza izinketho ezintsha nge-AI.',
   creatingImageOptions:
-    'Sikukhulula i-{kind} yakho — kungathatha umzuzu, sicela ulinde…',
+    'Sikukhulula i-{kind} yakho — i-AI ingathatha imizuzu embalwa, sicela ulinde…',
   uploadImageHint: 'Sebenzisa inkinobho yokulayisha ngezansi kwengxoxo ukukhetha ifayela lesithombe.',
   aiImageUnavailable:
     'Ukwakhiwa kwezithombe nge-AI akutholakali manje — layisha isithombe noma weqa lesi sinyathelo.',
@@ -408,7 +408,7 @@ const xh: Row = {
   bannerAlreadySavedIntro:
     'Sele ugcine ibhanara. Cofa Sebenzisa le bhanara ukuze uqhubeke, layisha enye ifayile, okanye wenze izinketho ezintsha nge-AI.',
   creatingImageOptions:
-    'Siyenza i-{kind} yakho — inokuthatha imizuzu embalwa, nceda ulinde…',
+    'Siyenza i-{kind} yakho — i-AI inokuthatha imizuzu embalwa, nceda ulinde…',
   uploadImageHint: 'Sebenzisa inkinobho yokulayisha engezantsi kwencoko ukukhetha ifayile yomfanekiso.',
   aiImageUnavailable:
     'Ukwenziwa kwemifanekiso nge-AI akufumaneki ngoku — layisha umfanekiso okanye yeqa eli nyathelo.',

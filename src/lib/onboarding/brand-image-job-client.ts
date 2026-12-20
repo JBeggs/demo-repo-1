@@ -1,18 +1,11 @@
 import type { OnboardingState } from './types';
-import {
-  BRAND_IMAGE_GENERATION_TIMEOUT_MS,
-} from './brand-image-generation';
 import type { OnboardingBrandImageCursorJob } from '@/lib/server/onboarding-brand-image-cursor';
 
-/** Grace past client timeout — stale jobs block new starts and fail polls instantly. */
-const STALE_JOB_GRACE_MS = 15_000;
-
+/** True only when local persisted job metadata is unusable (not a time-based cutoff). */
 export function brandImageCursorJobIsStale(
-  job: OnboardingBrandImageCursorJob | undefined,
-  now = Date.now()
+  job: OnboardingBrandImageCursorJob | undefined
 ): boolean {
-  if (!job?.startedAt) return true;
-  return now - job.startedAt > BRAND_IMAGE_GENERATION_TIMEOUT_MS + STALE_JOB_GRACE_MS;
+  return !job?.startedAt;
 }
 
 /** Drop in-flight brand-image fields before writing onboarding progress to localStorage. */
