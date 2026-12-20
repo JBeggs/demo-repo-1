@@ -12,6 +12,7 @@ import { applyOwnerEmailRegistrationPreflight } from '@/lib/server/onboarding-ch
 import { sanitizeOnboardingStateForClient } from '@/lib/onboarding/sanitize-draft';
 import { attachOnboardingResponseMeta } from '@/lib/server/onboarding-api-response';
 import { onboardingGenerationErrorFromUnknown } from '@/lib/server/onboarding-generation-error';
+import { onboardingChatApiErrorMessage } from '@/lib/server/onboarding-chat-error-response';
 
 export async function POST(request: Request) {
   const configured = await loadSiteConfigFromDisk();
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       attachOnboardingResponseMeta(
         {
-          error: 'Chat failed. Please try again.',
+          error: onboardingChatApiErrorMessage(classified),
           code: classified.code,
         },
         {

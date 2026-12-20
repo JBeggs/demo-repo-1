@@ -24,7 +24,7 @@ export function OnboardingChatToolbar({
   const walkthrough = useWalkthroughControls();
   return (
     <CardHeader className="border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 max-[400px]:py-1 sm:px-4 sm:py-2.5">
-      <div className="flex items-center gap-2 max-[400px]:gap-1.5 sm:gap-3">
+      <div className="flex flex-wrap items-center gap-2 max-[400px]:gap-1.5 sm:gap-3">
         <CardTitle
           className={cn(
             'flex min-w-0 flex-1 items-center gap-1.5 text-base leading-tight sm:gap-2 sm:text-lg',
@@ -37,7 +37,7 @@ export function OnboardingChatToolbar({
           />
           <span className="truncate">{uiString(chatLang, 'assistantTitle')}</span>
         </CardTitle>
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
           {walkthrough && !siteLaunched ? (
             <Button
               type="button"
@@ -61,17 +61,32 @@ export function OnboardingChatToolbar({
             ariaLabelDark={uiString(chatLang, 'themeToDark')}
           />
           {!siteLaunched && onCloneSite && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="hidden min-h-11 whitespace-nowrap gap-1.5 text-xs sm:inline-flex"
-              title="Clone an existing website as your starting point"
-              onClick={onCloneSite}
-            >
-              <Globe className="h-3.5 w-3.5" aria-hidden />
-              Clone a site
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="inline-flex h-11 w-11 shrink-0 p-0 sm:hidden"
+                title="Clone an existing website as your starting point"
+                aria-label="Clone a site"
+                data-testid="onboarding-clone-site-mobile"
+                onClick={onCloneSite}
+              >
+                <Globe className="h-4 w-4 shrink-0" aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="hidden min-h-11 shrink-0 whitespace-nowrap gap-1.5 text-xs sm:inline-flex"
+                title="Clone an existing website as your starting point"
+                data-testid="onboarding-clone-site"
+                onClick={onCloneSite}
+              >
+                <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                Clone a site
+              </Button>
+            </>
           )}
           {!siteLaunched && (
             <Button

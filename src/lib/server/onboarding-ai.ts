@@ -69,11 +69,7 @@ export async function runOnboardingAiTurn(params: {
   }
 
   if (!aiConfigured()) {
-    throw new OnboardingGenerationError(
-      'ai_not_configured',
-      'Chat AI is not configured on this server (AI_API_KEY missing)',
-      'chat_llm'
-    );
+    throw new OnboardingGenerationError('ai_not_configured', 'AI_API_KEY is not configured', 'chat_llm');
   }
 
   const lang = resolved.chatLanguage || 'en';

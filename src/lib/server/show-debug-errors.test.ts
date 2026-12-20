@@ -11,10 +11,10 @@ describe('showDebugErrorsEnabled', () => {
     assert.equal(showDebugErrorsEnabled(), false);
   });
 
-  it('is true only when SHOW_DEBUG_ERRORS=true', () => {
+  it('is true when SHOW_DEBUG_ERRORS is true or 1', () => {
     process.env.SHOW_DEBUG_ERRORS = 'true';
     assert.equal(showDebugErrorsEnabled(), true);
     process.env.SHOW_DEBUG_ERRORS = '1';
-    assert.equal(showDebugErrorsEnabled(), false);
+    assert.equal(showDebugErrorsEnabled(), true);
   });
 });

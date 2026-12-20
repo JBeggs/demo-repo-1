@@ -335,7 +335,11 @@ export function OnboardingApp({ walkthroughLang = 'en', onCloneSite }: { walkthr
         friendly,
         debug,
       });
-      setError(friendly);
+      const displayMessage =
+        enabled && debug
+          ? onboardingFailureChatLine(Boolean(enabled), friendly, debug)
+          : friendly;
+      setError(displayMessage);
       setErrorDebug(debug);
     },
     [ingestOnboardingApiMeta]
