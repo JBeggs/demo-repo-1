@@ -126,7 +126,7 @@ export function BuilderChatComposer({
           disabled={disabled}
           aria-label={ariaLabel}
           className={cn(
-            'min-h-[2.5rem] w-full min-w-0 max-w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--foreground)] [overflow-wrap:anywhere]',
+            'min-h-11 w-full min-w-0 max-w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--foreground)] [overflow-wrap:anywhere] sm:min-h-[2.5rem]',
             'placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]',
             disabled && 'cursor-not-allowed opacity-60'
           )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Rocket, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -107,7 +107,10 @@ import { useWalkthroughControls } from '@/components/onboarding/walkthrough-cont
 import { OnboardingChatMessageList } from '@/components/onboarding/onboarding-chat-message-list';
 import { ONBOARDING_CHANGE_PLAN_TOKEN } from '@/lib/onboarding/onboarding-plan-selection';
 import { REGEN_LOGO_TOKEN } from '@/lib/onboarding/onboarding-logo-generation-turn';
-import { brandImageGenerationChargesUsage } from '@/lib/onboarding/brand-image-generation-billing';
+import {
+  brandImageGenerationChargesUsage,
+  brandImageJobChargesUsage,
+} from '@/lib/onboarding/brand-image-generation-billing';
 import { REGEN_BANNER_TOKEN } from '@/lib/onboarding/onboarding-banner-generation-turn';
 import type { AiPlanId } from '@/config/ai-allowances';
 import { planDisplayTitle } from '@/lib/onboarding/onboarding-plan-selection';
@@ -130,11 +133,12 @@ import { OnboardingAnswerReviewPanel } from '@/components/onboarding/onboarding-
 import { OnboardingSidebarPreview } from '@/components/onboarding/onboarding-sidebar-preview';
 import { onboardingOwnerPreviewContent } from '@/lib/onboarding/onboarding-owner-preview-content';
 import { useOnboardingChatScroll } from '@/lib/onboarding/use-onboarding-chat-scroll';
+import { scrollChatContainerToBottom } from '@/lib/onboarding/onboarding-chat-scroll';
 import { onboardingLaunchRequestPlan } from '@/lib/onboarding/onboarding-launch-client';
 import {
   hasRequiredOnboardingDetails,
   onboardingCapturedDetailsFromState,
-  type OnboardingCapturedDetails,
+  type OnboardingCloneSiteCredentials,
 } from '@/lib/onboarding/onboarding-required-details';
 import {
   applyImageUploadToState,
@@ -240,7 +244,7 @@ export function OnboardingApp({
   onCloneSite,
 }: {
   walkthroughLang?: ScriptedChatLang;
-  onCloneSite?: (details: OnboardingCapturedDetails) => void;
+  onCloneSite?: (credentials: OnboardingCloneSiteCredentials) => void;
 } = {}) {
   useOnboardingVisualViewport(true);
   const [clientReady, setClientReady] = useState(false);
@@ -282,20 +286,69 @@ export function OnboardingApp({
   );
   const [siteLaunched, setSiteLaunched] = useState(false);
   const { scrollRef: messagesScrollRef, onMessagesScroll } = useOnboardingChatScroll(messages);
+  const cardContentRef = useRef<HTMLDivElement>(null);
+  const passwordPanelRef = useRef<HTMLDivElement>(null);
   const hydratedServer = useRef(false);
   const logoFileRef = useRef<HTMLInputElement>(null);
   const bannerFileRef = useRef<HTMLInputElement>(null);
   const productFileRef = useRef<HTMLInputElement>(null);
   const onboardingStateRef = useRef(state);
+
+  useLayoutEffect(() => {
+    if (state.phase !== 'account_password') return;
+    const scrollEl = messagesScrollRef.current;
+    const panel = passwordPanelRef.current;
+    if (panel) {
+      panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } else if (scrollEl) {
+      scrollChatContainerToBottom(scrollEl, 'smooth');
+    }
+  }, [state.phase, messages.length]);
+
+  useEffect(() => {
+    const resetCardScrollIfKeyboardClosed = () => {
+      window.requestAnimationFrame(() => {
+        const card = cardContentRef.current;
+        if (!card || card.scrollTop <= 0) return;
+        const vv = window.visualViewport;
+        const inner = window.innerHeight;
+        const height = vv?.height ?? inner;
+        if (height >= inner * 0.92) {
+          card.scrollTop = 0;
+        }
+      });
+    };
+    window.addEventListener('focusout', resetCardScrollIfKeyboardClosed);
+    window.addEventListener('orientationchange', resetCardScrollIfKeyboardClosed);
+    return () => {
+      window.removeEventListener('focusout', resetCardScrollIfKeyboardClosed);
+      window.removeEventListener('orientationchange', resetCardScrollIfKeyboardClosed);
+    };
+  }, []);
   onboardingStateRef.current = state;
 
   const showCloneSite = useMemo(() => hasRequiredOnboardingDetails(state), [state]);
   const handleCloneSite = useCallback(() => {
     if (!onCloneSite) return;
-    const details = onboardingCapturedDetailsFromState(state);
-    if (!details) return;
-    onCloneSite(details);
-  }, [onCloneSite, state]);
+    const captured = onboardingCapturedDetailsFromState(state);
+    if (!captured) return;
+    const accountEmail = state.email?.trim();
+    if (!accountEmail) return;
+    const companyName = state.companyName?.trim();
+    if (!companyName) return;
+    const contactEmail = (state.contactEmail || state.email)?.trim();
+    if (!contactEmail) return;
+    const password = state.password?.trim() || passwordDraft.trim() || undefined;
+    onCloneSite({
+      captured,
+      accountEmail,
+      password,
+      firstName: state.firstName?.trim(),
+      lastName: state.lastName?.trim(),
+      companyName,
+      contactEmail,
+    });
+  }, [onCloneSite, passwordDraft, state]);
   const launchInFlightRef = useRef(false);
   const sendChatInFlight = useRef(false);
   const chatAbortRef = useRef<AbortController | null>(null);
@@ -1617,7 +1670,7 @@ export function OnboardingApp({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-8 text-xs"
+                className="min-h-11 min-w-11 px-3 text-xs sm:h-8 sm:min-h-0 sm:min-w-0"
                 data-testid="onboarding-change-plan"
                 onClick={() => void sendChat(ONBOARDING_CHANGE_PLAN_TOKEN)}
               >
@@ -1634,13 +1687,17 @@ export function OnboardingApp({
           />
           <CardContent className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
             <div
+              ref={cardContentRef}
+              className="flex min-h-0 flex-1 flex-col gap-0 overflow-x-hidden overflow-y-auto overscroll-y-contain"
+            >
+            <div
               ref={messagesScrollRef}
               data-testid="onboarding-messages-scroll"
               className={cn(
                 'min-h-0 overflow-y-auto overflow-x-hidden scroll-smooth overscroll-y-contain',
                 state.phase === 'optional_extras' || state.phase === 'feature_consent'
                   ? 'max-h-[min(32vh,240px)] shrink-0 border-b border-[var(--border)]/60'
-                  : 'flex-1 max-[400px]:min-h-[52vh] max-[400px]:flex-[1_1_52%]'
+                  : 'min-h-0 flex-1 max-[400px]:min-h-[6rem]'
               )}
               onScroll={onMessagesScroll}
             >
@@ -1742,14 +1799,18 @@ export function OnboardingApp({
                   />
                 )}
               {state.phase === 'account_password' && (
-                <div className="flex flex-col gap-2 border-t px-4 pt-3 sm:flex-row sm:items-center">
+                <div
+                  ref={passwordPanelRef}
+                  data-testid="onboarding-account-password-panel"
+                  className="flex flex-col gap-2 border-t px-4 pt-3 sm:flex-row sm:items-center"
+                >
                   <p className="text-xs text-[var(--muted)] sm:flex-1">
                     {uiString(chatLang, 'accountPasswordPrompt')}
                   </p>
                   <Input
                     type="password"
                     autoComplete="new-password"
-                    className="text-base sm:max-w-xs"
+                    className="min-h-11 text-base sm:max-w-xs"
                     value={passwordDraft}
                     onChange={(e) => setPasswordDraft(e.target.value)}
                     placeholder={uiString(chatLang, 'passwordFieldPlaceholder')}
@@ -1757,6 +1818,7 @@ export function OnboardingApp({
                   />
                   <Button
                     type="button"
+                    className="min-h-11 w-full sm:w-auto"
                     disabled={loading || passwordDraft.length < 8}
                     onClick={() => void submitPassword()}
                   >
@@ -1782,7 +1844,7 @@ export function OnboardingApp({
                 startedAt={brandImageStartedAt}
                 chargesUsage={
                   state.brandImageCursorJob
-                    ? state.brandImageCursorJob.chargesUsage !== false
+                    ? brandImageJobChargesUsage(state.brandImageCursorJob)
                     : brandImageGenerationChargesUsage(state, activeBrandImageGenerationKind(state)!)
                 }
               />
@@ -1972,6 +2034,7 @@ export function OnboardingApp({
                 />
               </div>
             )}
+            </div>
           </CardContent>
         </Card>
 

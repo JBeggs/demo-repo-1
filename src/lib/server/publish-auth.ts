@@ -153,6 +153,59 @@ export async function assertCanPublish(request: Request): Promise<{
   return { companyId, accessToken, company };
 }
 
+/**
+ * Verifies Bearer + X-Company-Id for first-time (unconfigured) site flows.
+ * Uses GET /v1/companies/me/ only — no baked site-config owner binding.
+ */
+export async function assertVerifiedOwnerBearer(request: Request): Promise<{
+  companyId: string;
+  accessToken: string;
+  company: PublishCompany;
+}> {
+  const authorization = request.headers.get('authorization');
+  const companyId = request.headers.get('x-company-id')?.trim();
+  if (!authorization?.startsWith('Bearer ') || !companyId) {
+    throw new PublishAuthError('Owner authentication required', 401);
+  }
+  const accessToken = authorization.slice('Bearer '.length).trim();
+  if (!accessToken) {
+    throw new PublishAuthError('Owner authentication required', 401);
+  }
+
+  if (
+    mockApiEnabled() &&
+    (accessToken === 'mock-access' || accessToken === 'mock-superuser')
+  ) {
+    const { serverGetCompany } = await import('./backend-server');
+    const company = await serverGetCompany(accessToken, companyId);
+    if (!company?.id || !companyMeMatchesRequest(company.id, companyId)) {
+      throw new PublishAuthError(
+        'Requested company does not match your authenticated company context',
+        403
+      );
+    }
+    return { companyId, accessToken, company };
+  }
+
+  const meRes = await backendFetch(accessToken, companyId, '/v1/companies/me/');
+  if (meRes.status === 401) {
+    throw new PublishAuthError('Session expired', 401);
+  }
+  if (!meRes.ok) {
+    throw new PublishAuthError('Could not verify company access', 403);
+  }
+
+  const company = unwrapApiData<PublishCompany>(await meRes.json());
+  if (!company?.id || !companyMeMatchesRequest(company.id, companyId)) {
+    throw new PublishAuthError(
+      'Requested company does not match your authenticated company context',
+      403
+    );
+  }
+
+  return { companyId, accessToken, company };
+}
+
 export async function patchCompanyWebsite(
   accessToken: string,
   companyId: string,

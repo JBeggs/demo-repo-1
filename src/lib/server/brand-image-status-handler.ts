@@ -17,7 +17,10 @@ import {
   refundLegacyBrandImageUsage,
   stateWithCommittedBrandImageUsage,
 } from './onboarding-brand-image-usage';
-import { brandImageGenerationPricingNote } from '@/lib/onboarding/brand-image-generation-billing';
+import {
+  brandImageGenerationPricingNote,
+  brandImageJobChargesUsage,
+} from '@/lib/onboarding/brand-image-generation-billing';
 import { attachOnboardingResponseMeta } from './onboarding-api-response';
 import { stateAfterBrandImages } from './onboarding-brand-image-cursor';
 import { brandImageErrorLogFields } from './brand-image-public-error';
@@ -46,7 +49,7 @@ async function responseFromCacheDone(
     brandImageCandidateSetId: cached.setId,
     pricingNote: brandImageGenerationPricingNote(
       merged.chatLanguage,
-      job.chargesUsage !== false
+      brandImageJobChargesUsage(job)
     ),
     state: merged,
   });
@@ -110,7 +113,10 @@ export async function handleBrandImageStatusRequest(
       ok: true,
       status: 'running',
       runStatus: polled.runStatus,
-      pricingNote: brandImageGenerationPricingNote(state.chatLanguage, job.chargesUsage !== false),
+      pricingNote: brandImageGenerationPricingNote(
+        state.chatLanguage,
+        brandImageJobChargesUsage(job)
+      ),
       state,
     });
   }

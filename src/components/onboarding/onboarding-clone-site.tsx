@@ -18,7 +18,10 @@ import type { SiteBlueprint } from '@/lib/server/site-clone-analyzer';
 import {
   buildSiteCloneOwnerNotes,
   type OnboardingCapturedDetails,
+  type OnboardingCloneSiteCredentials,
 } from '@/lib/onboarding/onboarding-required-details';
+import { saveOwnerLaunchSession } from '@/lib/onboarding/onboarding-owner-launch-session';
+import { ownerAuthHeaders, ownerFetch } from '@/lib/owner/owner-fetch';
 
 type Step = 'idle' | 'analyzing' | 'reviewed' | 'launching' | 'running' | 'done' | 'error';
 
@@ -57,8 +60,7 @@ function BlueprintRow({ label, value }: { label: string; value: string }) {
 }
 
 interface OnboardingCloneSiteProps {
-  /** Business/contact details captured in the onboarding wizard. */
-  capturedDetails?: OnboardingCapturedDetails | null;
+  credentials: OnboardingCloneSiteCredentials;
   /** Called when the user wants to go back to the regular wizard. */
   onBack?: () => void;
 }
@@ -83,15 +85,20 @@ function CapturedDetailsSummary({ details }: { details: OnboardingCapturedDetail
   );
 }
 
-export function OnboardingCloneSite({ capturedDetails, onBack }: OnboardingCloneSiteProps) {
+export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSiteProps) {
+  const { captured: capturedDetails } = credentials;
   const [url, setUrl] = useState('');
   const [notes, setNotes] = useState('');
+  const [passwordInput, setPasswordInput] = useState(credentials.password ?? '');
   const [step, setStep] = useState<Step>('idle');
   const [blueprint, setBlueprint] = useState<SiteBlueprint | null>(null);
   const [agent, setAgent] = useState<AgentStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const pollCount = useRef(0);
   const pollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const passwordReady =
+    Boolean(credentials.password?.trim()) || passwordInput.trim().length >= 8;
 
   function reset() {
     if (pollTimer.current) clearTimeout(pollTimer.current);
@@ -166,20 +173,63 @@ export function OnboardingCloneSite({ capturedDetails, onBack }: OnboardingClone
     }
   }
 
+  async function ensureOwnerSession(): Promise<{ ok: true } | { ok: false; message: string }> {
+    const password = (credentials.password || passwordInput).trim();
+    if (!password || password.length < 8) {
+      return {
+        ok: false,
+        message: 'Enter the password you chose in the wizard (at least 8 characters).',
+      };
+    }
+
+    const accountRes = await fetch('/api/site-clone/account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: credentials.accountEmail,
+        password,
+        companyName: credentials.companyName,
+        contactEmail: credentials.contactEmail,
+        firstName: credentials.firstName,
+        lastName: credentials.lastName,
+      }),
+    });
+    const accountData = (await accountRes.json().catch(() => ({}))) as {
+      error?: string;
+      accessToken?: string;
+      companyId?: string;
+      email?: string;
+    };
+    if (!accountRes.ok || !accountData.accessToken || !accountData.companyId) {
+      return { ok: false, message: accountData.error ?? 'Could not sign in to your owner account.' };
+    }
+    saveOwnerLaunchSession({
+      email: (accountData.email || credentials.accountEmail).trim(),
+      accessToken: accountData.accessToken,
+      backendCompanyId: accountData.companyId,
+    });
+    return { ok: true };
+  }
+
   async function launch() {
     if (!blueprint) return;
     setStep('launching');
     setError(null);
 
     try {
-      const res = await fetch('/api/site-clone/launch', {
+      const session = await ensureOwnerSession();
+      if (!session.ok) {
+        setError(session.message);
+        setStep('reviewed');
+        return;
+      }
+
+      const res = await ownerFetch('/api/site-clone/launch', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: ownerAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           blueprint,
-          ownerNotes: capturedDetails
-            ? buildSiteCloneOwnerNotes(capturedDetails, notes)
-            : notes,
+          ownerNotes: buildSiteCloneOwnerNotes(capturedDetails, notes),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
@@ -191,7 +241,7 @@ export function OnboardingCloneSite({ capturedDetails, onBack }: OnboardingClone
       };
       if (!res.ok || !data.agentId) {
         setError(data.error ?? 'Launch failed.');
-        setStep('error');
+        setStep('reviewed');
         return;
       }
       setAgent({
@@ -205,7 +255,7 @@ export function OnboardingCloneSite({ capturedDetails, onBack }: OnboardingClone
       scheduleNextPoll(data.agentId);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Network error.');
-      setStep('error');
+      setStep('reviewed');
     }
   }
 
@@ -225,7 +275,7 @@ export function OnboardingCloneSite({ capturedDetails, onBack }: OnboardingClone
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {capturedDetails ? <CapturedDetailsSummary details={capturedDetails} /> : null}
+          <CapturedDetailsSummary details={capturedDetails} />
 
           {/* Step 1: URL + notes */}
           {(step === 'idle' || step === 'error') && (
@@ -337,6 +387,28 @@ export function OnboardingCloneSite({ capturedDetails, onBack }: OnboardingClone
                   className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
                 />
               </div>
+              {!credentials.password && (
+                <div className="space-y-1" data-testid="onboarding-clone-password">
+                  <label
+                    htmlFor="ob-clone-password"
+                    className="text-sm font-medium text-[var(--foreground)]"
+                  >
+                    Owner account password
+                  </label>
+                  <input
+                    id="ob-clone-password"
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder="Same password you set in the wizard"
+                    value={passwordInput}
+                    onChange={(e) => setPasswordInput(e.target.value)}
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                  />
+                  <p className="text-xs text-[var(--muted)]">
+                    Needed to create or sign in to your owner account before launching the build.
+                  </p>
+                </div>
+              )}
               {error && (
                 <p
                   role="alert"
@@ -347,7 +419,11 @@ export function OnboardingCloneSite({ capturedDetails, onBack }: OnboardingClone
                 </p>
               )}
               <div className="flex gap-2">
-                <Button onClick={() => void launch()} disabled={isLoading} className="gap-2">
+                <Button
+                  onClick={() => void launch()}
+                  disabled={isLoading || !passwordReady}
+                  className="gap-2"
+                >
                   <Sparkles className="h-4 w-4" />
                   Launch Cursor build
                 </Button>
