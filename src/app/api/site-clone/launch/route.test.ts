@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const MOCK_COMPANY_ID = '00000000-0000-4000-8000-000000000101';
+
+function minimalBlueprint() {
+  return {
+    url: 'https://example.com',
+    title: 'Example',
+    metaDescription: '',
+    navItems: [] as string[],
+    headings: [] as { level: 1 | 2 | 3; text: string }[],
+    colorHints: [] as string[],
+    fontFamilies: [] as string[],
+    layoutHints: [] as string[],
+  };
+}
+
+test('POST /api/site-clone/launch returns 401 without owner headers (first setup)', async () => {
+  process.env.MOCK_API = 'true';
+  delete process.env.CURSOR_API_KEY;
+  const { POST } = await import('./route');
+  const res = await POST(
+    new Request('http://localhost/api/site-clone/launch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ blueprint: minimalBlueprint() }),
+    })
+  );
+  assert.equal(res.status, 401);
+  const data = (await res.json()) as { error?: string };
+  assert.match(data.error ?? '', /Owner authentication required/i);
+});
+
+test('POST /api/site-clone/launch passes first-setup auth and surfaces missing Cursor env', async () => {
+  process.env.MOCK_API = 'true';
+  delete process.env.CURSOR_API_KEY;
+  delete process.env.CURSOR_BRAND_REPO_URL;
+  delete process.env.GITHUB_REPO;
+  const { POST } = await import('./route');
+  const res = await POST(
+    new Request('http://localhost/api/site-clone/launch', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer mock-access',
+        'X-Company-Id': MOCK_COMPANY_ID,
+      },
+      body: JSON.stringify({ blueprint: minimalBlueprint() }),
+    })
+  );
+  assert.notEqual(res.status, 401);
+  assert.equal(res.status, 503);
+  const data = (await res.json()) as { error?: string; code?: string };
+  assert.equal(data.code, 'cursor_env_missing');
+  assert.match(data.error ?? '', /CURSOR_API_KEY/);
+});

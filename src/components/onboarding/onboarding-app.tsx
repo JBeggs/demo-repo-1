@@ -134,7 +134,7 @@ import { onboardingLaunchRequestPlan } from '@/lib/onboarding/onboarding-launch-
 import {
   hasRequiredOnboardingDetails,
   onboardingCapturedDetailsFromState,
-  type OnboardingCapturedDetails,
+  type OnboardingCloneSiteCredentials,
 } from '@/lib/onboarding/onboarding-required-details';
 import {
   applyImageUploadToState,
@@ -240,7 +240,7 @@ export function OnboardingApp({
   onCloneSite,
 }: {
   walkthroughLang?: ScriptedChatLang;
-  onCloneSite?: (details: OnboardingCapturedDetails) => void;
+  onCloneSite?: (credentials: OnboardingCloneSiteCredentials) => void;
 } = {}) {
   useOnboardingVisualViewport(true);
   const [clientReady, setClientReady] = useState(false);
@@ -292,10 +292,25 @@ export function OnboardingApp({
   const showCloneSite = useMemo(() => hasRequiredOnboardingDetails(state), [state]);
   const handleCloneSite = useCallback(() => {
     if (!onCloneSite) return;
-    const details = onboardingCapturedDetailsFromState(state);
-    if (!details) return;
-    onCloneSite(details);
-  }, [onCloneSite, state]);
+    const captured = onboardingCapturedDetailsFromState(state);
+    if (!captured) return;
+    const accountEmail = state.email?.trim();
+    if (!accountEmail) return;
+    const companyName = state.companyName?.trim();
+    if (!companyName) return;
+    const contactEmail = (state.contactEmail || state.email)?.trim();
+    if (!contactEmail) return;
+    const password = state.password?.trim() || passwordDraft.trim() || undefined;
+    onCloneSite({
+      captured,
+      accountEmail,
+      password,
+      firstName: state.firstName?.trim(),
+      lastName: state.lastName?.trim(),
+      companyName,
+      contactEmail,
+    });
+  }, [onCloneSite, passwordDraft, state]);
   const launchInFlightRef = useRef(false);
   const sendChatInFlight = useRef(false);
   const chatAbortRef = useRef<AbortController | null>(null);

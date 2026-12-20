@@ -23,6 +23,17 @@ export type OnboardingCapturedDetails = {
   address: string;
 };
 
+/** Wizard context passed into onboarding site-clone (keeps in-memory password when wizard stays mounted). */
+export type OnboardingCloneSiteCredentials = {
+  captured: OnboardingCapturedDetails;
+  accountEmail: string;
+  password?: string;
+  firstName?: string;
+  lastName?: string;
+  companyName: string;
+  contactEmail: string;
+};
+
 export function onboardingCapturedDetailsFromState(
   state: OnboardingState
 ): OnboardingCapturedDetails | null {
