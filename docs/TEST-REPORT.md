@@ -1,9 +1,9 @@
 # Verification test report
 
 **Branch:** `cursor/plan-product-limits-scroll-9e87`  
-**Integration:** `JBeggs/site-builder-testing` `main` @ `157128a78dae92f6a79d12d43e2773918274f524` (merge of `cursor/plan-product-limits-scroll-9e87` @ `3b8687a`)  
+**Integration:** `JBeggs/demo-repo-1` @ branch under test  
 **Real backend API:** `https://3pillars.pythonanywhere.com/api`  
-**Production URL (testing):** `https://site-builder-testing.vercel.app`
+**Production URL (demo):** deploy URL for this repo’s linked Vercel project
 
 ## Summary
 

@@ -1,6 +1,6 @@
-# site-builder-new
+# demo-repo-1
 
-Self-updating company website on **Next.js App Router + TypeScript + Tailwind**, deployed on a **single Vercel project** linked to this repo’s `main` branch. The app **never** creates Vercel projects or new GitHub repositories—it only commits to `GITHUB_REPO`.
+Standalone **SiteBuilder** demo instance on **Next.js App Router + TypeScript + Tailwind**, deployed on a **single Vercel project** linked to this repo. The app **never** creates Vercel projects or new GitHub repositories—it only commits to `GITHUB_REPO` (`JBeggs/demo-repo-1`).
 
 **`main` does not commit `site-config.json`** — a fresh deploy shows onboarding on `/` until launch writes config to the repo. See [LESSONS.md](./LESSONS.md).
 
@@ -48,8 +48,8 @@ Set these on the **one** Vercel project Jody links to this repo:
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `NEXT_PUBLIC_API_URL` | Yes | `https://3pillars.pythonanywhere.com/api` |
-| `GITHUB_TOKEN` | Yes (prod) | PAT with **Contents: Read and write** on `JBeggs/site-builder-new` only |
-| `GITHUB_REPO` | Yes | `JBeggs/site-builder-new` |
+| `GITHUB_TOKEN` | Yes (prod) | PAT with **Contents: Read and write** on `JBeggs/demo-repo-1` only |
+| `GITHUB_REPO` | Yes | `JBeggs/demo-repo-1` |
 | `AI_API_KEY` | No | OpenAI-compatible key for onboarding chat, bilingual translation (UI language → English storage), and `/owner` AI editor |
 | `AI_BASE_URL` | No | Default Gemini OpenAI-compatible `https://generativelanguage.googleapis.com/v1beta/openai/` — must match `AI_MODEL` |
 | `AI_MODEL` | Yes when `AI_API_KEY` is set | e.g. `gemini-2.5-flash` (no runtime fallback). OpenAI: set **both** `AI_BASE_URL=https://api.openai.com/v1` and `AI_MODEL=gpt-4o-mini` |

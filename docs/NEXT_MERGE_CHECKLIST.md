@@ -1,7 +1,6 @@
 # Next merge checklist
 
-Companion notes for merging `cursor/plan-product-limits-scroll-9e87` → `main` on **JBeggs/site-builder-new**.  
-This file is mirrored to **JBeggs/site-builder-testing** `main` on the same commit push for QA.
+Companion notes for merging feature branches on **JBeggs/demo-repo-1** (standalone demo instance; no shared QA mirror repo).
 
 ## Go-live / owner setup
 
