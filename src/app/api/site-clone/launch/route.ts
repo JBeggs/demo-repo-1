@@ -12,8 +12,8 @@
  */
 
 import { NextResponse } from 'next/server';
-import { assertCanMutateSite } from '@/lib/server/onboarding-guard';
 import { PublishAuthError } from '@/lib/server/publish-auth';
+import { resolveSiteCloneLaunchOwner } from '@/lib/server/site-clone-launch-owner';
 import { ownerRouteErrorResponse } from '@/lib/server/owner-route-response';
 import { launchCursorBuild } from '@/lib/server/cursor-build-launch';
 import { showDebugErrorsEnabled } from '@/lib/server/show-debug-errors';
@@ -57,7 +57,7 @@ function buildClonePrompt(blueprint: SiteBlueprint, ownerNotes: string): string 
 
 export async function POST(request: Request) {
   try {
-    const { owner } = await assertCanMutateSite(request);
+    const owner = await resolveSiteCloneLaunchOwner(request);
     if (!owner) {
       return NextResponse.json({ error: 'Owner authentication required' }, { status: 401 });
     }

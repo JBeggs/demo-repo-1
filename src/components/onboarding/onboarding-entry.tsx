@@ -8,7 +8,7 @@ import { writeWalkthroughLangCookie } from '@/lib/onboarding/walkthrough-lang-co
 import { wtString } from '@/lib/i18n/walkthrough-copy';
 import { WalkthroughControlsContext } from '@/components/onboarding/walkthrough-controls';
 import { OnboardingCloneSite } from '@/components/onboarding/onboarding-clone-site';
-import type { OnboardingCapturedDetails } from '@/lib/onboarding/onboarding-required-details';
+import type { OnboardingCloneSiteCredentials } from '@/lib/onboarding/onboarding-required-details';
 import type { ScriptedChatLang } from '@/lib/i18n/scripted-chat-lang';
 import {
   markWalkthroughSeen,
@@ -33,14 +33,14 @@ type View =
 export function OnboardingEntry() {
   const [view, setView] = useState<View>({ kind: 'pending' });
   const [lang, setLang] = useState<ScriptedChatLang>('en');
-  const [cloneCapturedDetails, setCloneCapturedDetails] =
-    useState<OnboardingCapturedDetails | null>(null);
+  const [cloneCredentials, setCloneCredentials] =
+    useState<OnboardingCloneSiteCredentials | null>(null);
 
   useEffect(() => {
-    if (view.kind === 'clone' && !cloneCapturedDetails) {
+    if (view.kind === 'clone' && !cloneCredentials) {
       setView({ kind: 'wizard' });
     }
-  }, [view, cloneCapturedDetails]);
+  }, [view, cloneCredentials]);
 
   useEffect(() => {
     let seen: boolean;
@@ -110,21 +110,11 @@ export function OnboardingEntry() {
   }
 
   const walkthroughOpen = view.kind === 'walkthrough';
-  const mountWizard = view.kind === 'wizard' || (view.kind === 'walkthrough' && view.mode === 'reopen');
-
-  if (view.kind === 'clone' && cloneCapturedDetails) {
-    return (
-      <WalkthroughControlsContext.Provider value={controls}>
-        <OnboardingCloneSite
-          capturedDetails={cloneCapturedDetails}
-          onBack={() => {
-            setCloneCapturedDetails(null);
-            setView({ kind: 'wizard' });
-          }}
-        />
-      </WalkthroughControlsContext.Provider>
-    );
-  }
+  const cloneOpen = view.kind === 'clone' && Boolean(cloneCredentials);
+  const mountWizard =
+    view.kind === 'wizard' ||
+    (view.kind === 'walkthrough' && view.mode === 'reopen') ||
+    cloneOpen;
 
   return (
     <WalkthroughControlsContext.Provider value={controls}>
@@ -138,15 +128,27 @@ export function OnboardingEntry() {
         />
       ) : null}
       {mountWizard ? (
-        <div className={walkthroughOpen ? 'hidden' : 'contents'} data-testid="onboarding-wizard-host">
+        <div
+          className={walkthroughOpen || cloneOpen ? 'hidden' : 'contents'}
+          data-testid="onboarding-wizard-host"
+        >
           <OnboardingApp
             walkthroughLang={lang}
-            onCloneSite={(details) => {
-              setCloneCapturedDetails(details);
+            onCloneSite={(credentials) => {
+              setCloneCredentials(credentials);
               setView({ kind: 'clone' });
             }}
           />
         </div>
+      ) : null}
+      {cloneOpen && cloneCredentials ? (
+        <OnboardingCloneSite
+          credentials={cloneCredentials}
+          onBack={() => {
+            setCloneCredentials(null);
+            setView({ kind: 'wizard' });
+          }}
+        />
       ) : null}
     </WalkthroughControlsContext.Provider>
   );
