@@ -57,7 +57,7 @@ export function ChatQuickOptions({
   return (
     <div
       className={cn(
-        'min-w-0 max-w-full shrink-0 space-y-2 overflow-x-hidden border-t border-[var(--border)]/70 px-3 py-2 max-[400px]:py-1 sm:px-4 sm:py-2',
+        'min-h-0 max-h-[45dvh] min-w-0 max-w-full shrink-0 space-y-2 overflow-x-hidden overflow-y-auto overscroll-y-contain border-t border-[var(--border)]/70 px-3 py-2 max-[400px]:py-1 sm:max-h-none sm:overflow-y-visible sm:px-4 sm:py-2',
         className
       )}
     >

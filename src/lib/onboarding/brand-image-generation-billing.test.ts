@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   brandImageGenerationChargesUsage,
+  brandImageGenerationDoneChargesUsage,
   brandImageGenerationPricingNote,
+  brandImageJobChargesUsage,
   isBrandImageFreeUsageKey,
   markBrandImageGenerationCompleted,
 } from './brand-image-generation-billing';
+import { assistantMessageAfterImageGeneration } from './onboarding-image-generation';
 import { emptyOnboardingState } from './types';
 
 describe('brand-image-generation-billing', () => {
@@ -34,5 +37,31 @@ describe('brand-image-generation-billing', () => {
     assert.match(paid, /regeneration/i);
     const zuFree = brandImageGenerationPricingNote('zu', false);
     assert.doesNotMatch(zuFree, /monthly AI edits/i);
+  });
+
+  it('infers free job billing from usageKey when chargesUsage is omitted', () => {
+    assert.equal(
+      brandImageJobChargesUsage({ usageKey: 'free:banner' }),
+      false
+    );
+    assert.equal(
+      brandImageGenerationDoneChargesUsage({
+        job: { usageKey: 'free:banner' },
+      }),
+      false
+    );
+    const msg = assistantMessageAfterImageGeneration('banner', {
+      ok: true,
+      status: 'done',
+      imageUrls: ['data:image/webp;base64,AA'],
+      pricingNote: brandImageGenerationPricingNote('en', false),
+    });
+    assert.doesNotMatch(msg, /regeneration uses one of your monthly AI edits/i);
+    assert.match(msg, /first logo/i);
+  });
+
+  it('first banner stays free after logo completed', () => {
+    let state = markBrandImageGenerationCompleted(emptyOnboardingState(), 'logo');
+    assert.equal(brandImageGenerationChargesUsage(state, 'banner'), false);
   });
 });

@@ -60,9 +60,10 @@ html {
 
 .onboarding-viewport-shell {
   min-height: 100vh;
+  min-height: 100svh;
   min-height: -webkit-fill-available;
-  height: calc(var(--onboarding-vh, 100vh) - var(--onboarding-vv-offset, 0px));
-  max-height: calc(var(--onboarding-vh, 100vh) - var(--onboarding-vv-offset, 0px));
+  height: var(--onboarding-vh, 100vh);
+  max-height: var(--onboarding-vh, 100vh);
 }
 
 /* Desktop and tablet have no on-screen keyboard or collapsing toolbar to track: size the

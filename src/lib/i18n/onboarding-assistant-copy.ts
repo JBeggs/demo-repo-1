@@ -102,12 +102,13 @@ const en: Row = {
     'Layout saved. Tap Continue when you are ready, or Change / Undo below.',
   socialLinksIntro: 'Any social links to show on your site?',
   logoTimeIntro:
-    'Logo time — upload your own, generate a few AI options (uses one AI edit), or skip for now. After that we can add a homepage banner the same way.',
+    'Logo time — upload your own, generate AI options, or skip. Your first logo and first homepage banner are included free; extra regenerations use a monthly AI edit. After that we can add a homepage banner the same way.',
   layoutChooseIntro: 'Choose a homepage layout using the picker below — or type a layout name.',
   bannerIntro:
-    'Homepage banner (optional): upload, generate with AI, or skip. Generated images use your free monthly AI allowance.',
+    'Homepage banner (optional): upload, generate with AI, or skip. Your first homepage banner is included free; regenerations use a monthly AI edit.',
   bannerIntroShort: 'Homepage banner (optional): upload, generate with AI, or skip.',
-  logoIntroShort: 'Logo — upload, generate with AI (uses one AI edit), or skip.',
+  logoIntroShort:
+    'Logo — upload, generate with AI, or skip. Your first logo is included free; regenerations use a monthly AI edit.',
   logoAlreadySavedIntro:
     'You already have a logo saved. Tap Use this logo to continue, upload a different file, or generate new options with AI.',
   bannerAlreadySavedIntro:
@@ -201,12 +202,13 @@ const af: Row = {
     'Uitleg gestoor. Tik Gaan voort wanneer jy gereed is, of Verander / Ontdoen hierbo.',
   socialLinksIntro: 'Enige sosiale skakels om op jou werf te wys?',
   logoTimeIntro:
-    'Logo-tyd — laai jou eie op, genereer KI-opsies (gebruik een KI-redigering), of slaan oor. Daarna kan ons ’n tuisblad-banier byvoeg.',
+    'Logo-tyd — laai jou eie op, genereer KI-opsies, of slaan oor. Jou eerste logo en eerste tuisblad-banier is gratis ingesluit; ekstra hergenereerings gebruik ’n maandelikse KI-redigering. Daarna kan ons ’n tuisblad-banier byvoeg.',
   layoutChooseIntro: 'Kies ’n tuisblad-uitleg met die kieser hieronder — of tik ’n uitlegnaam.',
   bannerIntro:
-    'Tuisblad-banier (opsioneel): laai op, genereer met KI, of slaan oor. Gegenereerde beelde gebruik jou gratis maandelikse KI-toelaag.',
+    'Tuisblad-banier (opsioneel): laai op, genereer met KI, of slaan oor. Jou eerste tuisblad-banier is gratis ingesluit; hergenereerings gebruik ’n maandelikse KI-redigering.',
   bannerIntroShort: 'Tuisblad-banier (opsioneel): laai op, genereer met KI, of slaan oor.',
-  logoIntroShort: 'Logo — laai op, genereer met KI (gebruik een redigering), of slaan oor.',
+  logoIntroShort:
+    'Logo — laai op, genereer met KI, of slaan oor. Jou eerste logo is gratis ingesluit; hergenereerings gebruik ’n maandelikse KI-redigering.',
   logoAlreadySavedIntro:
     'Jy het reeds \'n logo gestoor. Tik Gebruik hierdie logo om voort te gaan, laai \'n ander lêer op, of genereer nuwe opsies met KI.',
   bannerAlreadySavedIntro:
@@ -298,12 +300,13 @@ const zu: Row = {
     'Ukuhlelwa kulondoloziwe. Thepha Qhubeka uma usulungele, noma Shintsha / Buyisela ngaphezulu.',
   socialLinksIntro: 'Zikhona izixhumanisi zokuxhumana ongazibonisa kusayithi lakho?',
   logoTimeIntro:
-    'Isikhathi selogo — layisha eyakho, khiqiza izinketho ze-AI (kusetshenziswa ukuhlela okukodwa kwe-AI), noma weqa. Ngemva kwalokho singengeza ibhanera yekhasi eliyinhloko.',
+    'Isikhathi selogo — layisha eyakho, khiqiza nge-AI, noma weqa. Ilogo yakho yokuqala kanye nebhanera yekhasi eliyinhloko yokuqala zifakwe mahhala; ukukhiqiza kabusha okwengeziwe kusebenzisa ukuhlela kwanyanga zonke. Ngemva kwalokho singengeza ibhanera yekhasi eliyinhloko.',
   layoutChooseIntro: 'Khetha ukuhlelwa kwekhasi eliyinhloko usebenzisa isikhethi ngezansi — noma thayipha igama lokuqondisa.',
   bannerIntro:
-    'Ibhanera yekhasi eliyinhloko (ngokuzithola): layisha, khiqiza nge-AI, noma weqa. Izithombe ezikhiqiziwe zisebenzisa umkhawulo wakho wamahhala we-AI wanyanga zonke.',
+    'Ibhanera yekhasi eliyinhloko (ngokuzithola): layisha, khiqiza nge-AI, noma weqa. Ibhanera yakho yokuqala ifakiwe mahhala; ukukhiqiza kabusha kusebenzisa ukuhlela kwanyanga zonke.',
   bannerIntroShort: 'Ibhanera yekhasi eliyinhloko (ngokuzithola): layisha, khiqiza nge-AI, noma weqa.',
-  logoIntroShort: 'Ilogo — layisha, khiqiza nge-AI (kusetshenziswa ukuhlela okukodwa), noma weqa.',
+  logoIntroShort:
+    'Ilogo — layisha, khiqiza nge-AI, noma weqa. Ilogo yakho yokuqala ifakiwe mahhala; ukukhiqiza kabusha kusebenzisa ukuhlela kwanyanga zonke.',
   logoAlreadySavedIntro:
     'Usuvele ulondoloze ilogo. Thepha Sebenzisa le logo ukuze uqhubeke, layisha esinye ifayela, noma khiqiza izinketho ezintsha nge-AI.',
   bannerAlreadySavedIntro:
@@ -397,12 +400,13 @@ const xh: Row = {
     'Uyilo lugcinwe. Cofa Qhubeka xa ukulungele, okanye Tshintsha / Buyisela ngasentla.',
   socialLinksIntro: 'Zikhona iikhonkco zentlalo ozifuna ukuzibonisa kwisayithi yakho?',
   logoTimeIntro:
-    'Ixesha lelogo — layisha eyakho, yenza iinketho ze-AI (isetyenziswa uhlengahlengiso olulodwa lwe-AI), okanye yeqa. Emva koko singongeza ibhanara yephepha eliphambili.',
+    'Ixesha lelogo — layisha eyakho, yenza nge-AI, okanye yeqa. Ilogo yakho yokuqala nebhanara yephepha eliphambili yokuqala zifakwe simahla; ukuphinda ukwenze kusebenzisa uhlengahlengiso lwenyanga. Emva koko singongeza ibhanara yephepha eliphambili.',
   layoutChooseIntro: 'Khetha ukuqwalasela kwephepha eliphambili usebenzisa ikhethi engezantsi — okanye chwetheza igama lokuqwalasela.',
   bannerIntro:
-    'Ibhanara yephepha eliphambili (ukhetho): layisha, yenza nge-AI, okanye yeqa. Imifanekiso eyenziweyo isebenzisa umnikelo wakho wamahla we-AI wenyanga.',
+    'Ibhanara yephepha eliphambili (ukhetho): layisha, yenza nge-AI, okanye yeqa. Ibhanara yakho yokuqala ifakwe simahla; ukuphinda ukwenze kusebenzisa uhlengahlengiso lwenyanga.',
   bannerIntroShort: 'Ibhanara yephepha eliphambili (ukhetho): layisha, yenza nge-AI, okanye yeqa.',
-  logoIntroShort: 'Ilogo — layisha, yenza nge-AI (isetyenziswa uhlengahlengiso olulodwa), okanye yeqa.',
+  logoIntroShort:
+    'Ilogo — layisha, yenza nge-AI, okanye yeqa. Ilogo yakho yokuqala ifakwe simahla; ukuphinda ukwenze kusebenzisa uhlengahlengiso lwenyanga.',
   logoAlreadySavedIntro:
     'Sele ugcine ilogo. Cofa Sebenzisa le logo ukuze uqhubeke, layisha enye ifayile, okanye wenze izinketho ezintsha nge-AI.',
   bannerAlreadySavedIntro:

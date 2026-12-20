@@ -13,6 +13,9 @@ export type BrandImageStartApiState = {
   bannerGenerationNotes?: string;
   chatLanguage?: string;
   brandingStep?: OnboardingState['brandingStep'];
+  logoDescribeRegenerate?: boolean;
+  bannerDescribeRegenerate?: boolean;
+  brandImageGenerationCompleted?: OnboardingState['brandImageGenerationCompleted'];
 };
 
 export type BrandImageStatusApiState = {
@@ -39,6 +42,9 @@ export function stateForBrandImageStartRequest(state: OnboardingState): BrandIma
     bannerGenerationNotes: trimNotes(state.bannerGenerationNotes),
     chatLanguage: state.chatLanguage,
     brandingStep: state.brandingStep,
+    logoDescribeRegenerate: state.logoDescribeRegenerate,
+    bannerDescribeRegenerate: state.bannerDescribeRegenerate,
+    brandImageGenerationCompleted: state.brandImageGenerationCompleted,
   };
 }
 
@@ -57,6 +63,7 @@ export function stateForBrandImageStatusRequest(
       modelUsed: job.modelUsed,
       startedAt: job.startedAt,
       usageKey: job.usageKey,
+      chargesUsage: job.chargesUsage,
       consumptionId: job.consumptionId,
       backendCommitted: job.backendCommitted,
       usageCommitted: job.usageCommitted,

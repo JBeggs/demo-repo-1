@@ -36,6 +36,7 @@ export const xh: Record<UiKey, string> = {
   jumpReview: 'Yiya kophononongo',
   collectedDetails: 'Iinkcukacha eziqokeleiweyo',
   assistantTitle: 'Umncedisi wokuseta isayithi',
+  assistantTitleMobile: 'Ukuseta isayithi',
   assistantSubtitle: 'Phendula umbuzo omnye ngexesha — ndiya kuphendula ngesiXhosa.',
   inputPlaceholder: 'Chwetheza impendulo yakho…',
   placeholderOwnerEmail: 'wena@ishishini.co.za',
