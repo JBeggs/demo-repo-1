@@ -26,28 +26,29 @@ export function OnboardingChatToolbar({
 }) {
   const walkthrough = useWalkthroughControls();
   return (
-    <CardHeader className="border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 max-[400px]:py-1 sm:px-4 sm:py-2.5">
-      <div className="flex flex-wrap items-center gap-2 max-[400px]:gap-1.5 sm:gap-3">
+    <CardHeader className="border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 max-[380px]:px-2 max-[400px]:py-1 sm:px-4 sm:py-2.5">
+      <div className="flex flex-wrap items-center gap-2 max-[380px]:gap-0.5 max-[400px]:gap-1 sm:gap-3">
         <CardTitle
           className={cn(
-            'flex min-w-0 flex-1 items-center gap-1.5 text-base leading-tight sm:gap-2 sm:text-lg',
+            'flex min-w-0 items-center gap-1.5 text-base leading-tight sm:min-w-0 sm:flex-1 sm:gap-2 sm:text-lg',
+            'max-[380px]:shrink-0 max-[380px]:flex-none',
             'max-[400px]:text-sm'
           )}
         >
           <Sparkles
-            className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400 sm:h-5 sm:w-5"
+            className="hidden h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400 sm:block sm:h-5 sm:w-5"
             aria-hidden
           />
-          <span className="truncate sm:hidden">{uiString(chatLang, 'assistantTitleMobile')}</span>
+          <span className="whitespace-nowrap sm:hidden">{uiString(chatLang, 'assistantTitleMobile')}</span>
           <span className="hidden truncate sm:inline">{uiString(chatLang, 'assistantTitle')}</span>
         </CardTitle>
-        <div className="flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
+        <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1 max-[380px]:gap-0.5 sm:gap-2">
           {walkthrough && !siteLaunched ? (
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="inline-flex h-11 min-w-11 shrink-0 cursor-pointer gap-1.5 px-0 text-xs sm:w-auto sm:px-3"
+              className="inline-flex h-11 min-h-11 min-w-11 shrink-0 cursor-pointer gap-1.5 px-0 text-xs max-[380px]:min-w-[2.75rem] sm:w-auto sm:px-3"
               aria-label={wtString(chatLang, 'reopenAria')}
               title={wtString(chatLang, 'reopen')}
               data-testid="walkthrough-reopen"
@@ -60,11 +61,11 @@ export function OnboardingChatToolbar({
           <AiUsageRingLive
             language={chatLang}
             size="sm"
-            className="max-[400px]:[&_button]:min-h-11 max-[400px]:[&_button]:min-w-11 max-[400px]:[&_button]:justify-center"
+            className="max-[380px]:[&_button]:min-h-11 max-[380px]:[&_button]:min-w-[2.75rem] max-[380px]:[&_button]:justify-center max-[380px]:[&_button>span]:sr-only max-[400px]:[&_button]:min-h-11 max-[400px]:[&_button]:min-w-11 max-[400px]:[&_button]:justify-center"
           />
           <ThemeToggle
             compact
-            className="sm:h-auto sm:w-auto sm:p-2"
+            className="max-[380px]:h-11 max-[380px]:w-11 max-[380px]:min-w-[2.75rem] sm:h-auto sm:w-auto sm:p-2"
             ariaLabelLight={uiString(chatLang, 'themeToLight')}
             ariaLabelDark={uiString(chatLang, 'themeToDark')}
           />
@@ -74,7 +75,7 @@ export function OnboardingChatToolbar({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="inline-flex h-11 w-11 shrink-0 p-0 sm:hidden"
+                className="inline-flex h-11 min-h-11 w-11 min-w-11 shrink-0 p-0 max-[380px]:min-w-[2.75rem] max-[380px]:w-[2.75rem] sm:hidden"
                 title="Clone an existing website as your starting point"
                 aria-label="Clone a site"
                 data-testid="onboarding-clone-site-mobile"
@@ -113,7 +114,7 @@ export function OnboardingChatToolbar({
               type="button"
               variant="outline"
               size="sm"
-              className="inline-flex h-11 w-11 shrink-0 p-0 sm:hidden"
+              className="inline-flex h-11 min-h-11 w-11 min-w-11 shrink-0 p-0 max-[380px]:min-w-[2.75rem] max-[380px]:w-[2.75rem] sm:hidden"
               title={uiString(chatLang, 'startOver')}
               aria-label={uiString(chatLang, 'startOver')}
               onClick={() => void onStartOver()}
