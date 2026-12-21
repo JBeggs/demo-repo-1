@@ -12,6 +12,7 @@ const cfgPath = path.join(process.cwd(), 'site-config.json');
 const backup = readFileSync(cfgPath, 'utf8');
 
 const VIEWPORTS = [
+  { name: 'android-chrome', width: 360, height: 652 },
   { name: 'mobile', width: 390, height: 844 },
   { name: 'desktop-narrow', width: 830, height: 844 },
 ];
@@ -62,6 +63,42 @@ function optionalExtrasProgress() {
       },
     ],
   };
+}
+
+async function assertAndroidChromeLayout(page, label) {
+  await page.waitForSelector('[data-testid="onboarding-optional-extras"]', { timeout: 20000 });
+  const metrics = await page.evaluate(() => {
+    const scrollEl = document.querySelector('[data-testid="onboarding-optional-extras-scroll"]');
+    const firstCard = document.querySelector('[data-testid^="onboarding-optional-extra-"]');
+    const buttons = Array.from(document.querySelectorAll('button')).filter((b) => {
+      const t = (b.textContent || '').trim();
+      return t === 'Skip for now' || t === 'Save my choices';
+    });
+    if (!scrollEl || !firstCard || buttons.length < 2) {
+      return { ok: false, reason: 'missing elements' };
+    }
+    const scrollRect = scrollEl.getBoundingClientRect();
+    const firstTitle = firstCard.querySelector('p.font-semibold');
+    const titleRect = (firstTitle || firstCard).getBoundingClientRect();
+    const titleVisible =
+      titleRect.top >= scrollRect.top - 2 && titleRect.bottom <= scrollRect.bottom + 2;
+    const buttonHeights = buttons.map((b) => b.getBoundingClientRect().height);
+    const minButtonHeight = Math.min(...buttonHeights);
+    return {
+      ok:
+        scrollRect.height >= 160 &&
+        titleVisible &&
+        minButtonHeight >= 44,
+      scrollHeight: scrollRect.height,
+      titleVisible,
+      buttonHeights,
+      minButtonHeight,
+    };
+  });
+  if (!metrics.ok) {
+    throw new Error(`${label}: android layout check failed ${JSON.stringify(metrics)}`);
+  }
+  console.log(label, JSON.stringify(metrics));
 }
 
 async function assertExtrasReachable(page, label) {
@@ -129,7 +166,11 @@ async function runViewport(browser, viewport, theme) {
       { p: progress, themeName: theme }
     );
     await page.reload({ waitUntil: 'networkidle' });
-    await assertExtrasReachable(page, `${viewport.name}-${theme}`);
+    const label = `${viewport.name}-${theme}`;
+    if (viewport.name === 'android-chrome') {
+      await assertAndroidChromeLayout(page, label);
+    }
+    await assertExtrasReachable(page, label);
   } finally {
     await page.close();
   }

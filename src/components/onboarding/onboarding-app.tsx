@@ -305,6 +305,12 @@ export function OnboardingApp({
     }
   }, [state.phase, messages.length]);
 
+  useLayoutEffect(() => {
+    if (state.phase !== 'optional_extras' && state.phase !== 'feature_consent') return;
+    const card = cardContentRef.current;
+    if (card) card.scrollTop = 0;
+  }, [state.phase]);
+
   useEffect(() => {
     const resetCardScrollIfKeyboardClosed = () => {
       window.requestAnimationFrame(() => {
@@ -1712,7 +1718,7 @@ export function OnboardingApp({
               className={cn(
                 'min-h-0 overflow-y-auto overflow-x-hidden scroll-smooth overscroll-y-contain',
                 state.phase === 'optional_extras' || state.phase === 'feature_consent'
-                  ? 'max-h-[min(32vh,240px)] shrink-0 border-b border-[var(--border)]/60'
+                  ? 'max-h-[min(16svh,110px)] border-b border-[var(--border)]/60 sm:max-h-[min(28svh,200px)]'
                   : 'min-h-0 flex-1 max-[400px]:min-h-[6rem]'
               )}
               onScroll={onMessagesScroll}
