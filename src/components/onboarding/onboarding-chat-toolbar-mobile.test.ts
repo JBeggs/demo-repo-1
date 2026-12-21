@@ -31,4 +31,10 @@ describe('OnboardingChatToolbar mobile clone affordance', () => {
     );
     assert.ok(gatedBlock, 'expected clone buttons inside showCloneSite gate');
   });
+
+  it('review panel footer exposes Clone a site next to launch', () => {
+    const src = readFileSync('src/components/onboarding/onboarding-review-panel.tsx', 'utf8');
+    assert.match(src, /data-testid="onboarding-review-clone-site"/);
+    assert.match(src, /showCloneSite\s*&&\s*onCloneSite/);
+  });
 });

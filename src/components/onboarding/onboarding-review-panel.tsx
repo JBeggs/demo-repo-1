@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Loader2, Rocket, Save, X } from 'lucide-react';
+import { ChevronDown, Globe, Loader2, Rocket, Save, X } from 'lucide-react';
 import { onboardingOwnerPreviewContent } from '@/lib/onboarding/onboarding-owner-preview-content';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -88,6 +88,8 @@ export function OnboardingReviewPanel({
   onSave,
   onLaunch,
   onCheckAnswers,
+  showCloneSite,
+  onCloneSite,
   launching,
   saving,
   saveFlash,
@@ -110,6 +112,8 @@ export function OnboardingReviewPanel({
   onSave: () => void;
   onLaunch: () => void;
   onCheckAnswers?: () => void;
+  showCloneSite?: boolean;
+  onCloneSite?: () => void;
   launching: boolean;
   saving?: boolean;
   saveFlash?: boolean;
@@ -386,6 +390,19 @@ export function OnboardingReviewPanel({
           <span className="text-sm text-emerald-600">{uiString(lang, 'reviewSaved')}</span>
         )}
         <div className="flex-1" />
+        {showCloneSite && onCloneSite ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11 gap-1.5 whitespace-nowrap text-xs sm:text-sm"
+            data-testid="onboarding-review-clone-site"
+            onClick={onCloneSite}
+          >
+            <Globe className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="sm:hidden">Clone site</span>
+            <span className="hidden sm:inline">Clone a site</span>
+          </Button>
+        ) : null}
         {!state.answerReview?.completed && onCheckAnswers ? (
           <Button
             className="gap-2 min-h-11"
@@ -395,7 +412,7 @@ export function OnboardingReviewPanel({
             {uiString(lang, 'checkMyAnswers')}
           </Button>
         ) : (
-          <Button className="gap-2" onClick={onLaunch} disabled={launching}>
+          <Button className="gap-2 min-h-11" onClick={onLaunch} disabled={launching}>
             {launching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
             {uiString(lang, 'launch')}
           </Button>

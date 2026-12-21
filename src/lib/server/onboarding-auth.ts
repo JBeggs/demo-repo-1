@@ -14,6 +14,7 @@ import { emailRegisteredWrongPasswordMessage } from './onboarding-messages';
 
 export type AuthenticatedOwner = {
   accessToken: string;
+  refreshToken?: string;
   companyId: string;
   company: Awaited<ReturnType<typeof serverGetCompany>>;
   resumed: boolean;
@@ -68,6 +69,7 @@ function ownerFromRegister(
   const companyId = reg.company.id;
   return serverGetCompany(access, companyId).then((company) => ({
     accessToken: access,
+    refreshToken: reg.refresh,
     companyId,
     company,
     resumed: false,
@@ -100,6 +102,7 @@ async function ownerFromSuperuserTenantLaunch(
   const company = await serverGetCompany(accessToken, companyId);
   return {
     accessToken,
+    refreshToken: undefined,
     companyId,
     company,
     resumed: false,
@@ -129,6 +132,7 @@ async function loginOwnerWithPassword(
   const company = await serverGetCompany(login.access, companyId);
   return {
     accessToken: login.access,
+    refreshToken: login.refresh,
     companyId,
     company,
     resumed: true,
@@ -156,6 +160,7 @@ export async function authenticateOnboardingOwner(
       const company = await serverGetCompany(state.accessToken, state.backendCompanyId);
       return {
         accessToken: state.accessToken,
+        refreshToken: state.refreshToken,
         companyId: state.backendCompanyId,
         company,
         resumed: true,

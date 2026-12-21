@@ -20,8 +20,12 @@ import {
   type OnboardingCapturedDetails,
   type OnboardingCloneSiteCredentials,
 } from '@/lib/onboarding/onboarding-required-details';
-import { saveOwnerLaunchSession } from '@/lib/onboarding/onboarding-owner-launch-session';
 import { ownerAuthHeaders, ownerFetch } from '@/lib/owner/owner-fetch';
+import {
+  persistOwnerLaunchSessionForDashboard,
+  readOwnerApiCredentials,
+} from '@/lib/owner/owner-auth-tokens';
+import Link from 'next/link';
 
 type Step = 'idle' | 'analyzing' | 'reviewed' | 'launching' | 'running' | 'done' | 'error';
 
@@ -72,12 +76,13 @@ function CapturedDetailsSummary({ details }: { details: OnboardingCapturedDetail
       data-testid="onboarding-clone-captured-details"
     >
       <p className="text-sm font-medium text-[var(--foreground)]">
-        Your captured business details (included in the clone build)
+        Onboarding context included in the clone build
       </p>
-      <BlueprintRow label="Business" value={details.businessName} />
-      {details.contactName ? (
-        <BlueprintRow label="Contact" value={details.contactName} />
-      ) : null}
+      {details.summaryLines.map((line) => (
+        <p key={line} className="text-sm text-[var(--muted)]">
+          {line}
+        </p>
+      ))}
       <BlueprintRow label="Email" value={details.email} />
       {details.phone ? <BlueprintRow label="Phone" value={details.phone} /> : null}
       <BlueprintRow label="Address" value={details.address} />
@@ -85,8 +90,13 @@ function CapturedDetailsSummary({ details }: { details: OnboardingCapturedDetail
   );
 }
 
+function ownerDashboardReady(): boolean {
+  const creds = readOwnerApiCredentials();
+  return Boolean(creds.access && creds.companyId);
+}
+
 export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSiteProps) {
-  const { captured: capturedDetails } = credentials;
+  const { captured: capturedDetails, wizardState } = credentials;
   const [url, setUrl] = useState('');
   const [notes, setNotes] = useState('');
   const [passwordInput, setPasswordInput] = useState(credentials.password ?? '');
@@ -197,15 +207,17 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
     const accountData = (await accountRes.json().catch(() => ({}))) as {
       error?: string;
       accessToken?: string;
+      refreshToken?: string;
       companyId?: string;
       email?: string;
     };
     if (!accountRes.ok || !accountData.accessToken || !accountData.companyId) {
       return { ok: false, message: accountData.error ?? 'Could not sign in to your owner account.' };
     }
-    saveOwnerLaunchSession({
+    persistOwnerLaunchSessionForDashboard({
       email: (accountData.email || credentials.accountEmail).trim(),
       accessToken: accountData.accessToken,
+      refreshToken: accountData.refreshToken,
       backendCompanyId: accountData.companyId,
     });
     return { ok: true };
@@ -229,7 +241,7 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
         headers: ownerAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           blueprint,
-          ownerNotes: buildSiteCloneOwnerNotes(capturedDetails, notes),
+          ownerNotes: buildSiteCloneOwnerNotes(capturedDetails, wizardState, notes),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
@@ -260,6 +272,8 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
   }
 
   const isLoading = step === 'analyzing' || step === 'launching';
+  const showOwnerDashboardLink =
+    ownerDashboardReady() && (step === 'running' || step === 'done' || step === 'launching');
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 space-y-4">
@@ -484,6 +498,15 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
                   View PR
                 </a>
               )}
+              {showOwnerDashboardLink ? (
+                <Link
+                  href="/owner"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-sm font-medium text-[var(--foreground)] hover:bg-[var(--accent-soft)]"
+                  data-testid="onboarding-clone-open-owner"
+                >
+                  Open owner dashboard
+                </Link>
+              ) : null}
               {step === 'done' && (
                 <Button variant="outline" size="sm" onClick={reset} className="mt-2">
                   Clone another site

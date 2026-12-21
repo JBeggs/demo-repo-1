@@ -18,42 +18,9 @@ import { ownerRouteErrorResponse } from '@/lib/server/owner-route-response';
 import { launchCursorBuild } from '@/lib/server/cursor-build-launch';
 import { showDebugErrorsEnabled } from '@/lib/server/show-debug-errors';
 import type { SiteBlueprint } from '@/lib/server/site-clone-analyzer';
+import { buildClonePrompt } from '@/lib/server/site-clone-launch-prompt';
 
 export const maxDuration = 60;
-
-function buildClonePrompt(blueprint: SiteBlueprint, ownerNotes: string): string {
-  const lines: string[] = [
-    '# Site-Clone Build Brief',
-    '',
-    `Source URL: ${blueprint.url}`,
-    `Page title: ${blueprint.title || '(none)'}`,
-    `Meta description: ${blueprint.metaDescription || '(none)'}`,
-    '',
-    '## Navigation',
-    blueprint.navItems.length
-      ? blueprint.navItems.map((n) => `- ${n}`).join('\n')
-      : '(none detected)',
-    '',
-    '## Headings / Content Structure',
-    blueprint.headings.length
-      ? blueprint.headings.map((h) => `${'#'.repeat(h.level)} ${h.text}`).join('\n')
-      : '(none detected)',
-    '',
-    '## Visual Hints',
-    `Colour palette: ${blueprint.colorHints.join(', ') || '(none detected)'}`,
-    `Font families: ${blueprint.fontFamilies.join(', ') || '(none detected)'}`,
-    `Layout: ${blueprint.layoutHints.join(', ') || '(none detected)'}`,
-    '',
-    '## Owner Notes',
-    ownerNotes.trim() || '(no additional notes)',
-    '',
-    '## Instructions',
-    'Update site-config.json and any relevant content files to reflect the structure,',
-    'palette, navigation, headings, and copy outlined above, adapted for the owner\'s',
-    'brand. Preserve all technical plumbing. Create a PR with a clear summary of changes.',
-  ];
-  return lines.join('\n');
-}
 
 export async function POST(request: Request) {
   try {
@@ -75,9 +42,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const companySlug = owner.company.slug?.trim();
+    if (!companySlug) {
+      return NextResponse.json(
+        { error: 'Verified owner company is missing a slug.' },
+        { status: 502 }
+      );
+    }
+
     const prompt = buildClonePrompt(
       body.blueprint,
-      body.ownerNotes?.trim() ?? ''
+      body.ownerNotes?.trim() ?? '',
+      owner.companyId,
+      companySlug
     );
 
     const result = await launchCursorBuild({
