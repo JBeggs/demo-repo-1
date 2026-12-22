@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ownerFetch, ownerAuthHeaders } from '@/lib/owner/owner-fetch';
 import type { SiteBlueprint } from '@/lib/server/site-clone-analyzer';
+import { SiteCloneBlueprintPreview } from '@/components/site-clone/site-clone-blueprint-preview';
 
 type Step = 'idle' | 'analyzing' | 'reviewed' | 'launching' | 'running' | 'done' | 'error';
 
@@ -61,54 +62,6 @@ function statusLabel(s: string): string {
   if (upper === 'CANCELLED' || upper === 'CANCELED' || upper === 'STOPPED') return 'Cancelled';
   if (upper === 'QUEUED' || upper === 'PENDING') return 'Queued…';
   return 'Running…';
-}
-
-function BlueprintSummary({ bp }: { bp: SiteBlueprint }) {
-  return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 text-sm space-y-2">
-      {bp.title && (
-        <p><span className="font-medium text-[var(--foreground)]">Title:</span>{' '}<span className="text-[var(--muted)]">{bp.title}</span></p>
-      )}
-      {bp.metaDescription && (
-        <p><span className="font-medium text-[var(--foreground)]">Description:</span>{' '}<span className="text-[var(--muted)]">{bp.metaDescription}</span></p>
-      )}
-      {bp.navItems.length > 0 && (
-        <p><span className="font-medium text-[var(--foreground)]">Nav:</span>{' '}<span className="text-[var(--muted)]">{bp.navItems.join(' · ')}</span></p>
-      )}
-      {bp.headings.length > 0 && (
-        <div>
-          <span className="font-medium text-[var(--foreground)]">Headings:</span>
-          <ul className="mt-1 ml-3 space-y-0.5 text-[var(--muted)]">
-            {bp.headings.slice(0, 6).map((h, i) => (
-              <li key={i} style={{ marginLeft: `${(h.level - 1) * 12}px` }}>
-                {h.text}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {bp.colorHints.length > 0 && (
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-medium text-[var(--foreground)]">Colours:</span>
-          {bp.colorHints.slice(0, 6).map((c, i) => (
-            <span key={i} className="inline-flex items-center gap-1">
-              <span
-                className="inline-block h-3 w-3 rounded-full border border-[var(--border)]"
-                style={{ backgroundColor: c }}
-              />
-              <span className="text-[var(--muted)] text-xs">{c}</span>
-            </span>
-          ))}
-        </div>
-      )}
-      {bp.fontFamilies.length > 0 && (
-        <p><span className="font-medium text-[var(--foreground)]">Fonts:</span>{' '}<span className="text-[var(--muted)]">{bp.fontFamilies.join(', ')}</span></p>
-      )}
-      {bp.layoutHints.length > 0 && (
-        <p><span className="font-medium text-[var(--foreground)]">Layout:</span>{' '}<span className="text-[var(--muted)]">{bp.layoutHints.join(', ')}</span></p>
-      )}
-    </div>
-  );
 }
 
 export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<string, string> }) {
@@ -260,8 +213,8 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
           <CardTitle className="text-lg">Clone a site</CardTitle>
         </div>
         <CardDescription>
-          Paste a public website URL to extract its structure and launch a Cursor build
-          that adapts it for your brand.
+          Paste a public website URL to crawl key pages and launch a Cursor build that adapts
+          it for your brand.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -280,7 +233,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && void analyze()}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
                 aria-describedby="clone-url-hint"
               />
               <p id="clone-url-hint" className="text-xs text-[var(--muted)]">
@@ -298,7 +251,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
                 placeholder="e.g. My business name is Acme Plumbing. Keep the layout but change colours to blue."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
               />
             </div>
             {error && (
@@ -310,7 +263,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
                 {error}
               </p>
             )}
-            <Button onClick={() => void analyze()} disabled={!url.trim()} className="w-full sm:w-auto">
+            <Button onClick={() => void analyze()} disabled={!url.trim()} className="min-h-11 w-full sm:w-auto">
               Analyze site
             </Button>
           </div>
@@ -320,7 +273,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
         {step === 'analyzing' && (
           <div className="flex items-center gap-3 py-4 text-sm text-[var(--muted)]">
             <Loader2 className="h-5 w-5 animate-spin text-[var(--accent)]" />
-            Fetching and analyzing the site…
+            Crawling pages and analyzing the site…
           </div>
         )}
 
@@ -329,7 +282,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
           <div className="space-y-4">
             <div>
               <p className="mb-2 text-sm font-medium text-[var(--foreground)]">Site blueprint extracted:</p>
-              <BlueprintSummary bp={blueprint} />
+              <SiteCloneBlueprintPreview blueprint={blueprint} />
             </div>
             <div className="space-y-1">
               <label htmlFor="clone-notes-review" className="text-sm font-medium text-[var(--foreground)]">
@@ -342,7 +295,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
                 placeholder="What to keep, rename, or change for your brand…"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
               />
             </div>
             {error && (
@@ -354,12 +307,12 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
                 {error}
               </p>
             )}
-            <div className="flex gap-2">
-              <Button onClick={() => void launch()} disabled={isLoading} className="gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button onClick={() => void launch()} disabled={isLoading} className="min-h-11 gap-2">
                 <Sparkles className="h-4 w-4" />
                 Launch Cursor build
               </Button>
-              <Button variant="outline" onClick={reset}>
+              <Button variant="outline" onClick={reset} className="min-h-11">
                 Start over
               </Button>
             </div>
