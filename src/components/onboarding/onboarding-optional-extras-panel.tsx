@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FeatureConsentId } from '@/lib/commerce/feature-consent';
 import type { AiPlanId } from '@/config/ai-allowances';
 import { Button } from '@/components/ui/button';
@@ -70,6 +70,12 @@ export function OnboardingOptionalExtrasPanel({
   };
 
   const lastRowId = rows[rows.length - 1]?.id;
+  const extrasScrollRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = extrasScrollRef.current;
+    if (el) el.scrollTop = 0;
+  }, []);
 
   return (
     <div
@@ -125,8 +131,9 @@ export function OnboardingOptionalExtrasPanel({
         </div>
       ) : null}
       <div
+        ref={extrasScrollRef}
         data-testid="onboarding-optional-extras-scroll"
-        className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 pb-2"
+        className="min-h-[11rem] flex-1 overflow-y-auto overscroll-y-contain px-4 pb-2"
       >
         <div className="grid gap-2 sm:grid-cols-2">
           {rows.map((row) => {
@@ -177,6 +184,7 @@ export function OnboardingOptionalExtrasPanel({
           <Button
             type="button"
             variant="outline"
+            className="min-h-11"
             disabled={disabled}
             onClick={() =>
               onSubmit(applyOptionalExtrasSelection(state, []), OPTIONAL_EXTRAS_SKIP_TOKEN)
@@ -186,6 +194,7 @@ export function OnboardingOptionalExtrasPanel({
           </Button>
           <Button
             type="button"
+            className="min-h-11"
             data-testid="onboarding-optional-extras-continue"
             disabled={disabled}
             onClick={() =>
