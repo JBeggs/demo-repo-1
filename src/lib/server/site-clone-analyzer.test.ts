@@ -5,14 +5,19 @@ import {
   extractBlueprintFromHtml,
   discoverInternalPageUrls,
   resolveInternalCrawlUrl,
+  resolveRedirectTarget,
   isNonHtmlAssetPath,
   shouldSkipCrawlHref,
   extractBodyTextFromHtml,
   extractContactInfoFromHtml,
   mergeContactInfo,
   isSameOriginUrl,
+  isSocialProfileLink,
+  normalizeImageSrc,
+  analyzeSiteUrl,
   SiteCloneValidationError,
   SiteCloneFetchError,
+  type SiteCloneFetchImpl,
 } from './site-clone-analyzer';
 
 // ---------------------------------------------------------------------------
@@ -367,6 +372,114 @@ describe('decodeEntities in extracted copy', () => {
     assert.match(bp.headings[0].text, /IT’S GREAT/);
     assert.match(bp.pages[0].bodyText, /—/);
     assert.match(bp.pages[0].bodyText, /DON’T STOP/);
+  });
+});
+
+describe('social profile link filter', () => {
+  it('keeps Instagram profiles but drops post/reel/tv URLs', () => {
+    assert.ok(isSocialProfileLink(new URL('https://www.instagram.com/applecartco/')));
+    assert.ok(!isSocialProfileLink(new URL('https://www.instagram.com/p/DZNe_aWuHRi/')));
+    assert.ok(!isSocialProfileLink(new URL('https://www.instagram.com/reel/abc/')));
+  });
+});
+
+describe('normalizeImageSrc', () => {
+  it('dedupes equivalent image URLs by stripping hash', () => {
+    const a = normalizeImageSrc('https://cdn.example.com/logo.png?v=1#x');
+    const b = normalizeImageSrc('https://cdn.example.com/logo.png?v=1');
+    assert.equal(a, b);
+  });
+});
+
+describe('analyzeSiteUrl redirect handling', () => {
+  it('adopts final cross-domain origin for sub-page discovery and blueprint.url', async () => {
+    const startUrl = 'https://example.com/site-clone-redirect-test';
+    const targetOrigin = 'https://example.org';
+    const mockFetch: SiteCloneFetchImpl = async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url === startUrl) {
+        return new Response('', {
+          status: 301,
+          headers: { Location: `${targetOrigin}/` },
+        });
+      }
+      if (url === `${targetOrigin}/` || url === targetOrigin) {
+        return new Response(
+          `<!DOCTYPE html><html><head><title>Target Home</title></head><body>
+            <nav><a href="/about">About</a><a href="/services">Services</a></nav>
+          </body></html>`,
+          { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } }
+        );
+      }
+      if (url === `${targetOrigin}/about`) {
+        return new Response('<!DOCTYPE html><html><head><title>About</title></head><body><main>About us</main></body></html>', {
+          status: 200,
+          headers: { 'content-type': 'text/html; charset=utf-8' },
+        });
+      }
+      if (url === `${targetOrigin}/services`) {
+        return new Response('<!DOCTYPE html><html><head><title>Services</title></head><body><main>Services</main></body></html>', {
+          status: 200,
+          headers: { 'content-type': 'text/html; charset=utf-8' },
+        });
+      }
+      if (url === `${targetOrigin}/sitemap.xml`) {
+        return new Response(
+          `<?xml version="1.0"?><urlset><url><loc>${targetOrigin}/contact</loc></url></urlset>`,
+          { status: 200, headers: { 'content-type': 'application/xml' } }
+        );
+      }
+      if (url === `${targetOrigin}/contact`) {
+        return new Response('<!DOCTYPE html><html><head><title>Contact</title></head><body><main>Contact</main></body></html>', {
+          status: 200,
+          headers: { 'content-type': 'text/html; charset=utf-8' },
+        });
+      }
+      return new Response('not found', { status: 404 });
+    };
+
+    const { blueprint } = await analyzeSiteUrl(startUrl, { fetchImpl: mockFetch });
+    assert.equal(blueprint.url, `${targetOrigin}/`);
+    assert.ok(blueprint.pages.length >= 3, `expected multiple pages, got ${blueprint.pages.length}`);
+    assert.ok(
+      blueprint.pages.every((p) => p.url.startsWith(targetOrigin)),
+      'sub-pages should use resolved origin'
+    );
+    const paths = blueprint.pages.map((p) => p.path);
+    assert.ok(paths.includes('/about'));
+    assert.ok(paths.includes('/services'));
+  });
+
+  it('blocks redirects to private IPs via SSRF validation', async () => {
+    const mockFetch: SiteCloneFetchImpl = async () =>
+      new Response('', {
+        status: 302,
+        headers: { Location: 'http://127.0.0.1/secret' },
+      });
+
+    await assert.rejects(
+      () => analyzeSiteUrl('https://example.com/ssrf-redirect-test', { fetchImpl: mockFetch }),
+      (err: Error) => {
+        assert.ok(err instanceof SiteCloneFetchError);
+        assert.match(err.message, /private|reserved|127/i);
+        return true;
+      }
+    );
+  });
+
+  it('resolveRedirectTarget resolves relative locations', () => {
+    assert.equal(
+      resolveRedirectTarget('https://a.com/foo/bar', '/baz'),
+      'https://a.com/baz'
+    );
+  });
+});
+
+describe('extractBlueprintFromHtml images', () => {
+  it('deduplicates repeated image src on a page', () => {
+    const html = `<main><img src="/logo.png" alt="a"><img src="/logo.png" alt="b"></main>`;
+    const bp = extractBlueprintFromHtml(html, 'https://example.com');
+    assert.equal(bp.pages[0].images.length, 1);
   });
 });
 

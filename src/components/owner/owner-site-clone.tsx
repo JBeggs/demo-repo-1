@@ -233,7 +233,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && void analyze()}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
                 aria-describedby="clone-url-hint"
               />
               <p id="clone-url-hint" className="text-xs text-[var(--muted)]">
@@ -251,7 +251,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
                 placeholder="e.g. My business name is Acme Plumbing. Keep the layout but change colours to blue."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
               />
             </div>
             {error && (
@@ -263,7 +263,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
                 {error}
               </p>
             )}
-            <Button onClick={() => void analyze()} disabled={!url.trim()} className="w-full sm:w-auto">
+            <Button onClick={() => void analyze()} disabled={!url.trim()} className="min-h-11 w-full sm:w-auto">
               Analyze site
             </Button>
           </div>
@@ -295,7 +295,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
                 placeholder="What to keep, rename, or change for your brand…"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
               />
             </div>
             {error && (
@@ -307,12 +307,12 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
                 {error}
               </p>
             )}
-            <div className="flex gap-2">
-              <Button onClick={() => void launch()} disabled={isLoading} className="gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button onClick={() => void launch()} disabled={isLoading} className="min-h-11 gap-2">
                 <Sparkles className="h-4 w-4" />
                 Launch Cursor build
               </Button>
-              <Button variant="outline" onClick={reset}>
+              <Button variant="outline" onClick={reset} className="min-h-11">
                 Start over
               </Button>
             </div>

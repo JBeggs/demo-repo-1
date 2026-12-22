@@ -21,6 +21,26 @@ export const MAX_CRAWL_PAGES = 8;
 const MAX_IMAGES_PER_PAGE = 5;
 const MAX_BODY_TEXT_CHARS = 4_000;
 const USER_AGENT = 'SiteBuilder-Analyzer/1.0 (clone-preview)';
+export const MAX_REDIRECT_HOPS = 5;
+
+const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
+
+export function isHttpRedirectStatus(status: number): boolean {
+  return REDIRECT_STATUS.has(status);
+}
+
+export function resolveRedirectTarget(currentUrl: string, location: string): string | null {
+  try {
+    return new URL(location.trim(), currentUrl).toString();
+  } catch {
+    return null;
+  }
+}
+
+export type SiteCloneFetchImpl = (
+  input: RequestInfo | URL,
+  init?: RequestInit
+) => Promise<Response>;
 
 // ---------------------------------------------------------------------------
 // SSRF URL validation
@@ -350,6 +370,29 @@ const SOCIAL_HOSTS = [
   'pinterest.com',
 ];
 
+/** Profile/account URLs only — excludes post/reel/media permalinks. */
+export function isSocialProfileLink(resolved: URL): boolean {
+  const host = resolved.hostname.replace(/^www\./, '');
+  const social = SOCIAL_HOSTS.some((s) => host === s || host.endsWith(`.${s}`));
+  if (!social) return false;
+
+  if (host === 'instagram.com' || host.endsWith('.instagram.com')) {
+    if (/\/(p|reel|reels|tv)\//i.test(resolved.pathname)) return false;
+  }
+
+  if (host === 'facebook.com' || host.endsWith('.facebook.com')) {
+    if (/\/(posts|photo\.php|watch|reel|reels|videos)\//i.test(resolved.pathname)) {
+      return false;
+    }
+  }
+
+  if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) {
+    if (/\/video\//i.test(resolved.pathname)) return false;
+  }
+
+  return true;
+}
+
 function extractSocialLinksFromHtml(html: string, pageUrl: string): string[] {
   const links: string[] = [];
   const hrefs = allMatches(/<a\b[^>]*\shref=["']([^"']+)["']/gi, html, 1, 120);
@@ -360,8 +403,7 @@ function extractSocialLinksFromHtml(html: string, pageUrl: string): string[] {
     } catch {
       continue;
     }
-    const host = resolved.hostname.replace(/^www\./, '');
-    if (SOCIAL_HOSTS.some((s) => host === s || host.endsWith(`.${s}`))) {
+    if (isSocialProfileLink(resolved)) {
       links.push(resolved.toString());
     }
   }
@@ -404,8 +446,19 @@ export function extractBodyTextFromHtml(html: string, maxChars = MAX_BODY_TEXT_C
   return `${text.slice(0, maxChars).trim()}…`;
 }
 
+export function normalizeImageSrc(src: string): string {
+  try {
+    const u = new URL(src);
+    u.hash = '';
+    return u.toString();
+  } catch {
+    return src.trim();
+  }
+}
+
 function extractImagesFromHtml(html: string, pageUrl: string): SiteBlueprintImage[] {
   const images: SiteBlueprintImage[] = [];
+  const seenSrc = new Set<string>();
   const imgRe = /<img\b([^>]*?)>/gi;
   let m: RegExpExecArray | null;
   while ((m = imgRe.exec(html)) !== null && images.length < MAX_IMAGES_PER_PAGE) {
@@ -419,6 +472,9 @@ function extractImagesFromHtml(html: string, pageUrl: string): SiteBlueprintImag
     } catch {
       continue;
     }
+    const dedupeKey = normalizeImageSrc(src);
+    if (seenSrc.has(dedupeKey)) continue;
+    seenSrc.add(dedupeKey);
     const altMatch = attrs.match(/\salt=["']([^"']*)["']/i);
     const alt = altMatch ? decodeEntities(altMatch[1].trim()) : '';
     images.push({ src, alt });
@@ -550,67 +606,127 @@ export function extractBlueprintFromHtml(html: string, pageUrl: string): SiteBlu
 // Fetch helpers (single attempt, no retry)
 // ---------------------------------------------------------------------------
 
-type FetchHtmlSuccess = { ok: true; html: string; fullLength: number };
+type FetchHtmlSuccess = { ok: true; html: string; fullLength: number; finalUrl: string };
 type FetchHtmlFailure = { ok: false; message: string };
 
-async function fetchHtmlOnce(pageUrl: string, timeoutMs: number): Promise<FetchHtmlSuccess | FetchHtmlFailure> {
-  let res: Response;
+type FetchBodySuccess = {
+  ok: true;
+  body: string;
+  fullLength: number;
+  finalUrl: string;
+  contentType: string;
+};
+type FetchBodyFailure = { ok: false; message: string };
+
+async function fetchWithSsrfRedirects(
+  startUrl: string,
+  timeoutMs: number,
+  initHeaders: Record<string, string>,
+  fetchImpl: SiteCloneFetchImpl
+): Promise<FetchBodySuccess | FetchBodyFailure> {
+  let currentUrl: string;
   try {
-    res = await fetch(pageUrl, {
-      headers: {
-        Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
-        'User-Agent': USER_AGENT,
-      },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    currentUrl = (await validateCloneUrl(startUrl)).toString();
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes('timed out') || msg.includes('abort') || msg.includes('timeout')) {
-      return { ok: false, message: `Fetch timed out after ${timeoutMs / 1000}s: ${pageUrl}` };
+    const message = err instanceof Error ? err.message : String(err);
+    return { ok: false, message };
+  }
+
+  for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
+    let res: Response;
+    try {
+      res = await fetchImpl(currentUrl, {
+        headers: { ...initHeaders, 'User-Agent': USER_AGENT },
+        redirect: 'manual',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('timed out') || msg.includes('abort') || msg.includes('timeout')) {
+        return { ok: false, message: `Fetch timed out after ${timeoutMs / 1000}s: ${currentUrl}` };
+      }
+      return { ok: false, message: `Could not fetch URL: ${msg}` };
     }
-    return { ok: false, message: `Could not fetch URL: ${msg}` };
+
+    if (isHttpRedirectStatus(res.status)) {
+      const location = res.headers.get('location');
+      if (!location) {
+        return { ok: false, message: `Redirect ${res.status} missing Location header: ${currentUrl}` };
+      }
+      const target = resolveRedirectTarget(currentUrl, location);
+      if (!target) {
+        return { ok: false, message: `Invalid redirect Location from ${currentUrl}` };
+      }
+      try {
+        currentUrl = (await validateCloneUrl(target)).toString();
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        return { ok: false, message };
+      }
+      continue;
+    }
+
+    if (!res.ok) {
+      return { ok: false, message: `Server returned ${res.status} for ${currentUrl}` };
+    }
+
+    const contentType = res.headers.get('content-type') ?? '';
+    const buffer = await res.arrayBuffer();
+    const decoder = new TextDecoder('utf-8', { fatal: false });
+    const full = decoder.decode(buffer);
+    const body = full.length > MAX_HTML_BYTES ? full.slice(0, MAX_HTML_BYTES) : full;
+    return { ok: true, body, fullLength: full.length, finalUrl: currentUrl, contentType };
   }
 
-  if (!res.ok) {
-    return { ok: false, message: `Server returned ${res.status} for ${pageUrl}` };
-  }
+  return { ok: false, message: `Too many redirects (>${MAX_REDIRECT_HOPS}): ${startUrl}` };
+}
 
-  const contentType = res.headers.get('content-type') ?? '';
-  if (!contentType.includes('html')) {
+async function fetchHtmlOnce(
+  pageUrl: string,
+  timeoutMs: number,
+  fetchImpl: SiteCloneFetchImpl = fetch
+): Promise<FetchHtmlSuccess | FetchHtmlFailure> {
+  const result = await fetchWithSsrfRedirects(
+    pageUrl,
+    timeoutMs,
+    { Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' },
+    fetchImpl
+  );
+  if (!result.ok) return result;
+
+  const contentType = result.contentType;
+  if (contentType && !contentType.includes('html')) {
     return {
       ok: false,
       message: `URL does not return HTML (content-type: ${contentType || 'unknown'})`,
     };
   }
 
-  const buffer = await res.arrayBuffer();
-  const decoder = new TextDecoder('utf-8', { fatal: false });
-  const full = decoder.decode(buffer);
-  const html = full.length > MAX_HTML_BYTES ? full.slice(0, MAX_HTML_BYTES) : full;
-  return { ok: true, html, fullLength: full.length };
+  return {
+    ok: true,
+    html: result.body,
+    fullLength: result.fullLength,
+    finalUrl: result.finalUrl,
+  };
 }
 
-async function tryFetchSitemap(siteOrigin: string): Promise<string | undefined> {
+async function tryFetchSitemap(
+  siteOrigin: string,
+  fetchImpl: SiteCloneFetchImpl = fetch
+): Promise<string | undefined> {
   const sitemapUrl = `${siteOrigin.replace(/\/$/, '')}/sitemap.xml`;
-  try {
-    await validateCloneUrl(sitemapUrl);
-  } catch {
+  const result = await fetchWithSsrfRedirects(
+    sitemapUrl,
+    SUBPAGE_FETCH_TIMEOUT_MS,
+    { Accept: 'application/xml,text/xml,*/*' },
+    fetchImpl
+  );
+  if (!result.ok) return undefined;
+  const text = result.body;
+  if (!text.includes('<urlset') && !text.includes('<sitemapindex') && !text.includes('<loc>')) {
     return undefined;
   }
-  let res: Response;
-  try {
-    res = await fetch(sitemapUrl, {
-      headers: { Accept: 'application/xml,text/xml,*/*', 'User-Agent': USER_AGENT },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(SUBPAGE_FETCH_TIMEOUT_MS),
-    });
-  } catch {
-    return undefined;
-  }
-  if (!res.ok) return undefined;
-  const text = await res.text();
-  return text.length > MAX_HTML_BYTES ? text.slice(0, MAX_HTML_BYTES) : text;
+  return text;
 }
 
 // ---------------------------------------------------------------------------
@@ -627,27 +743,43 @@ export type AnalyzeResult = {
  * Validates the URL (SSRF-safe), crawls up to {@link MAX_CRAWL_PAGES} same-origin pages,
  * and returns a structural/visual blueprint with per-page content.
  */
-export async function analyzeSiteUrl(rawUrl: string): Promise<AnalyzeResult> {
-  const parsed = await validateCloneUrl(rawUrl);
-  const rootUrl = parsed.toString();
-  const siteOrigin = parsed.origin;
+export type AnalyzeSiteUrlOptions = {
+  /** Test hook: inject fetch for redirect/crawl unit tests. */
+  fetchImpl?: SiteCloneFetchImpl;
+};
 
-  const rootFetch = await fetchHtmlOnce(rootUrl, FETCH_TIMEOUT_MS);
+export async function analyzeSiteUrl(
+  rawUrl: string,
+  options?: AnalyzeSiteUrlOptions
+): Promise<AnalyzeResult> {
+  const fetchImpl = options?.fetchImpl ?? fetch;
+  await validateCloneUrl(rawUrl);
+
+  const rootFetch = await fetchHtmlOnce(rawUrl.trim(), FETCH_TIMEOUT_MS, fetchImpl);
   if (!rootFetch.ok) {
     throw new SiteCloneFetchError(rootFetch.message);
   }
 
+  const resolvedRootUrl = rootFetch.finalUrl;
+  const resolvedRoot = new URL(resolvedRootUrl);
+  const siteOrigin = resolvedRoot.origin;
+
   const rootHtml = rootFetch.html;
-  const blueprint = extractBlueprintFromHtml(rootHtml, rootUrl);
+  const blueprint = extractBlueprintFromHtml(rootHtml, resolvedRootUrl);
   const pages: SiteBlueprintPage[] = [...blueprint.pages];
   const crawlErrors: SiteCrawlError[] = [];
   const contactParts: SiteContactInfo[] = [blueprint.contactInfo];
 
-  const rootPath = normalizedPagePath(parsed.pathname);
+  const rootPath = normalizedPagePath(resolvedRoot.pathname);
   const crawledPaths = new Set<string>([rootPath]);
 
-  const sitemapXml = await tryFetchSitemap(siteOrigin);
-  const discovered = discoverInternalPageUrls(rootHtml, rootUrl, siteOrigin, sitemapXml);
+  const sitemapXml = await tryFetchSitemap(siteOrigin, fetchImpl);
+  const discovered = discoverInternalPageUrls(
+    rootHtml,
+    resolvedRootUrl,
+    siteOrigin,
+    sitemapXml
+  );
 
   const queue: string[] = [];
   for (const candidate of discovered) {
@@ -674,7 +806,7 @@ export async function analyzeSiteUrl(rawUrl: string): Promise<AnalyzeResult> {
     }
     const pageUrl = validated.toString();
 
-    const subFetch = await fetchHtmlOnce(pageUrl, SUBPAGE_FETCH_TIMEOUT_MS);
+    const subFetch = await fetchHtmlOnce(pageUrl, SUBPAGE_FETCH_TIMEOUT_MS, fetchImpl);
     if (!subFetch.ok) {
       crawlErrors.push({ url: pageUrl, message: subFetch.message });
       continue;

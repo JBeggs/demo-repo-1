@@ -306,7 +306,7 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && void analyze()}
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                  className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
                 />
                 <p className="text-xs text-[var(--muted)]">Public http:// or https:// only.</p>
               </div>
@@ -321,7 +321,7 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
                   placeholder="e.g. Keep the layout but use warmer colours and simplify the nav."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                  className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
                 />
               </div>
               {error && (
@@ -333,12 +333,12 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
                   {error}
                 </p>
               )}
-              <div className="flex gap-2">
-                <Button onClick={() => void analyze()} disabled={!url.trim() || isLoading}>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button onClick={() => void analyze()} disabled={!url.trim() || isLoading} className="min-h-11">
                   Analyze site
                 </Button>
                 {onBack && (
-                  <Button variant="outline" onClick={onBack}>
+                  <Button variant="outline" onClick={onBack} className="min-h-11">
                     Back to chat wizard
                   </Button>
                 )}
@@ -369,7 +369,7 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
                   placeholder="What to keep, rename, or change for your brand…"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                  className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
                 />
               </div>
               {!credentials.password && (
@@ -387,7 +387,7 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
                     placeholder="Same password you set in the wizard"
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
+                    className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
                   />
                   <p className="text-xs text-[var(--muted)]">
                     Needed to create or sign in to your owner account before launching the build.
@@ -403,16 +403,16 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
                   {error}
                 </p>
               )}
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <Button
                   onClick={() => void launch()}
                   disabled={isLoading || !passwordReady}
-                  className="gap-2"
+                  className="min-h-11 gap-2"
                 >
                   <Sparkles className="h-4 w-4" />
                   Launch Cursor build
                 </Button>
-                <Button variant="outline" onClick={reset}>Start over</Button>
+                <Button variant="outline" onClick={reset} className="min-h-11">Start over</Button>
               </div>
             </div>
           )}
