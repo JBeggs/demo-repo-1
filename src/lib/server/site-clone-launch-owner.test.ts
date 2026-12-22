@@ -13,6 +13,19 @@ function minimalBlueprint() {
     colorHints: [] as string[],
     fontFamilies: [] as string[],
     layoutHints: [] as string[],
+    pages: [
+      {
+        url: 'https://example.com',
+        path: '/',
+        title: 'Example',
+        metaDescription: '',
+        headings: [] as { level: 1 | 2 | 3; text: string }[],
+        bodyText: '',
+        images: [] as { src: string; alt: string }[],
+      },
+    ],
+    contactInfo: { emails: [] as string[], phones: [] as string[], socialLinks: [] as string[] },
+    crawlErrors: [] as { url: string; message: string }[],
   };
 }
 

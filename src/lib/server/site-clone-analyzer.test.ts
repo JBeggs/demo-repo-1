@@ -3,6 +3,14 @@ import { describe, it } from 'node:test';
 import {
   validateCloneUrl,
   extractBlueprintFromHtml,
+  discoverInternalPageUrls,
+  resolveInternalCrawlUrl,
+  isNonHtmlAssetPath,
+  shouldSkipCrawlHref,
+  extractBodyTextFromHtml,
+  extractContactInfoFromHtml,
+  mergeContactInfo,
+  isSameOriginUrl,
   SiteCloneValidationError,
   SiteCloneFetchError,
 } from './site-clone-analyzer';
@@ -271,6 +279,84 @@ describe('extractBlueprintFromHtml', () => {
     assert.equal(bp.metaDescription, '');
     assert.equal(bp.navItems.length, 0);
     assert.equal(bp.headings.length, 0);
+    assert.equal(bp.pages.length, 1);
+    assert.equal(bp.crawlErrors.length, 0);
+  });
+
+  it('includes body text and strips script/style content', () => {
+    const html = `<html><body><main><h1>Hi</h1><p>Visible copy here.</p><script>ignore()</script><style>.x{}</style></main></body></html>`;
+    const bp = extractBlueprintFromHtml(html, 'https://example.com');
+    assert.match(bp.pages[0].bodyText, /Visible copy/);
+    assert.ok(!bp.pages[0].bodyText.includes('ignore'));
+  });
+
+  it('extracts contact info from page content', () => {
+    const html = `<html><body><p>Call us at (555) 123-4567 or email hello@acme.example</p>
+      <a href="https://www.facebook.com/acme">FB</a></body></html>`;
+    const bp = extractBlueprintFromHtml(html, 'https://example.com');
+    assert.ok(bp.contactInfo.emails.includes('hello@acme.example'));
+    assert.ok(bp.contactInfo.phones.some((p) => p.includes('555')));
+    assert.ok(bp.contactInfo.socialLinks.some((l) => l.includes('facebook.com')));
+  });
+});
+
+describe('discoverInternalPageUrls and link filters', () => {
+  const origin = 'https://example.com';
+  const pageUrl = 'https://example.com/';
+
+  it('skips mailto, tel, hash, and asset paths', () => {
+    assert.ok(shouldSkipCrawlHref('mailto:a@b.com'));
+    assert.ok(shouldSkipCrawlHref('tel:+15551212'));
+    assert.ok(shouldSkipCrawlHref('#section'));
+    assert.ok(isNonHtmlAssetPath('/files/brochure.pdf'));
+    assert.equal(resolveInternalCrawlUrl('/about', pageUrl, origin)?.pathname, '/about');
+    assert.equal(resolveInternalCrawlUrl('https://other.com/x', pageUrl, origin), null);
+    assert.equal(resolveInternalCrawlUrl('/photo.jpg', pageUrl, origin), null);
+  });
+
+  it('discovers nav, header, footer, and sitemap links (same origin only)', () => {
+    const html = `<header><a href="/services">Services</a></header>
+      <nav><a href="/about">About</a><a href="https://evil.com/x">Ext</a></nav>
+      <footer><a href="/contact">Contact</a></footer>`;
+    const sitemap = `<?xml version="1.0"?><urlset><loc>https://example.com/blog</loc></urlset>`;
+    const urls = discoverInternalPageUrls(html, pageUrl, origin, sitemap);
+    const paths = urls.map((u) => new URL(u).pathname);
+    assert.ok(paths.includes('/services'));
+    assert.ok(paths.includes('/about'));
+    assert.ok(paths.includes('/contact'));
+    assert.ok(paths.includes('/blog'));
+    assert.ok(!paths.some((p) => p.includes('evil')));
+  });
+
+  it('isSameOriginUrl respects host', () => {
+    assert.ok(isSameOriginUrl(new URL('https://example.com/a'), 'https://example.com'));
+    assert.ok(!isSameOriginUrl(new URL('https://www.example.com/a'), 'https://example.com'));
+  });
+});
+
+describe('extractBodyTextFromHtml and mergeContactInfo', () => {
+  it('caps body text length', () => {
+    const long = `<main>${'word '.repeat(500)}</main>`;
+    const text = extractBodyTextFromHtml(long, 100);
+    assert.ok(text.length <= 102);
+    assert.ok(text.endsWith('…'));
+  });
+
+  it('mergeContactInfo dedupes values', () => {
+    const merged = mergeContactInfo([
+      { emails: ['a@b.com', 'a@b.com'], phones: ['1'], socialLinks: [] },
+      { emails: ['c@d.com'], phones: ['1', '2'], socialLinks: ['https://x.com/y'] },
+    ]);
+    assert.deepEqual(merged.emails, ['a@b.com', 'c@d.com']);
+    assert.deepEqual(merged.phones, ['1', '2']);
+    assert.equal(merged.socialLinks.length, 1);
+  });
+});
+
+describe('extractContactInfoFromHtml', () => {
+  it('finds emails in lowercase', () => {
+    const info = extractContactInfoFromHtml('<p>Reach TEAM@Example.COM</p>', 'https://x.com');
+    assert.ok(info.emails.includes('team@example.com'));
   });
 });
 

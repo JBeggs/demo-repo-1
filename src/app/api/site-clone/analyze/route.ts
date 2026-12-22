@@ -1,16 +1,19 @@
 /**
  * POST /api/site-clone/analyze
  *
- * SSRF-safe single-fetch analyzer. Validates the URL, fetches the page once,
- * and returns a structured site blueprint for Gemini chat refinement.
+ * SSRF-safe multi-page analyzer. Validates each URL, fetches pages once (capped),
+ * and returns a structured site blueprint for clone review and launch.
  *
  * Rules:
- * - Single fetch only — NO retries or fallbacks.
+ * - Single fetch per URL — NO retries or fallbacks.
  * - Returns clear error messages (plain or debug-detailed per SHOW_DEBUG_ERRORS).
  * - No authentication required (the blueprint is structural/public info only).
  */
 
 import { NextResponse } from 'next/server';
+
+/** Allow multi-page crawl (up to 8 pages) within Vercel serverless limits. */
+export const maxDuration = 60;
 import {
   analyzeSiteUrl,
   SiteCloneValidationError,

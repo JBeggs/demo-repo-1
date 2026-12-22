@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ownerFetch, ownerAuthHeaders } from '@/lib/owner/owner-fetch';
 import type { SiteBlueprint } from '@/lib/server/site-clone-analyzer';
+import { SiteCloneBlueprintPreview } from '@/components/site-clone/site-clone-blueprint-preview';
 
 type Step = 'idle' | 'analyzing' | 'reviewed' | 'launching' | 'running' | 'done' | 'error';
 
@@ -61,54 +62,6 @@ function statusLabel(s: string): string {
   if (upper === 'CANCELLED' || upper === 'CANCELED' || upper === 'STOPPED') return 'Cancelled';
   if (upper === 'QUEUED' || upper === 'PENDING') return 'Queued…';
   return 'Running…';
-}
-
-function BlueprintSummary({ bp }: { bp: SiteBlueprint }) {
-  return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 text-sm space-y-2">
-      {bp.title && (
-        <p><span className="font-medium text-[var(--foreground)]">Title:</span>{' '}<span className="text-[var(--muted)]">{bp.title}</span></p>
-      )}
-      {bp.metaDescription && (
-        <p><span className="font-medium text-[var(--foreground)]">Description:</span>{' '}<span className="text-[var(--muted)]">{bp.metaDescription}</span></p>
-      )}
-      {bp.navItems.length > 0 && (
-        <p><span className="font-medium text-[var(--foreground)]">Nav:</span>{' '}<span className="text-[var(--muted)]">{bp.navItems.join(' · ')}</span></p>
-      )}
-      {bp.headings.length > 0 && (
-        <div>
-          <span className="font-medium text-[var(--foreground)]">Headings:</span>
-          <ul className="mt-1 ml-3 space-y-0.5 text-[var(--muted)]">
-            {bp.headings.slice(0, 6).map((h, i) => (
-              <li key={i} style={{ marginLeft: `${(h.level - 1) * 12}px` }}>
-                {h.text}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {bp.colorHints.length > 0 && (
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-medium text-[var(--foreground)]">Colours:</span>
-          {bp.colorHints.slice(0, 6).map((c, i) => (
-            <span key={i} className="inline-flex items-center gap-1">
-              <span
-                className="inline-block h-3 w-3 rounded-full border border-[var(--border)]"
-                style={{ backgroundColor: c }}
-              />
-              <span className="text-[var(--muted)] text-xs">{c}</span>
-            </span>
-          ))}
-        </div>
-      )}
-      {bp.fontFamilies.length > 0 && (
-        <p><span className="font-medium text-[var(--foreground)]">Fonts:</span>{' '}<span className="text-[var(--muted)]">{bp.fontFamilies.join(', ')}</span></p>
-      )}
-      {bp.layoutHints.length > 0 && (
-        <p><span className="font-medium text-[var(--foreground)]">Layout:</span>{' '}<span className="text-[var(--muted)]">{bp.layoutHints.join(', ')}</span></p>
-      )}
-    </div>
-  );
 }
 
 export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<string, string> }) {
@@ -260,8 +213,8 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
           <CardTitle className="text-lg">Clone a site</CardTitle>
         </div>
         <CardDescription>
-          Paste a public website URL to extract its structure and launch a Cursor build
-          that adapts it for your brand.
+          Paste a public website URL to crawl key pages and launch a Cursor build that adapts
+          it for your brand.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -320,7 +273,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
         {step === 'analyzing' && (
           <div className="flex items-center gap-3 py-4 text-sm text-[var(--muted)]">
             <Loader2 className="h-5 w-5 animate-spin text-[var(--accent)]" />
-            Fetching and analyzing the site…
+            Crawling pages and analyzing the site…
           </div>
         )}
 
@@ -329,7 +282,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
           <div className="space-y-4">
             <div>
               <p className="mb-2 text-sm font-medium text-[var(--foreground)]">Site blueprint extracted:</p>
-              <BlueprintSummary bp={blueprint} />
+              <SiteCloneBlueprintPreview blueprint={blueprint} />
             </div>
             <div className="space-y-1">
               <label htmlFor="clone-notes-review" className="text-sm font-medium text-[var(--foreground)]">

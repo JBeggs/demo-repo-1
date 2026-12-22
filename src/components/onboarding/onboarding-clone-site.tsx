@@ -15,6 +15,7 @@ import { AlertCircle, CheckCircle2, ExternalLink, Globe, Loader2, Sparkles } fro
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { SiteBlueprint } from '@/lib/server/site-clone-analyzer';
+import { SiteCloneBlueprintPreview } from '@/components/site-clone/site-clone-blueprint-preview';
 import {
   buildSiteCloneOwnerNotes,
   type OnboardingCapturedDetails,
@@ -284,8 +285,8 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
             <CardTitle>Clone a site</CardTitle>
           </div>
           <CardDescription>
-            Paste any public website URL to extract its structure, then launch a Cursor
-            build that adapts it for your brand.
+            Paste any public website URL to crawl key pages and extract content, then launch a
+            Cursor build that adapts it for your brand.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -349,44 +350,14 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
           {step === 'analyzing' && (
             <div className="flex items-center gap-3 py-6 text-sm text-[var(--muted)]">
               <Loader2 className="h-5 w-5 animate-spin text-[var(--accent)]" />
-              Fetching and analyzing the site…
+              Crawling pages and analyzing the site…
             </div>
           )}
 
           {/* Blueprint review */}
           {step === 'reviewed' && blueprint && (
             <div className="space-y-4">
-              <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2">
-                <BlueprintRow label="Title" value={blueprint.title} />
-                <BlueprintRow label="Description" value={blueprint.metaDescription} />
-                {blueprint.navItems.length > 0 && (
-                  <BlueprintRow label="Nav" value={blueprint.navItems.join(' · ')} />
-                )}
-                {blueprint.headings.length > 0 && (
-                  <div className="text-sm">
-                    <span className="font-medium text-[var(--foreground)]">Headings:</span>
-                    <ul className="mt-1 ml-3 text-[var(--muted)] space-y-0.5">
-                      {blueprint.headings.slice(0, 5).map((h, i) => (
-                        <li key={i} style={{ marginLeft: `${(h.level - 1) * 12}px` }}>{h.text}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {blueprint.colorHints.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="font-medium text-[var(--foreground)]">Colours:</span>
-                    {blueprint.colorHints.slice(0, 5).map((c, i) => (
-                      <span key={i} className="inline-flex items-center gap-1">
-                        <span className="inline-block h-3 w-3 rounded-full border border-[var(--border)]" style={{ backgroundColor: c }} />
-                        <span className="text-xs text-[var(--muted)]">{c}</span>
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {blueprint.layoutHints.length > 0 && (
-                  <BlueprintRow label="Layout" value={blueprint.layoutHints.join(', ')} />
-                )}
-              </div>
+              <SiteCloneBlueprintPreview blueprint={blueprint} />
               <div className="space-y-1">
                 <label htmlFor="ob-clone-notes-2" className="text-sm font-medium text-[var(--foreground)]">
                   Adaptation notes{' '}
