@@ -360,6 +360,16 @@ describe('extractContactInfoFromHtml', () => {
   });
 });
 
+describe('decodeEntities in extracted copy', () => {
+  it('decodes named entities and literal \\u2019 escapes', () => {
+    const html = `<main><h1>IT&rsquo;S GREAT</h1><p>Sign&nbsp;&mdash; here</p><p>DON\\u2019T STOP</p></main>`;
+    const bp = extractBlueprintFromHtml(html, 'https://example.com');
+    assert.match(bp.headings[0].text, /IT’S GREAT/);
+    assert.match(bp.pages[0].bodyText, /—/);
+    assert.match(bp.pages[0].bodyText, /DON’T STOP/);
+  });
+});
+
 describe('SiteCloneFetchError and SiteCloneValidationError names', () => {
   it('SiteCloneValidationError has correct name', () => {
     const e = new SiteCloneValidationError('test');

@@ -48,11 +48,23 @@ export function SiteCloneBlueprintPreview({ blueprint }: { blueprint: SiteBluepr
         >
           <p className="font-medium text-[var(--foreground)]">Some pages could not be fetched</p>
           <ul className="mt-1 space-y-1 text-[var(--muted)]">
-            {blueprint.crawlErrors.map((err) => (
-              <li key={err.url} className="min-w-0 break-words">
-                <span className="font-mono text-xs">{err.url}</span>: {err.message}
-              </li>
-            ))}
+            {blueprint.crawlErrors.map((err) => {
+              let path = err.url;
+              try {
+                path = new URL(err.url).pathname || '/';
+              } catch {
+                // keep full URL when parsing fails
+              }
+              const detail = err.message.startsWith(path)
+                ? err.message
+                : err.message.replace(err.url, '').replace(/^\s*for\s*/i, '').trim() || err.message;
+              return (
+                <li key={err.url} className="min-w-0 break-words">
+                  <span className="font-mono text-xs text-[var(--foreground)]">{path}</span>
+                  <span className="text-[var(--muted)]"> — {detail}</span>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
