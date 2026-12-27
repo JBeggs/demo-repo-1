@@ -1,0 +1,26 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { stripMarkdownForTerminalPrompt } from '@/lib/onboarding/onboarding-chat-turns';
+
+/** Full-screen visual onboarding step with a single prompt line at the top. */
+export function OnboardingTerminalVisualStage({
+  prompt,
+  children,
+}: {
+  prompt: string;
+  children: ReactNode;
+}) {
+  const line = stripMarkdownForTerminalPrompt(prompt);
+  return (
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-xl min-w-0 flex-1 flex-col px-3 pb-2 pt-16 sm:px-4 sm:pt-20">
+      <p
+        className="mb-4 shrink-0 text-sm leading-relaxed text-[var(--terminal-fg)] sm:text-base"
+        data-testid="onboarding-terminal-prompt"
+      >
+        {line}
+      </p>
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain">{children}</div>
+    </div>
+  );
+}

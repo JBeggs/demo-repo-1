@@ -43,19 +43,17 @@ export function OnboardingEntry() {
   }, [view, cloneCredentials]);
 
   useEffect(() => {
-    let seen: boolean;
     let saved: ScriptedChatLang | null;
     try {
-      seen = walkthroughSeen(window.localStorage);
       saved = walkthroughLanguage(window.localStorage);
     } catch (err) {
-      console.error('[walkthrough] localStorage could not be read; showing the walkthrough', err);
-      seen = false;
+      console.error('[walkthrough] localStorage could not be read; using defaults', err);
       saved = null;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
     if (saved) setLang(saved);
-    setView(seen ? { kind: 'wizard' } : { kind: 'walkthrough', mode: 'first-visit' });
+    // First-visit walkthrough hidden for now — land straight on the wizard.
+    setView({ kind: 'wizard' });
   }, []);
 
   // Builder tab title in the remembered walkthrough language (once the view is known).

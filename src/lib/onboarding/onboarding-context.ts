@@ -25,15 +25,13 @@ export const CONTEXT_FIELD_ORDER: ContextCollectField[] = [
 
 export function contextPrompt(field: ContextCollectField, lang: ScriptedChatLang): string {
   const en: Record<ContextCollectField, string> = {
-    target_customers:
-      'Who are your ideal customers? (describe them in your own words)',
-    tone: 'How should your brand sound? (friendly, premium, playful, professional — or describe)',
-    usp: 'What makes you different from competitors? (your unique selling points)',
-    service_area: 'Where do you serve customers? (suburbs, cities, online nationwide, etc.)',
-    hours: 'Opening hours or availability? (describe in your own words, or Skip if not relevant)',
-    social:
-      'Social links (optional): paste a Facebook, Instagram, or website URL — or Skip',
-    cta: 'Main call to action on your site? (your own phrase, or Skip)',
+    target_customers: 'Who do you most want walking through the door?',
+    tone: 'How should your brand sound to them?',
+    usp: 'What would you tell a friend makes you the better choice?',
+    service_area: 'Where do you actually serve customers?',
+    hours: 'When are you open or available? (or type Skip)',
+    social: 'Any social or website link to show? (or Skip)',
+    cta: 'What should the big button on your homepage say? (or Skip)',
   };
   if (lang === 'af') {
     return {

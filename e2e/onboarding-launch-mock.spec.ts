@@ -259,13 +259,13 @@ test('(W2) existing-account token advances past email step', async ({ request })
   expect(data.state?.ownerEmailUseExistingAccount).toBe(true);
 });
 
-test('(W3) 375px onboarding progress header stays within viewport', async ({ page }) => {
+test('(W3) 375px terminal step counter stays within viewport', async ({ page }) => {
   copyFileSync(unlaunched, rootConfig);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
   await expect(page.getByTestId('onboarding-progress-hydrated')).toBeVisible({ timeout: 60_000 });
-  const header = page.getByTestId('onboarding-progress-header');
-  await expect(header).toBeVisible();
-  const box = await header.boundingBox();
+  const counter = page.getByTestId('onboarding-terminal-step-counter');
+  await expect(counter).toBeVisible();
+  const box = await counter.boundingBox();
   expect(box?.width).toBeLessThanOrEqual(375);
 });

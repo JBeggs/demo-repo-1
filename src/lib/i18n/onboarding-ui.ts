@@ -142,6 +142,15 @@ export type UiKey =
   | 'productsAddAnother'
   | 'productsUseDraftDescription'
   | 'checkMyAnswers'
+  | 'terminalStepCounter'
+  | 'terminalPreviewOpen'
+  | 'terminalPreviewClose'
+  | 'terminalPreviewTitle'
+  | 'terminalChatOpen'
+  | 'terminalChatClose'
+  | 'terminalLogTitle'
+  | 'terminalBack'
+  | 'terminalNext'
   | 'answerReviewIntro'
   | 'answerReviewReviewing'
   | 'answerReviewNoIssues'
@@ -710,6 +719,15 @@ export const ONBOARDING_UI_EN: Record<UiKey, string> = {
   voiceListeningLabel: 'Listening… tap to stop',
   voiceListeningStop: 'Stop listening',
   checkMyAnswers: 'Check my answers',
+  terminalStepCounter: '{section}/{sections} · {step}/{steps}',
+  terminalPreviewOpen: 'Preview',
+  terminalPreviewClose: 'Close',
+  terminalPreviewTitle: 'Live preview',
+  terminalChatOpen: 'Chat',
+  terminalChatClose: 'Close',
+  terminalLogTitle: 'Chat log',
+  terminalBack: 'Back',
+  terminalNext: 'Next',
   answerReviewIntro:
     'We suggest fixes only — nothing changes until you accept them. This uses the same free setup AI as onboarding chat (not your monthly owner AI edits).',
   answerReviewReviewing: 'Reviewing your answers…',
@@ -1031,6 +1049,15 @@ const af: Record<UiKey, string> = {
   voiceListeningLabel: 'Luister… tik om te stop',
   voiceListeningStop: 'Stop luister',
   checkMyAnswers: 'Gaan jou antwoorde na',
+  terminalStepCounter: '{section}/{sections} · {step}/{steps}',
+  terminalPreviewOpen: 'Voorskou',
+  terminalPreviewClose: 'Maak toe',
+  terminalPreviewTitle: 'Lewendige voorskou',
+  terminalChatOpen: 'Klets',
+  terminalChatClose: 'Maak toe',
+  terminalLogTitle: 'Kletslog',
+  terminalBack: 'Terug',
+  terminalNext: 'Volgende',
   answerReviewIntro:
     'Ons stel slegs regstellings voor — niks verander totdat jy aanvaar nie. Dieselfde gratis opstel-KI as die klets (nie jou maandelikse eienaars-KI-redigeringe nie).',
   answerReviewReviewing: 'Jou antwoorde word nagegaan…',
@@ -1351,6 +1378,15 @@ const zu: Record<UiKey, string> = {
   voiceListeningLabel: 'Iyalalela… thepha ukuze umise',
   voiceListeningStop: 'Misa ukulalela',
   checkMyAnswers: 'Hlola izimpendulo zami',
+  terminalStepCounter: '{section}/{sections} · {step}/{steps}',
+  terminalPreviewOpen: 'Ukubuka',
+  terminalPreviewClose: 'Vala',
+  terminalPreviewTitle: 'Ukubuka bukhoma',
+  terminalChatOpen: 'Ingxoxo',
+  terminalChatClose: 'Vala',
+  terminalLogTitle: 'Ilog yengxoxo',
+  terminalBack: 'Emuva',
+  terminalNext: 'Okulandelayo',
   answerReviewIntro:
     'Siphakamisa ukulungisa kuphela — akukho okushintsha size uvumele. I-AI yokusetha yamahhala efana nekuxoxa (hhayi ama-edits akho anyangeni).',
   answerReviewReviewing: 'Ihlola izimpendulo zakho…',

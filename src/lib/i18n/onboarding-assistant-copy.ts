@@ -79,10 +79,10 @@ type Row = Record<AssistantMessageKey, string>;
 
 const en: Row = {
   passwordSavedCompanyName: 'Password saved. What is your company or shop name?',
-  companyNamePrompt: 'What is your company or shop name?',
-  loveItBusinessType: 'Love it — {name}. What type of business is this?',
-  whatTypeSite: 'What type of site is this?',
-  businessContextIntro: 'Great — a few quick questions so we can write better copy.',
+  companyNamePrompt: 'What should we call your business on the site?',
+  loveItBusinessType: 'Got it — {name}. What kind of business is it?',
+  whatTypeSite: 'What kind of site are we building?',
+  businessContextIntro: 'Quick ones — they help us write copy that sounds like you.',
   newsroomReady: 'Newsroom setup is ready — open the review panel and launch when you are happy.',
   newsroomReadyWithExtras: '{extras}\n\nNewsroom setup is ready — open the review panel and launch when you are happy.',
   newsCoverageAreas: 'What areas or communities does {name} cover?',
