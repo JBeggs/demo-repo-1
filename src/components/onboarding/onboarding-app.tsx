@@ -700,9 +700,45 @@ export function OnboardingApp({
           return;
         }
         ingestOnboardingApiMeta(data);
+        const assistantText = data.assistantMessage?.trim() ?? '';
+        const lastScriptedUser = [...apiMessages].reverse().find((m) => m.role === 'user');
+        const userOutbound = lastScriptedUser?.content ?? '';
+        let nextOnboardingState = mergeOnboardingStatePreservingBrowserFields(
+          nextState,
+          data.state as OnboardingState
+        );
+        if (mustChooseLanguageFirst(nextOnboardingState)) {
+          nextOnboardingState = clearTransientOnboardingState(nextOnboardingState);
+        }
+        const phaseUnchanged = nextOnboardingState.phase === nextState.phase;
+        const progressUnchanged =
+          JSON.stringify(prepareOnboardingStateForDraftPersistence(nextState)) ===
+          JSON.stringify(prepareOnboardingStateForDraftPersistence(nextOnboardingState));
+        const validationTurn = Boolean(
+          assistantText && phaseUnchanged && progressUnchanged && userOutbound.trim()
+        );
+
+        if (validationTurn) {
+          setError(assistantText);
+          setErrorDebug(null);
+          setState(nextOnboardingState);
+          const nextOpts = onboardingOptionsForPhase(nextOnboardingState.phase, nextOnboardingState);
+          const nextQuickReplies = Array.isArray(data.quickReplies)
+            ? data.quickReplies
+            : nextOpts.options;
+          setQuickReplies(nextQuickReplies);
+          saveOnboardingProgress({
+            state: nextOnboardingState,
+            messages: uiMessages,
+            screen,
+            quickReplies: nextQuickReplies,
+          });
+          dispatchAiUsageRefresh();
+          return;
+        }
+
         setError(null);
         setErrorDebug(null);
-        const assistantText = data.assistantMessage?.trim() ?? '';
         const assistantMsg: ChatMessage | null = assistantText
           ? {
               id: uid(),
@@ -716,15 +752,6 @@ export function OnboardingApp({
             }
           : null;
         const withAssistant = assistantMsg ? [...uiMessages, assistantMsg] : uiMessages;
-        const lastScriptedUser = [...apiMessages].reverse().find((m) => m.role === 'user');
-        const userOutbound = lastScriptedUser?.content ?? '';
-        let nextOnboardingState = mergeOnboardingStatePreservingBrowserFields(
-          nextState,
-          data.state as OnboardingState
-        );
-        if (mustChooseLanguageFirst(nextOnboardingState)) {
-          nextOnboardingState = clearTransientOnboardingState(nextOnboardingState);
-        }
         const nextScreen = resolveOnboardingScreenAfterTurn({
           currentScreen: screen,
           previousPhase: state.phase,
@@ -739,7 +766,7 @@ export function OnboardingApp({
           ? data.quickReplies
           : nextOpts.options;
         setQuickReplies(nextQuickReplies);
-        setLastAssistantText(data.assistantMessage);
+        setLastAssistantText(assistantText || data.assistantMessage);
         setScreen(nextScreen);
         saveOnboardingProgress({
           state: nextOnboardingState,
@@ -1258,10 +1285,10 @@ export function OnboardingApp({
   const liveTurnIndex = Math.max(0, chatTurns.length - 1);
 
   const liveAssistantPrompt = useMemo(() => {
-    const fromState = lastAssistantText?.trim();
-    if (fromState) return fromState;
     const last = [...messages].reverse().find((m) => m.role === 'assistant');
-    return last?.content?.trim() ?? '';
+    const fromMessages = last?.content?.trim() ?? '';
+    if (fromMessages) return fromMessages;
+    return lastAssistantText?.trim() ?? '';
   }, [lastAssistantText, messages]);
 
   const lastPlanMessage = useMemo(() => {

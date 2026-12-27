@@ -7,9 +7,12 @@ import { stripMarkdownForTerminalPrompt } from '@/lib/onboarding/onboarding-chat
 export function OnboardingTerminalVisualStage({
   prompt,
   children,
+  compactScroll,
 }: {
   prompt: string;
   children: ReactNode;
+  /** When true, children manage their own scroll (e.g. optional extras checklist). */
+  compactScroll?: boolean;
 }) {
   const line = stripMarkdownForTerminalPrompt(prompt);
   return (
@@ -20,7 +23,15 @@ export function OnboardingTerminalVisualStage({
       >
         {line}
       </p>
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain">{children}</div>
+      <div
+        className={
+          compactScroll
+            ? 'flex min-h-0 flex-1 flex-col gap-0 overflow-hidden'
+            : 'min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain'
+        }
+      >
+        {children}
+      </div>
     </div>
   );
 }

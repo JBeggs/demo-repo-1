@@ -4,6 +4,7 @@ import {
   applyContextInput,
   isBusinessContextComplete,
   CONTEXT_SKIP,
+  CONTEXT_FIELD_ORDER,
 } from './onboarding-context';
 import {
   applyPageHeroDraft,
@@ -44,6 +45,25 @@ describe('onboarding design refresh', () => {
     assert.ok(about.intro?.includes('ceramics'));
     const withDraft = applyPageHeroDraft(state, 'about');
     assert.ok(withDraft.pageContent?.about?.heading?.includes('Lantern'));
+  });
+
+  it('business_context progress steps advance monotonically', () => {
+    let state: import('./types').OnboardingState = {
+      ...emptyOnboardingState(),
+      phase: 'business_context',
+      contextCollectField: 'target_customers',
+      companyName: 'Lantern Co',
+      whatYouSell: 'Ceramics',
+      chatLanguage: 'en',
+    };
+  let prev = 0;
+    for (const field of CONTEXT_FIELD_ORDER) {
+      state = { ...state, contextCollectField: field };
+      const p = onboardingProgressForPhase(state, 'en');
+      assert.ok(p.stepInSection > prev, `step should grow for ${field}`);
+      prev = p.stepInSection;
+      state = applyContextInput(state, field, `answer-${field}`);
+    }
   });
 
   it('progress reports step sections', () => {

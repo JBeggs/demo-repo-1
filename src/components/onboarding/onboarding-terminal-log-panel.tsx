@@ -150,12 +150,12 @@ export function OnboardingTerminalLogPanel({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-11 gap-1.5 text-xs"
+                className="inline-flex min-h-11 gap-1.5 text-xs sm:hidden"
                 data-testid="onboarding-clone-site-mobile"
                 onClick={onCloneSite}
               >
                 <Globe className="h-3.5 w-3.5" aria-hidden />
-                Clone a site
+                {uiString(chatLang, 'cloneSite')}
               </Button>
               <Button
                 type="button"
@@ -166,7 +166,7 @@ export function OnboardingTerminalLogPanel({
                 onClick={onCloneSite}
               >
                 <Globe className="h-3.5 w-3.5" aria-hidden />
-                Clone a site
+                {uiString(chatLang, 'cloneSite')}
               </Button>
             </>
           ) : null}

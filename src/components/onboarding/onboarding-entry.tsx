@@ -14,7 +14,6 @@ import {
   markWalkthroughSeen,
   saveWalkthroughLanguage,
   walkthroughLanguage,
-  walkthroughSeen,
   type WalkthroughExit,
 } from '@/lib/onboarding/walkthrough-flag';
 

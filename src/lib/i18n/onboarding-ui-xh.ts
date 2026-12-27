@@ -180,6 +180,7 @@ export const xh: Record<UiKey, string> = {
   terminalLogTitle: 'Ilog yencoko',
   terminalBack: 'Emva',
   terminalNext: 'Okulandelayo',
+  cloneSite: 'Yenza ikhopi yesayithi',
   answerReviewIntro:
     'Sibeka iindlela zokulungisa kuphela — akukho nto itshintshayo de uyamkele. I-AI yokuseta yasimahla efana nencoko (hayi i-edits zakho zonyanga zomnini).',
   answerReviewReviewing: 'Sijonga iimpendulo zakho…',

@@ -151,6 +151,7 @@ export type UiKey =
   | 'terminalLogTitle'
   | 'terminalBack'
   | 'terminalNext'
+  | 'cloneSite'
   | 'answerReviewIntro'
   | 'answerReviewReviewing'
   | 'answerReviewNoIssues'
@@ -728,6 +729,7 @@ export const ONBOARDING_UI_EN: Record<UiKey, string> = {
   terminalLogTitle: 'Chat log',
   terminalBack: 'Back',
   terminalNext: 'Next',
+  cloneSite: 'Clone a site',
   answerReviewIntro:
     'We suggest fixes only — nothing changes until you accept them. This uses the same free setup AI as onboarding chat (not your monthly owner AI edits).',
   answerReviewReviewing: 'Reviewing your answers…',
@@ -1058,6 +1060,7 @@ const af: Record<UiKey, string> = {
   terminalLogTitle: 'Kletslog',
   terminalBack: 'Terug',
   terminalNext: 'Volgende',
+  cloneSite: 'Kloon ’n werf',
   answerReviewIntro:
     'Ons stel slegs regstellings voor — niks verander totdat jy aanvaar nie. Dieselfde gratis opstel-KI as die klets (nie jou maandelikse eienaars-KI-redigeringe nie).',
   answerReviewReviewing: 'Jou antwoorde word nagegaan…',
@@ -1387,6 +1390,7 @@ const zu: Record<UiKey, string> = {
   terminalLogTitle: 'Ilog yengxoxo',
   terminalBack: 'Emuva',
   terminalNext: 'Okulandelayo',
+  cloneSite: 'Kopa isayithi',
   answerReviewIntro:
     'Siphakamisa ukulungisa kuphela — akukho okushintsha size uvumele. I-AI yokusetha yamahhala efana nekuxoxa (hhayi ama-edits akho anyangeni).',
   answerReviewReviewing: 'Ihlola izimpendulo zakho…',

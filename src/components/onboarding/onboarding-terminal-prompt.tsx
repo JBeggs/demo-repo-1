@@ -66,11 +66,25 @@ export function OnboardingTerminalPrompt({
     }
   };
 
+  const focusComposer = () => {
+    if (inputDisabled || readOnlyAnswer) return;
+    textareaRef.current?.focus();
+  };
+
   return (
     <div className="mx-auto flex w-full max-w-xl min-w-0 flex-1 flex-col justify-center px-3 py-16 sm:px-4">
-      <p className="text-sm leading-relaxed text-[var(--terminal-fg)] sm:text-base" data-testid="onboarding-terminal-prompt">
+      <button
+        type="button"
+        className={cn(
+          'min-h-11 w-full cursor-text text-left text-sm leading-relaxed text-[var(--terminal-fg)] sm:text-base',
+          (inputDisabled || readOnlyAnswer) && 'cursor-default'
+        )}
+        data-testid="onboarding-terminal-prompt"
+        disabled={Boolean(readOnlyAnswer)}
+        onClick={focusComposer}
+      >
         {displayPrompt}
-      </p>
+      </button>
       {showCursor && !readOnlyAnswer ? (
         <p className="mt-1 text-sm text-[var(--terminal-muted)]" aria-hidden>
           {'> '}
@@ -86,16 +100,16 @@ export function OnboardingTerminalPrompt({
           {readOnlyAnswer}
         </p>
       ) : (
-        <div className="mt-4 min-w-0">
+        <div className="mt-4 min-h-11 min-w-0 py-1" onClick={focusComposer} role="presentation">
           <textarea
             ref={textareaRef}
-            rows={1}
+            rows={2}
             value={inputValue}
             maxLength={maxLength}
             disabled={inputDisabled}
             aria-label={placeholder}
             className={cn(
-              'w-full min-w-0 bg-transparent text-sm leading-relaxed sm:text-base',
+              'min-h-11 w-full min-w-0 bg-transparent py-2 text-sm leading-relaxed sm:text-base',
               inputDisabled && 'opacity-50'
             )}
             data-testid="onboarding-terminal-input"

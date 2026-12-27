@@ -361,9 +361,20 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
         </div>
       ) : null}
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden">
         {isVisualPrimaryStep ? (
-          <OnboardingTerminalVisualStage prompt={displayPrompt}>{visualPanels}</OnboardingTerminalVisualStage>
+          <OnboardingTerminalVisualStage
+            prompt={displayPrompt}
+            compactScroll={
+              state.phase === 'optional_extras' || state.phase === 'feature_consent'
+            }
+          >
+            {state.phase === 'optional_extras' || state.phase === 'feature_consent' ? (
+              <div className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden">{visualPanels}</div>
+            ) : (
+              visualPanels
+            )}
+          </OnboardingTerminalVisualStage>
         ) : state.phase === 'account_password' && !browsingHistory ? (
           <div className="mx-auto flex w-full max-w-xl min-w-0 flex-1 flex-col justify-center px-3 py-16 sm:px-4">
             <p className="text-sm sm:text-base" data-testid="onboarding-terminal-prompt">

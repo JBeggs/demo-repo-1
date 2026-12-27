@@ -43,7 +43,7 @@ export function OnboardingTerminalChrome({
           variant="ghost"
           size="sm"
           className={cn(
-            'h-9 min-h-9 border-0 px-2 text-[11px] uppercase tracking-wide text-[var(--terminal-muted)] hover:bg-[var(--terminal-border)]/40 hover:text-[var(--terminal-fg)] sm:px-3 sm:text-xs'
+            'h-11 min-h-11 border-0 px-3 text-[11px] uppercase tracking-wide text-[var(--terminal-muted)] hover:bg-[var(--terminal-border)]/40 hover:text-[var(--terminal-fg)] sm:text-xs'
           )}
           data-testid="onboarding-terminal-preview-toggle"
           aria-pressed={previewOpen}
@@ -56,7 +56,7 @@ export function OnboardingTerminalChrome({
           variant="ghost"
           size="sm"
           className={cn(
-            'h-9 min-h-9 border-0 px-2 text-[11px] uppercase tracking-wide text-[var(--terminal-muted)] hover:bg-[var(--terminal-border)]/40 hover:text-[var(--terminal-fg)] sm:px-3 sm:text-xs'
+            'h-11 min-h-11 border-0 px-3 text-[11px] uppercase tracking-wide text-[var(--terminal-muted)] hover:bg-[var(--terminal-border)]/40 hover:text-[var(--terminal-fg)] sm:text-xs'
           )}
           data-testid="onboarding-terminal-chat-toggle"
           aria-pressed={chatOpen}
@@ -66,7 +66,7 @@ export function OnboardingTerminalChrome({
         </Button>
         <ThemeToggle
           compact
-          className="h-9 w-9 min-w-9 border-0 text-[var(--terminal-muted)] hover:bg-[var(--terminal-border)]/40 hover:text-[var(--terminal-fg)]"
+          className="h-11 w-11 min-w-11 border-0 text-[var(--terminal-muted)] hover:bg-[var(--terminal-border)]/40 hover:text-[var(--terminal-fg)]"
           ariaLabelLight={uiString(language, 'themeToLight')}
           ariaLabelDark={uiString(language, 'themeToDark')}
         />
