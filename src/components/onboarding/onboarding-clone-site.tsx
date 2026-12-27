@@ -27,6 +27,8 @@ import {
   readOwnerApiCredentials,
 } from '@/lib/owner/owner-auth-tokens';
 import Link from 'next/link';
+import { uiString } from '@/lib/i18n/onboarding-ui';
+import { asScriptedChatLang } from '@/lib/i18n/scripted-chat-lang';
 
 type Step = 'idle' | 'analyzing' | 'reviewed' | 'launching' | 'running' | 'done' | 'error';
 
@@ -70,14 +72,20 @@ interface OnboardingCloneSiteProps {
   onBack?: () => void;
 }
 
-function CapturedDetailsSummary({ details }: { details: OnboardingCapturedDetails }) {
+function CapturedDetailsSummary({
+  details,
+  lang,
+}: {
+  details: OnboardingCapturedDetails;
+  lang: string;
+}) {
   return (
     <div
       className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2"
       data-testid="onboarding-clone-captured-details"
     >
       <p className="text-sm font-medium text-[var(--foreground)]">
-        Onboarding context included in the clone build
+        {uiString(lang, 'cloneCapturedSummaryTitle')}
       </p>
       {details.summaryLines.map((line) => (
         <p key={line} className="text-sm text-[var(--muted)]">
@@ -98,6 +106,7 @@ function ownerDashboardReady(): boolean {
 
 export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSiteProps) {
   const { captured: capturedDetails, wizardState } = credentials;
+  const lang = asScriptedChatLang(wizardState.chatLanguage);
   const [url, setUrl] = useState('');
   const [notes, setNotes] = useState('');
   const [passwordInput, setPasswordInput] = useState(credentials.password ?? '');
@@ -282,22 +291,19 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
         <CardHeader>
           <div className="flex items-center gap-2">
             <Globe className="h-5 w-5 text-[var(--accent)]" />
-            <CardTitle>Clone a site</CardTitle>
+            <CardTitle>{uiString(lang, 'cloneSite')}</CardTitle>
           </div>
-          <CardDescription>
-            Paste any public website URL to crawl key pages and extract content, then launch a
-            Cursor build that adapts it for your brand.
-          </CardDescription>
+          <CardDescription>{uiString(lang, 'clonePanelDescription')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <CapturedDetailsSummary details={capturedDetails} />
+          <CapturedDetailsSummary details={capturedDetails} lang={lang} />
 
           {/* Step 1: URL + notes */}
           {(step === 'idle' || step === 'error') && (
             <div className="space-y-3">
               <div className="space-y-1">
                 <label htmlFor="ob-clone-url" className="text-sm font-medium text-[var(--foreground)]">
-                  Website URL
+                  {uiString(lang, 'cloneWebsiteUrlLabel')}
                 </label>
                 <input
                   id="ob-clone-url"
@@ -308,12 +314,14 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
                   onKeyDown={(e) => e.key === 'Enter' && void analyze()}
                   className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/50"
                 />
-                <p className="text-xs text-[var(--muted)]">Public http:// or https:// only.</p>
+                <p className="text-xs text-[var(--muted)]">{uiString(lang, 'cloneUrlHintPublic')}</p>
               </div>
               <div className="space-y-1">
                 <label htmlFor="ob-clone-notes" className="text-sm font-medium text-[var(--foreground)]">
-                  Adaptation notes{' '}
-                  <span className="font-normal text-[var(--muted)]">(optional)</span>
+                  {uiString(lang, 'cloneAdaptNotesLabel')}{' '}
+                  <span className="font-normal text-[var(--muted)]">
+                    {uiString(lang, 'cloneAdaptNotesOptional')}
+                  </span>
                 </label>
                 <textarea
                   id="ob-clone-notes"
@@ -335,11 +343,11 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
               )}
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Button onClick={() => void analyze()} disabled={!url.trim() || isLoading} className="min-h-11">
-                  Analyze site
+                  {uiString(lang, 'cloneAnalyzeSite')}
                 </Button>
                 {onBack && (
                   <Button variant="outline" onClick={onBack} className="min-h-11">
-                    Back to chat wizard
+                    {uiString(lang, 'cloneBackToWizard')}
                   </Button>
                 )}
               </div>
@@ -350,7 +358,7 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
           {step === 'analyzing' && (
             <div className="flex items-center gap-3 py-6 text-sm text-[var(--muted)]">
               <Loader2 className="h-5 w-5 animate-spin text-[var(--accent)]" />
-              Crawling pages and analyzing the site…
+              {uiString(lang, 'cloneAnalyzing')}
             </div>
           )}
 

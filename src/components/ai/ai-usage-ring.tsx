@@ -79,7 +79,7 @@ export function AiUsageRing({
     >
       <button
         type="button"
-        className="inline-flex items-center gap-2 rounded-lg p-0.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg p-0.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
         aria-label={ariaLabel}
         aria-describedby={tipId}
         onClick={() => setOpen((v) => !v)}

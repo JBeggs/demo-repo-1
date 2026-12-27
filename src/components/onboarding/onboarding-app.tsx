@@ -678,6 +678,7 @@ export function OnboardingApp({
           pricingPlans?: unknown;
           pricingPlansLead?: string;
           selectedBillingPlanId?: AiPlanId;
+          validationError?: boolean;
         };
         if (!shouldApplyOnboardingSession(session, onboardingSessionRef.current)) return;
         if (!res.ok) {
@@ -710,13 +711,7 @@ export function OnboardingApp({
         if (mustChooseLanguageFirst(nextOnboardingState)) {
           nextOnboardingState = clearTransientOnboardingState(nextOnboardingState);
         }
-        const phaseUnchanged = nextOnboardingState.phase === nextState.phase;
-        const progressUnchanged =
-          JSON.stringify(prepareOnboardingStateForDraftPersistence(nextState)) ===
-          JSON.stringify(prepareOnboardingStateForDraftPersistence(nextOnboardingState));
-        const validationTurn = Boolean(
-          assistantText && phaseUnchanged && progressUnchanged && userOutbound.trim()
-        );
+        const validationTurn = data.validationError === true;
 
         if (validationTurn) {
           setError(assistantText);

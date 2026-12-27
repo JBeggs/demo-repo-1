@@ -152,6 +152,15 @@ export type UiKey =
   | 'terminalBack'
   | 'terminalNext'
   | 'cloneSite'
+  | 'clonePanelDescription'
+  | 'cloneCapturedSummaryTitle'
+  | 'cloneWebsiteUrlLabel'
+  | 'cloneUrlHintPublic'
+  | 'cloneAdaptNotesLabel'
+  | 'cloneAdaptNotesOptional'
+  | 'cloneAnalyzeSite'
+  | 'cloneBackToWizard'
+  | 'cloneAnalyzing'
   | 'answerReviewIntro'
   | 'answerReviewReviewing'
   | 'answerReviewNoIssues'
@@ -730,6 +739,16 @@ export const ONBOARDING_UI_EN: Record<UiKey, string> = {
   terminalBack: 'Back',
   terminalNext: 'Next',
   cloneSite: 'Clone a site',
+  clonePanelDescription:
+    'Paste any public website URL to crawl key pages and extract content, then launch a Cursor build that adapts it for your brand.',
+  cloneCapturedSummaryTitle: 'Onboarding context included in the clone build',
+  cloneWebsiteUrlLabel: 'Website URL',
+  cloneUrlHintPublic: 'Public http:// or https:// only.',
+  cloneAdaptNotesLabel: 'Adaptation notes',
+  cloneAdaptNotesOptional: '(optional)',
+  cloneAnalyzeSite: 'Analyze site',
+  cloneBackToWizard: 'Back to chat wizard',
+  cloneAnalyzing: 'Crawling pages and analyzing the site…',
   answerReviewIntro:
     'We suggest fixes only — nothing changes until you accept them. This uses the same free setup AI as onboarding chat (not your monthly owner AI edits).',
   answerReviewReviewing: 'Reviewing your answers…',
@@ -1061,6 +1080,16 @@ const af: Record<UiKey, string> = {
   terminalBack: 'Terug',
   terminalNext: 'Volgende',
   cloneSite: 'Kloon ’n werf',
+  clonePanelDescription:
+    'Plak enige publieke werf-URL om sleutelbladsye te besoek en inhoud te onttrek, en begin dan ’n Cursor-bou wat dit vir jou handelsmerk aanpas.',
+  cloneCapturedSummaryTitle: 'Opstelling-konteks ingesluit by die kloon-bou',
+  cloneWebsiteUrlLabel: 'Werf-URL',
+  cloneUrlHintPublic: 'Slegs publieke http:// of https://.',
+  cloneAdaptNotesLabel: 'Aanpassingsnotas',
+  cloneAdaptNotesOptional: '(opsioneel)',
+  cloneAnalyzeSite: 'Ontleed werf',
+  cloneBackToWizard: 'Terug na klets-wizard',
+  cloneAnalyzing: 'Besoek bladsye en ontleed die werf…',
   answerReviewIntro:
     'Ons stel slegs regstellings voor — niks verander totdat jy aanvaar nie. Dieselfde gratis opstel-KI as die klets (nie jou maandelikse eienaars-KI-redigeringe nie).',
   answerReviewReviewing: 'Jou antwoorde word nagegaan…',
@@ -1391,6 +1420,16 @@ const zu: Record<UiKey, string> = {
   terminalBack: 'Emuva',
   terminalNext: 'Okulandelayo',
   cloneSite: 'Kopa isayithi',
+  clonePanelDescription:
+    'Namathisela noma iyiphi i-URL yewebhusayithi evulelekile ukuze uvakashele amakhasi abalulekile futhi ukhishwe okuqukethwe, bese uqala ukwakha kwe-Cursor okulungisa ibhrendi yakho.',
+  cloneCapturedSummaryTitle: 'Umongo wokungena uhlanganiswe ekwakheni ikhophi',
+  cloneWebsiteUrlLabel: 'I-URL yewebhusayithi',
+  cloneUrlHintPublic: 'Kuphela i-http:// noma i-https:// evulelekile.',
+  cloneAdaptNotesLabel: 'Amanothi okulungisa',
+  cloneAdaptNotesOptional: '(uyazikhethela)',
+  cloneAnalyzeSite: 'Hlaziya isayithi',
+  cloneBackToWizard: 'Buyela emuva e-wizard yengxoxo',
+  cloneAnalyzing: 'Kuvakashelwa amakhasi futhi kuhlaziywa isayithi…',
   answerReviewIntro:
     'Siphakamisa ukulungisa kuphela — akukho okushintsha size uvumele. I-AI yokusetha yamahhala efana nekuxoxa (hhayi ama-edits akho anyangeni).',
   answerReviewReviewing: 'Ihlola izimpendulo zakho…',

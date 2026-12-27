@@ -46,7 +46,7 @@ export function OnboardingTerminalPreviewPanel({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-9 text-xs uppercase tracking-wide"
+          className="min-h-11 h-11 text-xs uppercase tracking-wide"
           onClick={onClose}
         >
           {uiString(lang, 'terminalPreviewClose')}

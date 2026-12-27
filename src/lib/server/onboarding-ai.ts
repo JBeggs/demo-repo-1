@@ -49,16 +49,7 @@ const UPDATE_STATE_TOOL = {
 export async function runOnboardingAiTurn(params: {
   messages: ChatMessage[];
   state: OnboardingState;
-}): Promise<{
-  assistantMessage: string;
-  state: OnboardingState;
-  quickReplies?: string[];
-  embedPricingPlans?: boolean;
-  pricingPlansSelectable?: boolean;
-  pricingPlans?: { id: string; title: string; lines: string[] }[];
-  pricingPlansLead?: string;
-  selectedBillingPlanId?: OnboardingState['billingPlanId'];
-}> {
+}): Promise<import('./onboarding-chat-turn').OnboardingChatTurnResult> {
   const resolved = resolvePhaseFromAnswers(params.state);
 
   const scripted = async () =>
@@ -135,5 +126,6 @@ Current state JSON: ${JSON.stringify(redactStateForAiPrompt(resolved))}`;
     assistantMessage: appendOptionsToMessage(base, phase, state),
     state,
     quickReplies: opts.options,
+    validationError: false,
   });
 }

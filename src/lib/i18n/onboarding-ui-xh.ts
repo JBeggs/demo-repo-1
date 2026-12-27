@@ -181,6 +181,16 @@ export const xh: Record<UiKey, string> = {
   terminalBack: 'Emva',
   terminalNext: 'Okulandelayo',
   cloneSite: 'Yenza ikhopi yesayithi',
+  clonePanelDescription:
+    'Namathisela nayiphi na i-URL yewebhusayithi esesidlangeni ukuze uvakashele amaphepha abalulekile kwaye ukhuphe umxholo, emva koko uqalise ukwakha kwe-Cursor olulungelelanisa ibhrendi yakho.',
+  cloneCapturedSummaryTitle: 'Umxholo wokungena uhlanganisiwe ekwakheni ikhophi',
+  cloneWebsiteUrlLabel: 'I-URL yewebhusayithi',
+  cloneUrlHintPublic: 'Kuphela i-http:// okanye i-https:// esesidlangeni.',
+  cloneAdaptNotesLabel: 'Amanqaku olungelelaniso',
+  cloneAdaptNotesOptional: '(ukhetho)',
+  cloneAnalyzeSite: 'Hlalutya isayithi',
+  cloneBackToWizard: 'Buyela kwi-wizard yencoko',
+  cloneAnalyzing: 'Kuvakatyelwa amaphepha kwaye kuhlalutywa isayithi…',
   answerReviewIntro:
     'Sibeka iindlela zokulungisa kuphela — akukho nto itshintshayo de uyamkele. I-AI yokuseta yasimahla efana nencoko (hayi i-edits zakho zonyanga zomnini).',
   answerReviewReviewing: 'Sijonga iimpendulo zakho…',

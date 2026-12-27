@@ -51,7 +51,7 @@ export function contextPrompt(field: ContextCollectField, lang: ScriptedChatLang
       usp: 'Ungatshelani umngani okwenza nibe ngcono?',
       service_area: 'Nisebenzela kuphi empeleni?',
       hours: 'Nivula nini noma nilungile nini? (noma Yeqa)',
-      social: 'Link yokuxhumana noma yesayithi ongayibonisa? (noma Yeqa)',
+      social: 'Ilinki yokuxhumana noma yesayithi ongayibonisa? (noma Yeqa)',
       cta: 'Kufanele inkinobho enkulu ekhasini lakho lithini? (noma Yeqa)',
     }[field];
   }
@@ -62,7 +62,7 @@ export function contextPrompt(field: ContextCollectField, lang: ScriptedChatLang
       usp: 'Ungayithatha njani ibali elenza umele kangcono?',
       service_area: 'Usebenzela phi empeleni?',
       hours: 'Ungavuli nini okanye ufumaneka nini? (okanye Yeqa)',
-      social: 'Link yonxibelelwano okanye yesayithi oyifuna ukuyibonisa? (okanye Yeqa)',
+      social: 'Ilinki yonxulumano okanye yesayithi oyifuna ukuyibonisa? (okanye Yeqa)',
       cta: 'Inqaku elikhulu kwiphepha lakho malithini? (okanye Yeqa)',
     }[field];
   }
