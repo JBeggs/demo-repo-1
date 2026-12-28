@@ -35,6 +35,7 @@ const PHASE_PIPELINE: OnboardingPhase[] = [
   'language',
   'choose_plan',
   'account_email',
+  'social_confirm',
   'account_names',
   'account_password',
   'company_name',

@@ -9,6 +9,7 @@ import {
   provisionBackendAfterAuth,
 } from '@/lib/server/site-publish';
 import { authenticateOnboardingOwner } from '@/lib/server/onboarding-auth';
+import { readSocialSessionFromStore } from '@/lib/server/social-auth-cookies';
 import { backendApiErrorToOnboardingDebug } from '@/lib/server/backend-api-error';
 import { parseSiteConfig } from '@/lib/site-config-schema';
 import { buildSiteConfig } from '@/lib/site-config';
@@ -207,11 +208,17 @@ export async function POST(request: Request) {
     });
     logOnboardingLaunchDiagnostics(launchDiagnostics);
 
+    const socialSession = await readSocialSessionFromStore();
     let owner;
     try {
-      owner = await authenticateOnboardingOwner(state);
+      owner = await authenticateOnboardingOwner(state, {
+        socialProofToken: socialSession?.social_proof_token,
+      });
     } catch (authErr) {
-      if (authErr instanceof BackendApiError && authErr.code === 'authentication_required') {
+      if (
+        authErr instanceof BackendApiError &&
+        (authErr.code === 'authentication_required' || authErr.code === 'social_proof_expired')
+      ) {
         launchDiagnostics = {
           ...launchDiagnostics,
           failureReason: launchAuthenticationFailureReason(launchDiagnostics),

@@ -49,6 +49,7 @@ export function looksLikePlaceholderQuickReply(
 const PHASES_WITH_OPTIONS: OnboardingPhase[] = [
   'language',
   'account_email',
+  'social_confirm',
   'account_password',
   'company_name',
   'what_you_sell',

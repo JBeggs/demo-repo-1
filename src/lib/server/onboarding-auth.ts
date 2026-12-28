@@ -7,6 +7,8 @@ import {
   serverListCategories,
   serverLogin,
   serverRegister,
+  serverSocialLogin,
+  serverSocialRegister,
   siteBuilderRegistrationConfigured,
 } from './backend-server';
 import { BackendApiError } from './backend-api-error';
@@ -140,9 +142,105 @@ async function loginOwnerWithPassword(
   };
 }
 
-export async function authenticateOnboardingOwner(
-  state: OnboardingState
+export type AuthenticateOnboardingOwnerOptions = {
+  socialProofToken?: string;
+};
+
+async function authenticateSocialOnboardingOwner(
+  state: OnboardingState,
+  socialProofToken: string
 ): Promise<AuthenticatedOwner> {
+  const email = state.email!.trim();
+  if (state.accessToken && state.backendCompanyId) {
+    try {
+      const company = await serverGetCompany(state.accessToken, state.backendCompanyId);
+      return {
+        accessToken: state.accessToken,
+        refreshToken: state.refreshToken,
+        companyId: state.backendCompanyId,
+        company,
+        resumed: true,
+      };
+    } catch {
+      // stale token — fall through
+    }
+  }
+
+  const existing =
+    Boolean(state.socialEmailExists) || Boolean(state.ownerEmailUseExistingAccount);
+
+  if (existing) {
+    try {
+      const login = await serverSocialLogin(socialProofToken);
+      if (login.user?.is_superuser) {
+        return ownerFromSuperuserTenantLaunch(login.access, state);
+      }
+      const companyId = login.company?.id;
+      if (!companyId) {
+        throw new BackendApiError({
+          status: 400,
+          code: 'company_context_required',
+          userMessage:
+            'Login succeeded but no company was returned. Contact support if you already launched a site.',
+          launchStep: LAUNCH_STEP,
+        });
+      }
+      const company = await serverGetCompany(login.access, companyId);
+      return {
+        accessToken: login.access,
+        refreshToken: login.refresh,
+        companyId,
+        company,
+        resumed: true,
+        emailVerificationPending: false,
+      };
+    } catch (err) {
+      if (!(err instanceof BackendApiError)) throw err;
+      err.launchStep = LAUNCH_STEP;
+      throw err;
+    }
+  }
+
+  if (!siteBuilderRegistrationConfigured()) {
+    throwSiteBuilderProvisionMisconfigured();
+  }
+  const reg = await serverSocialRegister({
+    social_proof_token: socialProofToken,
+    email,
+    firstName: state.firstName,
+    lastName: state.lastName,
+    companyName: state.companyName || 'My Company',
+    companyEmail: state.contactEmail || email,
+  });
+  return ownerFromRegister(reg, Boolean(reg.email_verification_required && reg.access));
+}
+
+export async function authenticateOnboardingOwner(
+  state: OnboardingState,
+  options?: AuthenticateOnboardingOwnerOptions
+): Promise<AuthenticatedOwner> {
+  if (state.authMode === 'social') {
+    if (!state.email) {
+      throw new BackendApiError({
+        status: 400,
+        code: 'authentication_required',
+        userMessage: 'Owner email is required to launch.',
+        launchStep: LAUNCH_STEP,
+      });
+    }
+    const socialProofToken = options?.socialProofToken?.trim();
+    if (!socialProofToken) {
+      throw new BackendApiError({
+        status: 401,
+        code: 'social_proof_expired',
+        userMessage:
+          'Your social sign-in expired. Please sign in with your provider again.',
+        launchStep: LAUNCH_STEP,
+      });
+    }
+    return authenticateSocialOnboardingOwner(state, socialProofToken);
+  }
+
   if (!state.email || !state.password) {
     throw new BackendApiError({
       status: 400,

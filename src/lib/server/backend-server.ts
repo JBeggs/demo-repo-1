@@ -173,6 +173,97 @@ export async function serverLogin(email: string, password: string): Promise<Serv
   });
 }
 
+export type ServerSocialRegisterInput = {
+  social_proof_token: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  companyName: string;
+  companyEmail?: string;
+};
+
+export async function serverSocialProviders(): Promise<{
+  providers: import('./social-auth-types').SocialProviderMeta[];
+}> {
+  if (mockApiEnabled()) {
+    const mock = await mockBackend.socialProviders();
+    return { providers: [...mock.providers] };
+  }
+  try {
+    return await apiFetch<{ providers: import('./social-auth-types').SocialProviderMeta[] }>(
+      '/auth/social/providers/'
+    );
+  } catch (err) {
+    console.error('[backend] social providers fetch failed', err instanceof Error ? err.message : err);
+    return { providers: [] };
+  }
+}
+
+export async function serverSocialVerify(body: {
+  provider: string;
+  code: string;
+  redirect_uri: string;
+  code_verifier?: string;
+  user?: { first_name?: string; last_name?: string };
+}): Promise<import('./social-auth-types').SocialVerifyResult> {
+  if (mockApiEnabled()) {
+    const verified = await mockBackend.socialVerify({
+      provider: body.provider,
+      code: body.code,
+      first_name: body.user?.first_name,
+      last_name: body.user?.last_name,
+    });
+    return {
+      ...verified,
+      provider: verified.provider as import('./social-auth-types').SocialProviderId,
+    };
+  }
+  return apiFetch<import('./social-auth-types').SocialVerifyResult>('/auth/social/verify/', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+export async function serverSocialLogin(socialProofToken: string): Promise<ServerLoginResult> {
+  if (mockApiEnabled()) return mockBackend.socialLogin(socialProofToken);
+  return apiFetch<ServerLoginResult>('/auth/social/login/', {
+    method: 'POST',
+    body: JSON.stringify({ social_proof_token: socialProofToken }),
+  });
+}
+
+export async function serverSocialRegister(
+  input: ServerSocialRegisterInput
+): Promise<ServerRegisterResult> {
+  if (mockApiEnabled()) {
+    return normalizeRegisterPayload(
+      (await mockBackend.socialRegister({
+        social_proof_token: input.social_proof_token,
+        email: input.email,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        companyName: input.companyName,
+        companyEmail: input.companyEmail,
+      })) as RawRegisterPayload
+    );
+  }
+  const username = input.email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 120);
+  const raw = await apiFetch<RawRegisterPayload>('/auth/social/register/', {
+    method: 'POST',
+    headers: siteBuilderRegistrationHeaders(),
+    body: JSON.stringify({
+      social_proof_token: input.social_proof_token,
+      username: username || `user_${Date.now()}`,
+      email: input.email,
+      first_name: input.firstName || '',
+      last_name: input.lastName || '',
+      company_name: input.companyName,
+      company_email: input.companyEmail || input.email,
+    }),
+  });
+  return normalizeRegisterPayload(raw);
+}
+
 export type ServerLaunchTenantResult = {
   message: string;
   account_created: boolean;

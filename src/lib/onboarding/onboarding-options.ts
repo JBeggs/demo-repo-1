@@ -17,6 +17,7 @@ import {
   PRODUCTS_USE_DRAFT_DESCRIPTION_OPTION,
 } from './onboarding-products';
 import { PAGE_CONTENT_SKIP } from './onboarding-page-content';
+import { socialConfirmEditLabel, socialConfirmYesLabel } from './social-auth-tokens';
 import {
   BRAND_COLOR_OPTIONS,
   BUSINESS_TYPE_OPTIONS,
@@ -100,6 +101,12 @@ export function onboardingOptionsForPhase(
       return {
         hint: '',
         options: [],
+        variant: 'chips',
+      };
+    case 'social_confirm':
+      return {
+        hint: '',
+        options: [socialConfirmYesLabel(state.chatLanguage), socialConfirmEditLabel(state.chatLanguage)],
         variant: 'chips',
       };
     case 'account_password':

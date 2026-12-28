@@ -185,6 +185,15 @@ import {
   onboardingFailureDebug,
 } from '@/lib/onboarding/onboarding-generation-client';
 import { OnboardingDebugErrorToggle } from '@/components/onboarding/onboarding-debug-error-toggle';
+import {
+  onboardingStateWithSocialSession,
+  socialConfirmAssistantMessage,
+} from '@/lib/onboarding/onboarding-social-flow';
+import {
+  socialConfirmEditLabel,
+  socialConfirmYesLabel,
+} from '@/lib/onboarding/social-auth-tokens';
+import type { SocialSessionPublic } from '@/lib/server/social-auth-types';
 
 type Screen = OnboardingScreen;
 
@@ -629,6 +638,11 @@ export function OnboardingApp({
       await deleteOnboardingProgressRequest();
     } catch {
       // local reset still proceeds
+    }
+    try {
+      await fetch('/api/auth/social/session', { method: 'DELETE', credentials: 'include' });
+    } catch {
+      // ignore
     }
     const fresh = buildFreshOnboardingBootstrap();
     setState(fresh.state);
@@ -1210,6 +1224,72 @@ export function OnboardingApp({
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
   }, [clientReady]);
+
+  useEffect(() => {
+    if (!clientReady || typeof window === 'undefined' || progressDemoActive()) return;
+    const params = new URLSearchParams(window.location.search);
+    const socialOk = params.get('social_auth') === 'ok';
+    const socialErr = params.get('social_auth_error');
+    if (!socialOk && !socialErr) return;
+
+    const cleanUrl = () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('social_auth');
+      url.searchParams.delete('social_auth_error');
+      url.searchParams.delete('social_auth_debug');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+    };
+
+    if (socialErr) {
+      const debug = params.get('social_auth_debug');
+      setError(socialErr);
+      if (debug && showDebugErrorsRef.current) {
+        setErrorDebug({ message: debug, code: 'social_auth_error' });
+      }
+      cleanUrl();
+      return;
+    }
+
+    void (async () => {
+      try {
+        const res = await fetch('/api/auth/social/session', { credentials: 'include' });
+        const data = (await res.json().catch(() => ({}))) as { session?: SocialSessionPublic | null };
+        if (!res.ok || !data.session) {
+          setError(uiString(chatLang, 'socialAuthExpired'));
+          cleanUrl();
+          return;
+        }
+        const base = onboardingStateRef.current;
+        const nextState = onboardingStateWithSocialSession(base, data.session);
+        const assistant: ChatMessage = {
+          id: uid(),
+          role: 'assistant',
+          content: socialConfirmAssistantMessage(nextState),
+          createdAt: Date.now(),
+        };
+        const nextMessages = [...messages, assistant];
+        setState(nextState);
+        setMessages(nextMessages);
+        setQuickReplies([
+          socialConfirmYesLabel(nextState.chatLanguage),
+          socialConfirmEditLabel(nextState.chatLanguage),
+        ]);
+        saveOnboardingProgress({
+          state: nextState,
+          messages: nextMessages,
+          screen,
+          quickReplies: [
+            socialConfirmYesLabel(nextState.chatLanguage),
+            socialConfirmEditLabel(nextState.chatLanguage),
+          ],
+        });
+      } catch {
+        setError(uiString(chatLang, 'socialAuthFailed'));
+      } finally {
+        cleanUrl();
+      }
+    })();
+  }, [chatLang, clientReady, messages, screen]);
 
   useEffect(() => {
     if (progressDemoActive()) return;
@@ -1844,6 +1924,7 @@ export function OnboardingApp({
         chatLang={chatLang}
         state={state}
         messages={messages}
+        screen={screen}
         siteLaunched={siteLaunched}
         showCloneSite={showCloneSite}
         terminalChatOpen={terminalChatOpen}

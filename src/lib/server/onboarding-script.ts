@@ -33,6 +33,18 @@ import {
 } from '@/lib/onboarding/opening-turn';
 import { uiString } from '@/lib/i18n/onboarding-ui';
 import {
+  applySocialConfirmEdit,
+  applySocialConfirmYes,
+  reconcileAuthModeAfterEmailEdit,
+  socialConfirmAssistantMessage,
+} from '@/lib/onboarding/onboarding-social-flow';
+import {
+  isSocialConfirmEditIntent,
+  isSocialConfirmYesIntent,
+  socialConfirmEditLabel,
+  socialConfirmYesLabel,
+} from '@/lib/onboarding/social-auth-tokens';
+import {
   asScriptedChatLang,
   isScriptedChatLang,
   type ScriptedChatLang,
@@ -715,7 +727,9 @@ export function runScriptedOnboardingTurn(
               };
             }
             if (stamp?.email === parsed.value && stamp.available === true) {
+              const previousEmail = next.email;
               next.email = parsed.value;
+              next = reconcileAuthModeAfterEmailEdit(next, previousEmail, parsed.value);
               next.pendingOwnerEmail = undefined;
               next.ownerEmailUseExistingAccount = false;
               return advance('account_names', uiString(langCode, 'accountFirstNamePrompt'));
@@ -737,7 +751,9 @@ export function runScriptedOnboardingTurn(
               },
             };
           }
+          const previousEmail = next.email;
           next.email = parsed.value;
+          next = reconcileAuthModeAfterEmailEdit(next, previousEmail, parsed.value);
           next.pendingOwnerEmail = undefined;
           next.ownerEmailUseExistingAccount = false;
           return advance('account_names', uiString(langCode, 'accountFirstNamePrompt'));
@@ -750,9 +766,48 @@ export function runScriptedOnboardingTurn(
         state: next,
       };
     }
+    case 'social_confirm': {
+      const langCode = scriptedLang(next);
+      if (rawInput) {
+        if (isSocialConfirmYesIntent(rawInput, next.chatLanguage)) {
+          next = applySocialConfirmYes(next);
+          if (next.phase === 'company_name') {
+            return advance(
+              'company_name',
+              assistantMessage(langCode, 'companyNamePrompt')
+            );
+          }
+          return advance(
+            'account_names',
+            uiString(
+              langCode,
+              next.firstName?.trim() ? 'accountLastNamePrompt' : 'accountFirstNamePrompt'
+            )
+          );
+        }
+        if (isSocialConfirmEditIntent(rawInput, next.chatLanguage)) {
+          next = applySocialConfirmEdit(next);
+          return advance(
+            'account_names',
+            uiString(
+              langCode,
+              next.firstName?.trim() ? 'accountLastNamePrompt' : 'accountFirstNamePrompt'
+            )
+          );
+        }
+      }
+      return {
+        assistantMessage: socialConfirmAssistantMessage(next),
+        quickReplies: [
+          socialConfirmYesLabel(next.chatLanguage),
+          socialConfirmEditLabel(next.chatLanguage),
+        ],
+        state: next,
+      };
+    }
     case 'account_names': {
       const langCode = scriptedLang(next);
-      if (next.ownerEmailUseExistingAccount) {
+      if (next.ownerEmailUseExistingAccount && next.authMode !== 'social') {
         return advance('account_password', uiString(langCode, 'accountPasswordPrompt'));
       }
       // Two separate questions: first name, then surname. Never asked together.
@@ -778,9 +833,21 @@ export function runScriptedOnboardingTurn(
           };
         }
         next.lastName = parsed;
+        if (next.authMode === 'social') {
+          return advance(
+            'company_name',
+            assistantMessage(langCode, 'companyNamePrompt')
+          );
+        }
         return advance('account_password', uiString(langCode, 'accountPasswordPrompt'));
       }
       if (next.firstName?.trim() && next.lastName?.trim()) {
+        if (next.authMode === 'social') {
+          return advance(
+            'company_name',
+            assistantMessage(langCode, 'companyNamePrompt')
+          );
+        }
         return advance('account_password', uiString(langCode, 'accountPasswordPrompt'));
       }
       return {
