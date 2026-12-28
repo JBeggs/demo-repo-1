@@ -66,6 +66,25 @@ html {
   max-height: var(--onboarding-vh, 100vh);
 }
 
+@media (max-width: 639px) {
+  .onboarding-viewport-shell {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--onboarding-vv-offset, 0px);
+    width: 100%;
+    min-height: 0;
+  }
+}
+
+@media (max-height: 520px) {
+  .onboarding-terminal-root .onboarding-terminal-composer-stage {
+    padding-top: 3.25rem;
+    padding-bottom: 0.25rem;
+    justify-content: flex-start;
+  }
+}
+
 /* Desktop and tablet have no on-screen keyboard or collapsing toolbar to track: size the
    wizard to the layout viewport so the chat card always reaches the bottom edge. */
 @media (min-width: 640px) {

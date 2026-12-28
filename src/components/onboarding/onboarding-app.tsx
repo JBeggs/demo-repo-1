@@ -247,7 +247,7 @@ export function OnboardingApp({
   walkthroughLang?: ScriptedChatLang;
   onCloneSite?: (credentials: OnboardingCloneSiteCredentials) => void;
 } = {}) {
-  useOnboardingVisualViewport(true);
+  const { terminalCompact } = useOnboardingVisualViewport(true);
   const [clientReady, setClientReady] = useState(false);
   const [progressHydrated, setProgressHydrated] = useState(() => progressDemoActive());
   const [screen, setScreen] = useState<Screen>(() =>
@@ -1673,6 +1673,7 @@ export function OnboardingApp({
       <OnboardingTerminalShell
         progressHydrated={clientReady && progressHydrated}
         setupTitle={onboardingProgressSetupTitle(chatLang)}
+        terminalCompact={terminalCompact}
       >
         <div className="mx-auto min-h-0 w-full max-w-6xl flex-1 animate-pulse rounded-xl border border-[var(--border)] bg-[var(--surface)] max-[400px]:rounded-none max-[400px]:border-x-0" />
       </OnboardingTerminalShell>
@@ -1684,6 +1685,7 @@ export function OnboardingApp({
       <OnboardingTerminalShell
         progressHydrated={clientReady && progressHydrated}
         setupTitle={onboardingProgressSetupTitle(chatLang)}
+        terminalCompact={terminalCompact}
       >
         <OnboardingReviewPanel
           lang={chatLang}
@@ -1736,6 +1738,7 @@ export function OnboardingApp({
       <OnboardingTerminalShell
         progressHydrated={clientReady && progressHydrated}
         setupTitle={onboardingProgressSetupTitle(chatLang)}
+        terminalCompact={terminalCompact}
       >
         <Card className="mx-auto max-w-lg">
           <CardHeader>
@@ -1836,6 +1839,7 @@ export function OnboardingApp({
     <OnboardingTerminalShell
       progressHydrated={clientReady && progressHydrated}
       setupTitle={onboardingProgressSetupTitle(chatLang)}
+      terminalCompact={terminalCompact}
     >
       <OnboardingTerminalWizardView
         chatLang={chatLang}
@@ -1845,6 +1849,8 @@ export function OnboardingApp({
         showCloneSite={showCloneSite}
         terminalChatOpen={terminalChatOpen}
         terminalPreviewOpen={terminalPreviewOpen}
+        answerReviewOpen={screen === 'answer_review'}
+        terminalCompact={terminalCompact}
         onTerminalChatToggle={() => setTerminalChatOpen((v) => !v)}
         onTerminalPreviewToggle={() => setTerminalPreviewOpen((v) => !v)}
         displayPrompt={displayPrompt}

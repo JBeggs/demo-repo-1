@@ -12,6 +12,7 @@ export function OnboardingTerminalChrome({
   language,
   previewOpen,
   chatOpen,
+  compact,
   onPreviewToggle,
   onChatToggle,
 }: {
@@ -19,6 +20,7 @@ export function OnboardingTerminalChrome({
   language: string;
   previewOpen: boolean;
   chatOpen: boolean;
+  compact?: boolean;
   onPreviewToggle: () => void;
   onChatToggle: () => void;
 }) {
@@ -26,7 +28,12 @@ export function OnboardingTerminalChrome({
     onboardingProgressForPhase(state, language);
 
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-4">
+    <header
+      className={cn(
+        'pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-1 p-2 sm:items-start sm:gap-2 sm:p-4',
+        compact && 'p-2'
+      )}
+    >
       <p
         className="pointer-events-auto text-[10px] uppercase tracking-widest text-[var(--terminal-muted)] sm:text-[11px]"
         data-testid="onboarding-terminal-step-counter"
