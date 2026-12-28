@@ -80,21 +80,11 @@
 }
 
 .onboarding-review-scroll {
-  flex: 1 1 auto;
-  min-height: 9.375rem;
+  flex: 1 1 0%;
+  min-height: 0;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   overscroll-behavior-y: contain;
-}
-
-@media (min-width: 320px) and (min-height: 560px) and (max-width: 1023px) {
-  .onboarding-review-scroll {
-    min-height: 15rem;
-  }
-}
-
-.onboarding-terminal-root[data-terminal-compact='true'] .onboarding-review-scroll {
-  min-height: 9.375rem;
 }
 
 @media (max-width: 1023px) {

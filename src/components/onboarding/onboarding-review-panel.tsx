@@ -277,10 +277,19 @@ export function OnboardingReviewPanel({
   const [previewOpen, setPreviewOpen] = useState(false);
   const mobilePreviewCloseRef = useRef<HTMLButtonElement>(null);
   const reviewScrollRef = useRef<HTMLDivElement>(null);
+  const launchErrorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     reviewScrollRef.current?.scrollTo({ top: 0 });
   }, [tab]);
+
+  useEffect(() => {
+    if (!error) return;
+    const frame = window.requestAnimationFrame(() => {
+      launchErrorRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [error]);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -456,6 +465,26 @@ export function OnboardingReviewPanel({
                 )}
               </div>
             )}
+            {error ? (
+              <div
+                ref={launchErrorRef}
+                role="alert"
+                data-testid="onboarding-review-launch-error"
+                className="max-h-28 min-w-0 space-y-2 overflow-y-auto overscroll-y-contain rounded-lg border border-red-300/80 bg-red-50/90 px-3 py-3 dark:border-red-900/50 dark:bg-red-950/30"
+              >
+                <p className="text-sm text-red-600 dark:text-red-400 [overflow-wrap:anywhere]">{error}</p>
+                <OnboardingDebugErrorToggle
+                  lang={lang}
+                  showDebugErrors={Boolean(showDebugErrors)}
+                  debug={errorDebug}
+                />
+                {launchErrorCode === 'wrong_account_signed_in' && onSignOut ? (
+                  <Button variant="outline" size="sm" className="min-h-11" onClick={onSignOut}>
+                    {uiString(lang, 'launchSignOut')}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
             </div>
           </div>
         </div>
@@ -570,21 +599,6 @@ export function OnboardingReviewPanel({
             {uiString(lang, 'launch')}
           </Button>
         )}
-        {error ? (
-          <div className="col-span-2 max-h-28 min-w-0 space-y-2 overflow-y-auto overscroll-y-contain border-t border-[var(--border)] pt-2">
-            <p className="text-sm text-red-600 dark:text-red-400 [overflow-wrap:anywhere]">{error}</p>
-            <OnboardingDebugErrorToggle
-              lang={lang}
-              showDebugErrors={Boolean(showDebugErrors)}
-              debug={errorDebug}
-            />
-            {launchErrorCode === 'wrong_account_signed_in' && onSignOut ? (
-              <Button variant="outline" size="sm" className="min-h-11" onClick={onSignOut}>
-                {uiString(lang, 'launchSignOut')}
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
       </footer>
     </div>
   );
