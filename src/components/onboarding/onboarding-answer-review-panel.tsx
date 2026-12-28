@@ -251,7 +251,7 @@ export function OnboardingAnswerReviewPanel({
               </div>
             ))}
           <div className="flex flex-wrap gap-3 border-t pt-4">
-            <Button variant="outline" onClick={onBack}>
+            <Button variant="outline" className="min-h-11" onClick={onBack}>
               {uiString(lang, 'backToChat')}
             </Button>
             {!loading && fatal && (
@@ -271,6 +271,7 @@ export function OnboardingAnswerReviewPanel({
             )}
             <Button
               type="button"
+              className="min-h-11"
               disabled={loading || fatal}
               data-testid="answer-review-continue"
               onClick={() => {

@@ -1,0 +1,57 @@
+.onboarding-terminal-root {
+  --terminal-bg: #ffffff;
+  --terminal-fg: #0a0a0a;
+  --terminal-muted: #6b7280;
+  --terminal-border: #e5e7eb;
+  --terminal-accent: #0a0a0a;
+  --terminal-placeholder: #9ca3af;
+  background-color: var(--terminal-bg);
+  color: var(--terminal-fg);
+}
+
+.onboarding-terminal-root.onboarding-terminal-dark {
+  --terminal-bg: #0a0a0a;
+  --terminal-fg: #f5f5f5;
+  --terminal-muted: #a3a3a3;
+  --terminal-border: #262626;
+  --terminal-accent: #f5f5f5;
+  --terminal-placeholder: #525252;
+}
+
+.onboarding-terminal-cursor {
+  display: inline-block;
+  animation: onboarding-terminal-blink 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-terminal-cursor {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@keyframes onboarding-terminal-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.onboarding-terminal-root textarea,
+.onboarding-terminal-root input:not([type='checkbox']):not([type='radio']):not([type='file']) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  resize: none;
+  color: var(--terminal-fg);
+}
+
+.onboarding-terminal-root textarea::placeholder,
+.onboarding-terminal-root input::placeholder {
+  color: var(--terminal-placeholder);
+  opacity: 0.55;
+}

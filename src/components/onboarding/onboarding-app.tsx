@@ -100,8 +100,9 @@ import {
 import { OnboardingBrandImagePicker } from '@/components/onboarding/onboarding-brand-image-picker';
 import { OnboardingBrandImageProgress } from '@/components/onboarding/onboarding-brand-image-progress';
 import { SiteResetControl } from '@/components/onboarding/site-reset-control';
-import { OnboardingProgressHeader } from '@/components/onboarding/onboarding-progress-header';
-import { OnboardingChatToolbar } from '@/components/onboarding/onboarding-chat-toolbar';
+import { OnboardingTerminalShell } from '@/components/onboarding/onboarding-terminal-shell';
+import { onboardingChatTurns } from '@/lib/onboarding/onboarding-chat-turns';
+import { OnboardingTerminalWizardView } from '@/components/onboarding/onboarding-terminal-wizard-view';
 import { useOnboardingVisualViewport } from '@/lib/onboarding/use-onboarding-visual-viewport';
 import { useWalkthroughControls } from '@/components/onboarding/walkthrough-controls';
 import { OnboardingChatMessageList } from '@/components/onboarding/onboarding-chat-message-list';
@@ -386,6 +387,9 @@ export function OnboardingApp({
   const [reviewSaving, setReviewSaving] = useState(false);
   const [reviewSavedFlash, setReviewSavedFlash] = useState(false);
   const [reviewFocus, setReviewFocus] = useState<ReviewFocusTarget | null>(null);
+  const [terminalChatOpen, setTerminalChatOpen] = useState(false);
+  const [terminalPreviewOpen, setTerminalPreviewOpen] = useState(false);
+  const [historyBrowseIndex, setHistoryBrowseIndex] = useState<number | null>(null);
 
   const handleColourPreview = useCallback((primary: string, accent: string) => {
     setPreviewColours((prev) =>
@@ -674,6 +678,7 @@ export function OnboardingApp({
           pricingPlans?: unknown;
           pricingPlansLead?: string;
           selectedBillingPlanId?: AiPlanId;
+          validationError?: boolean;
         };
         if (!shouldApplyOnboardingSession(session, onboardingSessionRef.current)) return;
         if (!res.ok) {
@@ -696,9 +701,39 @@ export function OnboardingApp({
           return;
         }
         ingestOnboardingApiMeta(data);
+        const assistantText = data.assistantMessage?.trim() ?? '';
+        const lastScriptedUser = [...apiMessages].reverse().find((m) => m.role === 'user');
+        const userOutbound = lastScriptedUser?.content ?? '';
+        let nextOnboardingState = mergeOnboardingStatePreservingBrowserFields(
+          nextState,
+          data.state as OnboardingState
+        );
+        if (mustChooseLanguageFirst(nextOnboardingState)) {
+          nextOnboardingState = clearTransientOnboardingState(nextOnboardingState);
+        }
+        const validationTurn = data.validationError === true;
+
+        if (validationTurn) {
+          setError(assistantText);
+          setErrorDebug(null);
+          setState(nextOnboardingState);
+          const nextOpts = onboardingOptionsForPhase(nextOnboardingState.phase, nextOnboardingState);
+          const nextQuickReplies = Array.isArray(data.quickReplies)
+            ? data.quickReplies
+            : nextOpts.options;
+          setQuickReplies(nextQuickReplies);
+          saveOnboardingProgress({
+            state: nextOnboardingState,
+            messages: uiMessages,
+            screen,
+            quickReplies: nextQuickReplies,
+          });
+          dispatchAiUsageRefresh();
+          return;
+        }
+
         setError(null);
         setErrorDebug(null);
-        const assistantText = data.assistantMessage?.trim() ?? '';
         const assistantMsg: ChatMessage | null = assistantText
           ? {
               id: uid(),
@@ -712,15 +747,6 @@ export function OnboardingApp({
             }
           : null;
         const withAssistant = assistantMsg ? [...uiMessages, assistantMsg] : uiMessages;
-        const lastScriptedUser = [...apiMessages].reverse().find((m) => m.role === 'user');
-        const userOutbound = lastScriptedUser?.content ?? '';
-        let nextOnboardingState = mergeOnboardingStatePreservingBrowserFields(
-          nextState,
-          data.state as OnboardingState
-        );
-        if (mustChooseLanguageFirst(nextOnboardingState)) {
-          nextOnboardingState = clearTransientOnboardingState(nextOnboardingState);
-        }
         const nextScreen = resolveOnboardingScreenAfterTurn({
           currentScreen: screen,
           previousPhase: state.phase,
@@ -735,7 +761,7 @@ export function OnboardingApp({
           ? data.quickReplies
           : nextOpts.options;
         setQuickReplies(nextQuickReplies);
-        setLastAssistantText(data.assistantMessage);
+        setLastAssistantText(assistantText || data.assistantMessage);
         setScreen(nextScreen);
         saveOnboardingProgress({
           state: nextOnboardingState,
@@ -1250,6 +1276,152 @@ export function OnboardingApp({
     ];
   }, [chatLang, state]);
 
+  const chatTurns = useMemo(() => onboardingChatTurns(messages), [messages]);
+  const liveTurnIndex = Math.max(0, chatTurns.length - 1);
+
+  const liveAssistantPrompt = useMemo(() => {
+    const last = [...messages].reverse().find((m) => m.role === 'assistant');
+    const fromMessages = last?.content?.trim() ?? '';
+    if (fromMessages) return fromMessages;
+    return lastAssistantText?.trim() ?? '';
+  }, [lastAssistantText, messages]);
+
+  const lastPlanMessage = useMemo(() => {
+    return [...messages].reverse().find((m) => m.role === 'assistant' && m.embedPricingPlans);
+  }, [messages]);
+
+  const isVisualPrimaryStep = useMemo(() => {
+    if (historyBrowseIndex !== null) return false;
+    if (state.phase === 'choose_plan' && lastPlanMessage?.embedPricingPlans) return true;
+    if (shouldShowBrandColorsUi(state)) return true;
+    if (state.phase === 'layout') return true;
+    if (
+      state.brandingStep === 'logo_pick' &&
+      (state.generatedLogoCandidates?.length ?? 0) > 0
+    ) {
+      return true;
+    }
+    if (
+      state.brandingStep === 'banner_pick' &&
+      (state.generatedBannerCandidates?.length ?? 0) > 0
+    ) {
+      return true;
+    }
+    if (state.phase === 'optional_extras' || state.phase === 'feature_consent') return true;
+    if (brandImageBusy && activeBrandImageGenerationKind(state)) return true;
+    if (brandImageErrorVisible && state.imageGenerationError) return true;
+    return false;
+  }, [brandImageBusy, brandImageErrorVisible, historyBrowseIndex, lastPlanMessage, state]);
+
+  const browsingHistory = historyBrowseIndex !== null;
+  const displayPrompt = browsingHistory
+    ? chatTurns[historyBrowseIndex]?.assistant.content ?? liveAssistantPrompt
+    : liveAssistantPrompt;
+
+  const historyAnswer =
+    browsingHistory && chatTurns[historyBrowseIndex]?.user
+      ? userMessageDisplayText(
+          chatTurns[historyBrowseIndex].user!.content,
+          state.phase,
+          chatLang
+        )
+      : null;
+
+  useEffect(() => {
+    setHistoryBrowseIndex(null);
+  }, [state.phase, state.brandingStep, state.layoutConfirmed, state.brandColorsConfirmed, messages.length]);
+
+  const handleTerminalBack = useCallback(() => {
+    if (historyBrowseIndex === null) {
+      if (liveTurnIndex > 0) setHistoryBrowseIndex(liveTurnIndex - 1);
+      return;
+    }
+    if (historyBrowseIndex > 0) setHistoryBrowseIndex(historyBrowseIndex - 1);
+  }, [historyBrowseIndex, liveTurnIndex]);
+
+  const handleTerminalNext = useCallback(() => {
+    if (historyBrowseIndex !== null) {
+      if (historyBrowseIndex < liveTurnIndex - 1) {
+        setHistoryBrowseIndex(historyBrowseIndex + 1);
+      } else {
+        setHistoryBrowseIndex(null);
+      }
+      return;
+    }
+    if (state.brandColorsConfirmed && state.phase === 'brand_colors') {
+      void sendChat(BRAND_COLORS_CONTINUE);
+      return;
+    }
+    if (state.layoutConfirmed && state.phase === 'layout') {
+      void sendChat(LAYOUT_CONTINUE);
+      return;
+    }
+    const trimmed = input.trim();
+    if (trimmed && state.phase !== 'account_password') {
+      setInput('');
+      void sendChat(trimmed);
+    }
+  }, [
+    historyBrowseIndex,
+    input,
+    liveTurnIndex,
+    sendChat,
+    state.brandColorsConfirmed,
+    state.layoutConfirmed,
+    state.phase,
+  ]);
+
+  const onQuickPick = useCallback(
+    (label: string) => {
+      if (!isQuickReplyAllowedForState(label, state)) {
+        setError(uiString(chatLang, 'onboardingStaleQuickReply'));
+        return;
+      }
+      const canonical = canonicalizeOnboardingOption(label, chatLang);
+      if (canonical === 'Upload my logo') {
+        openBrandImageFilePicker('logo');
+        return;
+      }
+      if (canonical === 'Upload my banner') {
+        openBrandImageFilePicker('banner');
+        return;
+      }
+      if (
+        canonical === uiString(chatLang, 'productsUploadPhoto') ||
+        canonical === 'Upload product photo'
+      ) {
+        productFileRef.current?.click();
+        return;
+      }
+      void sendChat(label);
+    },
+    [chatLang, openBrandImageFilePicker, sendChat, state]
+  );
+
+  const terminalBackDisabled =
+    historyBrowseIndex === null ? liveTurnIndex === 0 : historyBrowseIndex === 0;
+
+  const terminalNextDisabled = useMemo(() => {
+    if (loading || launching || brandImageBusy) return true;
+    if (historyBrowseIndex !== null) return false;
+    if (state.brandColorsConfirmed && state.phase === 'brand_colors') return false;
+    if (state.layoutConfirmed && state.phase === 'layout') return false;
+    if (isVisualPrimaryStep) return true;
+    if (state.phase === 'account_password') return passwordDraft.length < 8;
+    return !input.trim();
+  }, [
+    brandImageBusy,
+    historyBrowseIndex,
+    input,
+    isVisualPrimaryStep,
+    launching,
+    loading,
+    passwordDraft.length,
+    state.brandColorsConfirmed,
+    state.layoutConfirmed,
+    state.phase,
+  ]);
+
   const checkDeployLive = async (version: number) => {
     const res = await fetch(`/api/site-version?version=${version}`);
     const data = (await res.json()) as { live?: boolean };
@@ -1498,18 +1670,18 @@ export function OnboardingApp({
 
   if (!clientReady && !progressDemoActive()) {
     return (
-      <OnboardingShell
+      <OnboardingTerminalShell
         progressHydrated={clientReady && progressHydrated}
         setupTitle={onboardingProgressSetupTitle(chatLang)}
       >
         <div className="mx-auto min-h-0 w-full max-w-6xl flex-1 animate-pulse rounded-xl border border-[var(--border)] bg-[var(--surface)] max-[400px]:rounded-none max-[400px]:border-x-0" />
-      </OnboardingShell>
+      </OnboardingTerminalShell>
     );
   }
 
   if (screen === 'review') {
     return (
-      <OnboardingShell
+      <OnboardingTerminalShell
         progressHydrated={clientReady && progressHydrated}
         setupTitle={onboardingProgressSetupTitle(chatLang)}
       >
@@ -1555,13 +1727,13 @@ export function OnboardingApp({
           onReviewFocusHandled={() => setReviewFocus(null)}
           onboardingSessionToken={onboardingSessionRef.current}
         />
-      </OnboardingShell>
+      </OnboardingTerminalShell>
     );
   }
 
   if (screen === 'progress') {
     return (
-      <OnboardingShell
+      <OnboardingTerminalShell
         progressHydrated={clientReady && progressHydrated}
         setupTitle={onboardingProgressSetupTitle(chatLang)}
       >
@@ -1656,474 +1828,91 @@ export function OnboardingApp({
             )}
           </CardContent>
         </Card>
-      </OnboardingShell>
+      </OnboardingTerminalShell>
     );
   }
 
   return (
-    <OnboardingShell
+    <OnboardingTerminalShell
       progressHydrated={clientReady && progressHydrated}
       setupTitle={onboardingProgressSetupTitle(chatLang)}
     >
-      <div className="mx-auto flex h-full min-h-0 w-full min-w-0 max-w-full flex-1 flex-col overflow-x-hidden sm:max-w-6xl">
-        {siteLaunched && (
-          <div className="mb-4 shrink-0 max-[400px]:mb-0 max-[400px]:px-3 max-[400px]:pt-3">
-            <SiteResetControl chatLanguage={chatLang} />
-          </div>
-        )}
-        <div className="flex h-full min-h-0 min-w-0 max-w-full flex-1 flex-col gap-4 max-[400px]:gap-0 sm:gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_min(320px,30vw)] lg:items-stretch lg:gap-6">
-        <Card
-          data-testid="onboarding-chat-card"
-          className={cn(
-            'flex h-full min-h-0 w-full min-w-0 max-w-full flex-1 flex-col overflow-hidden border-[var(--border)] shadow-lg shadow-black/5',
-            'max-[400px]:rounded-none max-[400px]:border-x-0 max-[400px]:shadow-none'
-          )}
-        >
-          <OnboardingProgressHeader state={state} language={chatLang} />
-          {state.billingPlanId &&
-          state.phase !== 'choose_plan' &&
-          state.phase !== 'language' &&
-          !siteLaunched ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)]/60 px-4 py-2 text-xs">
-              <span className="text-[var(--muted)]">
-                {planDisplayTitle(chatLang, state.billingPlanId)}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="min-h-11 min-w-11 px-3 text-xs sm:h-8 sm:min-h-0 sm:min-w-0"
-                data-testid="onboarding-change-plan"
-                onClick={() => void sendChat(ONBOARDING_CHANGE_PLAN_TOKEN)}
-              >
-                {uiString(chatLang, 'changePlanButton')}
-              </Button>
-            </div>
-          ) : null}
-          <OnboardingChatToolbar
-            chatLang={chatLang}
-            siteLaunched={siteLaunched}
-            onStartOver={() => void startOver()}
-            showCloneSite={showCloneSite}
-            onCloneSite={onCloneSite ? handleCloneSite : undefined}
-          />
-          <CardContent className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden p-0">
-            <div
-              ref={cardContentRef}
-              className="flex min-h-0 flex-1 flex-col gap-0 overflow-x-hidden overflow-y-auto overscroll-y-contain"
-            >
-            <div
-              ref={messagesScrollRef}
-              data-testid="onboarding-messages-scroll"
-              className={cn(
-                'min-h-0 overflow-y-auto overflow-x-hidden scroll-smooth overscroll-y-contain',
-                state.phase === 'optional_extras' || state.phase === 'feature_consent'
-                  ? 'max-h-[min(16svh,110px)] border-b border-[var(--border)]/60 sm:max-h-[min(28svh,200px)]'
-                  : 'min-h-0 flex-1 max-[400px]:min-h-[6rem]'
-              )}
-              onScroll={onMessagesScroll}
-            >
-              <OnboardingChatMessageList
-                messages={messages}
-                loading={loading || brandImageBusy}
-                brandImageWorking={false}
-                chatLanguage={chatLang}
-                phase={state.phase}
-                planPickerDisabled={loading || launching}
-                selectedPlanId={state.billingPlanId}
-                billingInterval={state.billingPlanInterval ?? 'monthly'}
-                onBillingIntervalChange={(interval) =>
-                  setState((prev) => ({ ...prev, billingPlanInterval: interval }))
-                }
-                onSelectPlan={handleSelectPlan}
-              />
-              {shouldShowBrandColorsUi(state) && !state.brandColorsConfirmed && (
-                <div
-                  data-testid="onboarding-color-picker-panel"
-                  className="max-h-[min(50vh,28rem)] shrink-0 overflow-y-auto overflow-x-hidden overscroll-y-contain"
-                >
-                  <OnboardingColorPicker
-                    state={state}
-                    lang={chatLang}
-                    disabled={loading || launching}
-                    onLivePreview={handleColourPreview}
-                    onConfirm={({ message }) => {
-                      if (onboardingStateRef.current.phase !== 'brand_colors') return;
-                      void sendChat(message);
-                    }}
-                  />
-                </div>
-              )}
-              {shouldShowBrandColorsUi(state) && state.brandColorsConfirmed && (
-                <BrandColorsConfirmationBar
-                  lang={chatLang}
-                  primary={state.brandColor || '#64748B'}
-                  accent={state.secondaryColor || '#94A3B8'}
-                  canUndo={Boolean(state.brandColorUndo)}
-                  disabled={loading || launching}
-                  onChange={() =>
-                    setState((s) => ({ ...s, brandColorsConfirmed: false }))
-                  }
-                  onUndo={() => void sendChat(BRAND_COLORS_UNDO)}
-                  onContinue={() => void sendChat(BRAND_COLORS_CONTINUE)}
-                />
-              )}
-              {state.phase === 'layout' && !state.layoutConfirmed && (
-                <OnboardingLayoutPicker
-                  state={state}
-                  lang={chatLang}
-                  disabled={loading || launching}
-                  onLivePreview={handleLayoutLivePreview}
-                  onConfirm={({ message }) => void sendChat(message)}
-                />
-              )}
-              {state.phase === 'layout' && state.layoutConfirmed && state.layout && (
-                <LayoutConfirmationBar
-                  lang={chatLang}
-                  layout={state.layout}
-                  canUndo={Boolean(state.layoutUndo)}
-                  disabled={loading || launching}
-                  onChange={() => setState((s) => ({ ...s, layoutConfirmed: false }))}
-                  onUndo={() => void sendChat(LAYOUT_UNDO)}
-                  onContinue={() => void sendChat(LAYOUT_CONTINUE)}
-                />
-              )}
-              {state.brandingStep === 'logo_pick' &&
-                (state.generatedLogoCandidates?.length ?? 0) > 0 && (
-                  <OnboardingBrandImagePicker
-                    title="Pick a logo"
-                    images={state.generatedLogoCandidates!}
-                    disabled={loading}
-                    onPick={(src) => {
-                      void (async () => {
-                        const dataUrl = await fetchBrandImageCandidateDataUrl(src);
-                        await sendOnboardingImageUpload(dataUrl, 'logo');
-                      })();
-                    }}
-                    onRegenerate={() => void sendChat(REGEN_LOGO_TOKEN)}
-                  />
-                )}
-              {state.brandingStep === 'banner_pick' &&
-                (state.generatedBannerCandidates?.length ?? 0) > 0 && (
-                  <OnboardingBrandImagePicker
-                    title="Pick a homepage banner"
-                    kind="banner"
-                    language={chatLang}
-                    images={state.generatedBannerCandidates!}
-                    disabled={loading}
-                    onPick={(src) => {
-                      void (async () => {
-                        const dataUrl = await fetchBrandImageCandidateDataUrl(src);
-                        await sendOnboardingImageUpload(dataUrl, 'banner');
-                      })();
-                    }}
-                    onRegenerate={() => void sendChat(REGEN_BANNER_TOKEN)}
-                  />
-                )}
-              {state.phase === 'account_password' && (
-                <div
-                  ref={passwordPanelRef}
-                  data-testid="onboarding-account-password-panel"
-                  className="flex flex-col gap-2 border-t px-4 pt-3 sm:flex-row sm:items-center"
-                >
-                  <p className="text-xs text-[var(--muted)] sm:flex-1">
-                    {uiString(chatLang, 'accountPasswordPrompt')}
-                  </p>
-                  <Input
-                    type="password"
-                    autoComplete="new-password"
-                    className="min-h-11 text-base sm:max-w-xs"
-                    value={passwordDraft}
-                    onChange={(e) => setPasswordDraft(e.target.value)}
-                    placeholder={uiString(chatLang, 'passwordFieldPlaceholder')}
-                    disabled={loading || launching}
-                  />
-                  <Button
-                    type="button"
-                    className="min-h-11 w-full sm:w-auto"
-                    disabled={loading || passwordDraft.length < 8}
-                    onClick={() => void submitPassword()}
-                  >
-                    {uiString(chatLang, 'savePassword')}
-                  </Button>
-                </div>
-              )}
-            </div>
-            {(state.phase === 'optional_extras' || state.phase === 'feature_consent') && (
-              <OnboardingOptionalExtrasPanel
-                state={state}
-                language={chatLang}
-                disabled={loading || launching}
-                onPlanChange={handlePlanChange}
-                onDraftChange={handleOptionalExtrasDraft}
-                onSubmit={submitOptionalExtras}
-              />
-            )}
-            {brandImageBusy && activeBrandImageGenerationKind(state) ? (
-              <OnboardingBrandImageProgress
-                kind={activeBrandImageGenerationKind(state)!}
-                language={chatLang}
-                startedAt={brandImageStartedAt}
-                chargesUsage={
-                  state.brandImageCursorJob
-                    ? brandImageJobChargesUsage(state.brandImageCursorJob)
-                    : brandImageGenerationChargesUsage(state, activeBrandImageGenerationKind(state)!)
-                }
-              />
-            ) : null}
-            {brandImageErrorVisible && state.imageGenerationError && (
-              <OnboardingImageGenerationError
-                kind={state.imageGenerationError.kind}
-                code={state.imageGenerationError.code}
-                debug={state.imageGenerationError.debug}
-                showDebugErrors={showDebugErrors}
-                language={chatLang}
-                disabled={loading || launching}
-                onRetry={() => {
-                  const errKind = state.imageGenerationError!.kind;
-                  setState((s) => ({ ...s, imageGenerationError: undefined }));
-                  if (state.phase === 'logo') {
-                    void sendChat(errKind === 'logo' ? REGEN_LOGO_TOKEN : REGEN_BANNER_TOKEN);
-                  }
-                }}
-                onSkip={() => {
-                  const skip =
-                    state.imageGenerationError!.kind === 'logo'
-                      ? 'Skip logo for now'
-                      : 'Skip banner for now';
-                  setState((s) => ({ ...s, imageGenerationError: undefined }));
-                  void sendChat(skip);
-                }}
-                onUpload={() =>
-                  openBrandImageFilePicker(state.imageGenerationError!.kind)
-                }
-              />
-            )}
-            {screen === 'chat' &&
-            !state.answerReview?.completed &&
-            onboardingAnswerReviewEntryAllowed(state) ? (
-              <div className="border-t border-[var(--border)]/60 bg-[var(--surface)] px-3 py-2 lg:hidden">
-                <Button
-                  type="button"
-                  className="w-full min-h-11"
-                  onClick={() => goToScreen('answer_review')}
-                >
-                  {uiString(chatLang, 'checkMyAnswers')}
-                </Button>
-              </div>
-            ) : null}
-            <ChatQuickOptions
-              hint={phaseOptions.hint}
-              options={
-                state.phase === 'optional_extras' || state.phase === 'feature_consent'
-                  ? []
-                  : visibleOptions
-              }
-              variant={phaseOptions.variant}
-              className="border-t-0 bg-[var(--surface)]/60"
-              disabled={loading || launching || brandImageBusy}
-              onPick={(label) => {
-                if (!isQuickReplyAllowedForState(label, state)) {
-                  setError(uiString(chatLang, 'onboardingStaleQuickReply'));
-                  return;
-                }
-                const canonical = canonicalizeOnboardingOption(label, chatLang);
-                if (canonical === 'Upload my logo') {
-                  openBrandImageFilePicker('logo');
-                  return;
-                }
-                if (canonical === 'Upload my banner') {
-                  openBrandImageFilePicker('banner');
-                  return;
-                }
-                if (
-                  canonical === uiString(chatLang, 'productsUploadPhoto') ||
-                  canonical === 'Upload product photo'
-                ) {
-                  productFileRef.current?.click();
-                  return;
-                }
-                void sendChat(label);
-              }}
-            />
-            {showImageUploadLimits ? (
-              <ImageUploadLimitsHint
-                id="onboarding-image-upload-limits"
-                lang={imageUploadLang}
-                className="px-3 pt-1 text-[11px] leading-snug text-[var(--muted)] sm:pt-2 sm:text-xs"
-              />
-            ) : null}
-            <input
-              ref={logoFileRef}
-              type="file"
-              accept={ONBOARDING_IMAGE_UPLOAD_ACCEPT}
-              className="hidden"
-              aria-hidden
-              tabIndex={-1}
-              aria-describedby={showImageUploadLimits ? 'onboarding-image-upload-limits' : undefined}
-              onChange={(e) => {
-                e.stopPropagation();
-                const file = e.target.files?.[0];
-                e.target.value = '';
-                if (!file) return;
-                processOnboardingImageFile(file, 'logo');
-              }}
-            />
-            <input
-              ref={productFileRef}
-              type="file"
-              accept={ONBOARDING_IMAGE_UPLOAD_ACCEPT}
-              className="hidden"
-              aria-hidden
-              tabIndex={-1}
-              aria-describedby={showImageUploadLimits ? 'onboarding-image-upload-limits' : undefined}
-              onChange={(e) => {
-                e.stopPropagation();
-                const file = e.target.files?.[0];
-                e.target.value = '';
-                if (!file) return;
-                processOnboardingImageFile(file, 'product');
-              }}
-            />
-            <input
-              ref={bannerFileRef}
-              type="file"
-              accept={ONBOARDING_IMAGE_UPLOAD_ACCEPT}
-              className="hidden"
-              aria-hidden
-              tabIndex={-1}
-              aria-describedby={showImageUploadLimits ? 'onboarding-image-upload-limits' : undefined}
-              onChange={(e) => {
-                e.stopPropagation();
-                const file = e.target.files?.[0];
-                e.target.value = '';
-                if (!file) return;
-                processOnboardingImageFile(file, 'banner');
-              }}
-            />
-            <div className="min-w-0 max-w-full shrink-0 border-t border-[var(--border)]/60 bg-[var(--surface)]/80 p-2 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.45)] max-[400px]:p-1.5 sm:p-3">
-              <BuilderChatComposer
-                value={input}
-                onChange={onComposerInputChange}
-                maxLength={composerMaxLength}
-                charCountTone={composerCharTone}
-                onSend={(msg) => {
-                  setInput('');
-                  void sendChat(msg);
-                }}
-                disabled={loading || launching || state.phase === 'account_password'}
-                placeholder={composerPlaceholder}
-                language={chatLang}
-                ariaLabel={uiString(chatLang, 'sendMessageAria')}
-                compactRow
-                trailing={
-                  <div className="flex shrink-0 items-center gap-0.5">
-                    <VoiceChatControls
-                      languageCode={state.chatLanguage || chatLang}
-                      customLocale={state.chatLanguageCustom}
-                      unavailableHint={uiString(
-                        chatLang,
-                        'micUnavailableTooltip'
-                      )}
-                      composerValue={input}
-                      onComposerChange={onComposerInputChange}
-                      maxLength={composerMaxLength}
-                      speakEnabled={speakEnabled}
-                      onSpeakEnabledChange={setSpeakEnabled}
-                      lastAssistantText={lastAssistantText}
-                    />
-                    <Button
-                      type="submit"
-                      className="h-11 w-11 shrink-0 p-0"
-                      disabled={
-                        loading || !input.trim() || state.phase === 'account_password'
-                      }
-                      aria-label={uiString(chatLang, 'sendMessageAria')}
-                    >
-                      <Send className="h-4 w-4" aria-hidden />
-                    </Button>
-                  </div>
-                }
-              />
-            </div>
-            {error && (
-              <div role="alert" className="px-4 pb-3 text-sm text-red-600 dark:text-red-300">
-                <p>{error}</p>
-                <OnboardingDebugErrorToggle
-                  lang={chatLang}
-                  showDebugErrors={showDebugErrors}
-                  debug={errorDebug}
-                />
-              </div>
-            )}
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="hidden min-h-0 max-h-full space-y-4 overflow-y-auto overscroll-y-contain lg:block">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{uiString(chatLang, 'collectedDetails')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              {summary.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex justify-between gap-3 border-b border-[var(--border)]/60 pb-2"
-                >
-                  <span className="text-[var(--muted)]">{row.label}</span>
-                  <span
-                    className="min-w-0 max-w-[58%] truncate text-right font-medium text-[var(--foreground)]"
-                    title={row.value || undefined}
-                  >
-                    {row.value || '—'}
-                  </span>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-          {(state.layout || previewLayout) && (
-            <OnboardingSidebarPreview
-              layout={previewLayout || state.layout || 'modern'}
-              primary={
-                previewColours?.primary ||
-                (state.phase === 'brand_colors' || state.brandColorsConfirmed
-                  ? state.brandColor || '#64748B'
-                  : '#64748B')
-              }
-              accent={
-                previewColours?.accent ||
-                (state.phase === 'brand_colors' || state.brandColorsConfirmed
-                  ? state.secondaryColor || '#94A3B8'
-                  : '#94A3B8')
-              }
-              headerVariant={
-                previewHeaderVariant || state.headerVariant || 'balanced'
-              }
-              footerVariant={
-                previewFooterVariant || state.footerVariant || 'standard'
-              }
-              ownerContent={onboardingOwnerPreviewContent(state)}
-              lang={chatLang}
-            />
-          )}
-          {(onboardingAnswerReviewEntryAllowed(state) ||
-            (state.answerReview?.completed && state.phase !== 'answer_review')) && (
-            <Button
-              type="button"
-              className="w-full border-0 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25 hover:from-indigo-500 hover:to-violet-500"
-              onClick={() =>
-                goToScreen(state.answerReview?.completed ? 'review' : 'answer_review')
-              }
-            >
-              {state.answerReview?.completed
-                ? uiString(chatLang, 'jumpReview')
-                : uiString(chatLang, 'checkMyAnswers')}
-            </Button>
-          )}
-        </div>
-        </div>
-      </div>
+      <OnboardingTerminalWizardView
+        chatLang={chatLang}
+        state={state}
+        messages={messages}
+        siteLaunched={siteLaunched}
+        showCloneSite={showCloneSite}
+        terminalChatOpen={terminalChatOpen}
+        terminalPreviewOpen={terminalPreviewOpen}
+        onTerminalChatToggle={() => setTerminalChatOpen((v) => !v)}
+        onTerminalPreviewToggle={() => setTerminalPreviewOpen((v) => !v)}
+        displayPrompt={displayPrompt}
+        composerPlaceholder={composerPlaceholder}
+        browsingHistory={browsingHistory}
+        historyAnswer={historyAnswer}
+        input={input}
+        onInputChange={onComposerInputChange}
+        composerMaxLength={composerMaxLength}
+        isVisualPrimaryStep={Boolean(isVisualPrimaryStep)}
+        phaseOptions={phaseOptions}
+        visibleOptions={visibleOptions}
+        loading={loading}
+        launching={launching}
+        brandImageBusy={brandImageBusy}
+        brandImageStartedAt={brandImageStartedAt}
+        brandImageErrorVisible={brandImageErrorVisible}
+        showDebugErrors={showDebugErrors}
+        error={error}
+        errorDebug={errorDebug}
+        passwordDraft={passwordDraft}
+        onPasswordDraftChange={setPasswordDraft}
+        onSubmitPassword={() => void submitPassword()}
+        showImageUploadLimits={showImageUploadLimits}
+        imageUploadLang={imageUploadLang}
+        summary={summary}
+        speakEnabled={speakEnabled}
+        onSpeakEnabledChange={setSpeakEnabled}
+        lastAssistantText={lastAssistantText}
+        lastPlanMessage={lastPlanMessage}
+        previewLayout={previewLayout}
+        previewColours={previewColours}
+        previewHeaderVariant={previewHeaderVariant}
+        previewFooterVariant={previewFooterVariant}
+        ownerPreviewContent={onboardingOwnerPreviewContent(state)}
+        backDisabled={terminalBackDisabled}
+        nextDisabled={terminalNextDisabled}
+        onBack={handleTerminalBack}
+        onNext={() => {
+          if (
+            historyBrowseIndex === null &&
+            state.phase === 'account_password' &&
+            passwordDraft.length >= 8
+          ) {
+            void submitPassword();
+            return;
+          }
+          handleTerminalNext();
+        }}
+        onStartOver={() => void startOver()}
+        onCloneSite={onCloneSite ? handleCloneSite : undefined}
+        sendChat={(msg) => void sendChat(msg)}
+        goToScreen={goToScreen}
+        handleSelectPlan={handleSelectPlan}
+        handlePlanChange={handlePlanChange}
+        handleOptionalExtrasDraft={handleOptionalExtrasDraft}
+        submitOptionalExtras={submitOptionalExtras}
+        handleColourPreview={handleColourPreview}
+        handleLayoutLivePreview={handleLayoutLivePreview}
+        sendOnboardingImageUpload={sendOnboardingImageUpload}
+        openBrandImageFilePicker={openBrandImageFilePicker}
+        setState={setState}
+        onQuickPick={onQuickPick}
+        logoFileRef={logoFileRef}
+        bannerFileRef={bannerFileRef}
+        productFileRef={productFileRef}
+        onImageFile={processOnboardingImageFile}
+      />
 
       {screen === 'answer_review' && (
         <OnboardingAnswerReviewPanel
@@ -2138,7 +1927,7 @@ export function OnboardingApp({
         />
       )}
 
-    </OnboardingShell>
+    </OnboardingTerminalShell>
   );
 }
 
@@ -2150,28 +1939,4 @@ function StepDot({ state }: { state: string }) {
     return <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />;
   }
   return <span className="h-2.5 w-2.5 rounded-full bg-[var(--border)]" />;
-}
-
-function OnboardingShell({
-  children,
-  progressHydrated,
-  setupTitle,
-}: {
-  children: React.ReactNode;
-  progressHydrated?: boolean;
-  setupTitle: string;
-}) {
-  return (
-    <main
-      id="onboarding-main"
-      data-testid={progressHydrated ? 'onboarding-progress-hydrated' : undefined}
-      className={cn(
-        'onboarding-viewport-shell flex min-h-0 w-full min-w-0 max-w-full flex-col overflow-x-hidden overflow-y-hidden bg-gradient-to-b from-[var(--surface)]/40 to-[var(--background)] dark:from-[var(--surface-elevated)]/30',
-        'px-3 py-3 sm:px-4 sm:py-4 max-[400px]:p-0'
-      )}
-    >
-      <h1 className="sr-only">{setupTitle}</h1>
-      {children}
-    </main>
-  );
 }

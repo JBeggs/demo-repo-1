@@ -51,8 +51,10 @@ describe('onboarding assistant script copy', () => {
 
   it('business context intro is not English when chat is Afrikaans', () => {
     const intro = businessContextIntroMessage('af', contextPrompt('target_customers', 'af'));
+    const enIntro = businessContextIntroMessage('en', contextPrompt('target_customers', 'en'));
     assert.ok(!/\bGreat\b/.test(intro));
-    assert.ok(intro.includes('ideale kliënte'));
+    assert.notEqual(intro.trim(), enIntro.trim());
+    assert.ok(intro.includes('deur'));
   });
 
   it('scripted turn after business type uses localized intro in Afrikaans', () => {
@@ -71,6 +73,7 @@ describe('onboarding assistant script copy', () => {
     );
     assert.equal(turn.state.phase, 'business_context');
     assert.ok(!turn.assistantMessage.includes('Great —'));
-    assert.ok(turn.assistantMessage.includes('ideale kliënte'));
+    assert.ok(!turn.assistantMessage.includes('Who do you most want'));
+    assert.ok(turn.assistantMessage.includes('deur'));
   });
 });

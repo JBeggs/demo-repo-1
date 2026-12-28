@@ -78,11 +78,11 @@ export type AssistantMessageKey =
 type Row = Record<AssistantMessageKey, string>;
 
 const en: Row = {
-  passwordSavedCompanyName: 'Password saved. What is your company or shop name?',
-  companyNamePrompt: 'What is your company or shop name?',
-  loveItBusinessType: 'Love it — {name}. What type of business is this?',
-  whatTypeSite: 'What type of site is this?',
-  businessContextIntro: 'Great — a few quick questions so we can write better copy.',
+  passwordSavedCompanyName: 'Thanks. What should we call your business on the site?',
+  companyNamePrompt: 'What should we call your business on the site?',
+  loveItBusinessType: 'Got it — {name}. What kind of business is it?',
+  whatTypeSite: 'What kind of site are we building?',
+  businessContextIntro: 'Quick ones — they help us write copy that sounds like you.',
   newsroomReady: 'Newsroom setup is ready — open the review panel and launch when you are happy.',
   newsroomReadyWithExtras: '{extras}\n\nNewsroom setup is ready — open the review panel and launch when you are happy.',
   newsCoverageAreas: 'What areas or communities does {name} cover?',
@@ -103,7 +103,7 @@ const en: Row = {
   socialLinksIntro: 'Any social links to show on your site?',
   logoTimeIntro:
     'Logo time — upload your own, generate AI options, or skip. Your first logo and first homepage banner are included free; extra regenerations use a monthly AI edit. After that we can add a homepage banner the same way.',
-  layoutChooseIntro: 'Choose a homepage layout using the picker below — or type a layout name.',
+  layoutChooseIntro: 'Pick a homepage layout below.',
   bannerIntro:
     'Homepage banner (optional): upload, generate with AI, or skip. Your first homepage banner is included free; regenerations use a monthly AI edit.',
   bannerIntroShort: 'Homepage banner (optional): upload, generate with AI, or skip.',
@@ -176,11 +176,11 @@ const en: Row = {
 };
 
 const af: Row = {
-  passwordSavedCompanyName: 'Wagwoord gestoor. Wat is jou maatskappy- of winkelnaam?',
-  companyNamePrompt: 'Wat is jou maatskappy- of winkelnaam?',
-  loveItBusinessType: 'Pragtig — {name}. Watter tipe besigheid is dit?',
-  whatTypeSite: 'Watter tipe werf is dit?',
-  businessContextIntro: 'Goed — ’n paar vinnige vrae sodat ons beter teks kan skryf.',
+  passwordSavedCompanyName: 'Dankie. Wat moet ons jou besigheid op die werf noem?',
+  companyNamePrompt: 'Wat moet ons jou besigheid op die werf noem?',
+  loveItBusinessType: 'Regso — {name}. Watter soort besigheid is dit?',
+  whatTypeSite: 'Watter soort werf bou ons?',
+  businessContextIntro: 'Vinnig — dit help ons om teks te skryf wat soos jy klink.',
   newsroomReady: 'Nuuskamer-opstelling is gereed — open die hersieningspaneel en lansering wanneer jy tevrede is.',
   newsroomReadyWithExtras:
     '{extras}\n\nNuuskamer-opstelling is gereed — open die hersieningspaneel en lansering wanneer jy tevrede is.',
@@ -203,7 +203,7 @@ const af: Row = {
   socialLinksIntro: 'Enige sosiale skakels om op jou werf te wys?',
   logoTimeIntro:
     'Logo-tyd — laai jou eie op, genereer KI-opsies, of slaan oor. Jou eerste logo en eerste tuisblad-banier is gratis ingesluit; ekstra hergenereerings gebruik ’n maandelikse KI-redigering. Daarna kan ons ’n tuisblad-banier byvoeg.',
-  layoutChooseIntro: 'Kies ’n tuisblad-uitleg met die kieser hieronder — of tik ’n uitlegnaam.',
+  layoutChooseIntro: 'Kies ’n tuisblad-uitleg hieronder.',
   bannerIntro:
     'Tuisblad-banier (opsioneel): laai op, genereer met KI, of slaan oor. Jou eerste tuisblad-banier is gratis ingesluit; hergenereerings gebruik ’n maandelikse KI-redigering.',
   bannerIntroShort: 'Tuisblad-banier (opsioneel): laai op, genereer met KI, of slaan oor.',
@@ -274,11 +274,11 @@ const af: Row = {
 };
 
 const zu: Row = {
-  passwordSavedCompanyName: 'Iphasiwedi ilondoloziwe. Liyini igama lenkampani noma lesitolo sakho?',
-  companyNamePrompt: 'Liyini igama lenkampani noma lesitolo sakho?',
-  loveItBusinessType: 'Kuhle — {name}. Luhlobo luni lobhizinisi leli?',
-  whatTypeSite: 'Luhlobo luni lwesayithi leli?',
-  businessContextIntro: 'Kuhle — imibuzo embalwa esheshayo ukuze sibhale umbhalo ongcono.',
+  passwordSavedCompanyName: 'Siyabonga. Sibize kanjani ibhizinisi lakho kusayithi?',
+  companyNamePrompt: 'Sibize kanjani ibhizinisi lakho kusayithi?',
+  loveItBusinessType: 'Kulungile — {name}. Luhlobo luni lobhizinisi leli?',
+  whatTypeSite: 'Yisiphi isayithi esiwakha?',
+  businessContextIntro: 'Okuncane — kusiza ukuthi umbhalo uzwakale njengawena.',
   newsroomReady: 'Ukusethwa kwendawo yezindaba kukulungele — vula iphaneli yokubuyekeza bese uyaphuma lapho ulungile.',
   newsroomReadyWithExtras:
     '{extras}\n\nUkusethwa kwendawo yezindaba kukulungele — vula iphaneli yokubuyekeza bese uyaphuma.',
@@ -301,7 +301,7 @@ const zu: Row = {
   socialLinksIntro: 'Zikhona izixhumanisi zokuxhumana ongazibonisa kusayithi lakho?',
   logoTimeIntro:
     'Isikhathi selogo — layisha eyakho, khiqiza nge-AI, noma weqa. Ilogo yakho yokuqala kanye nebhanera yekhasi eliyinhloko yokuqala zifakwe mahhala; ukukhiqiza kabusha okwengeziwe kusebenzisa ukuhlela kwanyanga zonke. Ngemva kwalokho singengeza ibhanera yekhasi eliyinhloko.',
-  layoutChooseIntro: 'Khetha ukuhlelwa kwekhasi eliyinhloko usebenzisa isikhethi ngezansi — noma thayipha igama lokuqondisa.',
+  layoutChooseIntro: 'Khetha ukuhlelwa kwekhasi eliyinhloko ngezansi.',
   bannerIntro:
     'Ibhanera yekhasi eliyinhloko (ngokuzithola): layisha, khiqiza nge-AI, noma weqa. Ibhanera yakho yokuqala ifakiwe mahhala; ukukhiqiza kabusha kusebenzisa ukuhlela kwanyanga zonke.',
   bannerIntroShort: 'Ibhanera yekhasi eliyinhloko (ngokuzithola): layisha, khiqiza nge-AI, noma weqa.',
@@ -373,11 +373,11 @@ const zu: Row = {
 };
 
 const xh: Row = {
-  passwordSavedCompanyName: 'Iphasiwedi igciniwe. Lithini igama lenkampani okanye evenkile yakho?',
-  companyNamePrompt: 'Lithini igama lenkampani okanye evenkile yakho?',
-  loveItBusinessType: 'Kuhle — {name}. Luhlobo luni loshishino olu?',
-  whatTypeSite: 'Luhlobo luni lwesayithi olu?',
-  businessContextIntro: 'Kakuhle — imibuzo embalwa esheshayo ukuze sibhale umbhalo ongcono.',
+  passwordSavedCompanyName: 'Enkosi. Sisibise njani ishishini lakho kwisayithi?',
+  companyNamePrompt: 'Sisibise njani ishishini lakho kwisayithi?',
+  loveItBusinessType: 'Kulungile — {name}. Luhlobo luni loshishino olu?',
+  whatTypeSite: 'Luhlobo luni lwesayithi esilakha?',
+  businessContextIntro: 'Imibuzo embalwa — isinceda umbhalo uzwe ngathi ungawe.',
   newsroomReady:
     'Ukusetywa kwendawo yezindaba kukulungele — vula ipaneli yophononongo uze upapashe xa ulungile.',
   newsroomReadyWithExtras:
@@ -401,7 +401,7 @@ const xh: Row = {
   socialLinksIntro: 'Zikhona iikhonkco zentlalo ozifuna ukuzibonisa kwisayithi yakho?',
   logoTimeIntro:
     'Ixesha lelogo — layisha eyakho, yenza nge-AI, okanye yeqa. Ilogo yakho yokuqala nebhanara yephepha eliphambili yokuqala zifakwe simahla; ukuphinda ukwenze kusebenzisa uhlengahlengiso lwenyanga. Emva koko singongeza ibhanara yephepha eliphambili.',
-  layoutChooseIntro: 'Khetha ukuqwalasela kwephepha eliphambili usebenzisa ikhethi engezantsi — okanye chwetheza igama lokuqwalasela.',
+  layoutChooseIntro: 'Khetha ukwakheka kwephepha eliphambili ngezantsi.',
   bannerIntro:
     'Ibhanara yephepha eliphambili (ukhetho): layisha, yenza nge-AI, okanye yeqa. Ibhanara yakho yokuqala ifakwe simahla; ukuphinda ukwenze kusebenzisa uhlengahlengiso lwenyanga.',
   bannerIntroShort: 'Ibhanara yephepha eliphambili (ukhetho): layisha, yenza nge-AI, okanye yeqa.',
@@ -575,13 +575,7 @@ export function storeLayoutBlurb(lang: string | undefined, layoutId: StoreLayout
 
 export function layoutPickerBody(lang: string | undefined): string {
   const code: ScriptedChatLang = isScriptedChatLang(lang) ? lang : 'en';
-  const intro = assistantMessage(code, 'layoutChooseIntro');
-  const lines = HOMEPAGE_LAYOUTS.map((l) => {
-    const label = LAYOUT_LABEL[code][l.id];
-    const blurb = LAYOUT_BLURB[code][l.id];
-    return `${label} — ${blurb}`;
-  });
-  return `${intro}\n${lines.join('\n')}`;
+  return assistantMessage(code, 'layoutChooseIntro');
 }
 
 export function imageKindLabel(lang: string | undefined, kind: 'logo' | 'banner'): string {

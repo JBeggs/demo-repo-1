@@ -25,49 +25,45 @@ export const CONTEXT_FIELD_ORDER: ContextCollectField[] = [
 
 export function contextPrompt(field: ContextCollectField, lang: ScriptedChatLang): string {
   const en: Record<ContextCollectField, string> = {
-    target_customers:
-      'Who are your ideal customers? (describe them in your own words)',
-    tone: 'How should your brand sound? (friendly, premium, playful, professional — or describe)',
-    usp: 'What makes you different from competitors? (your unique selling points)',
-    service_area: 'Where do you serve customers? (suburbs, cities, online nationwide, etc.)',
-    hours: 'Opening hours or availability? (describe in your own words, or Skip if not relevant)',
-    social:
-      'Social links (optional): paste a Facebook, Instagram, or website URL — or Skip',
-    cta: 'Main call to action on your site? (your own phrase, or Skip)',
+    target_customers: 'Who do you most want walking through the door?',
+    tone: 'How should your brand sound to them?',
+    usp: 'What would you tell a friend makes you the better choice?',
+    service_area: 'Where do you actually serve customers?',
+    hours: 'When are you open or available? (or type Skip)',
+    social: 'Any social or website link to show? (or Skip)',
+    cta: 'What should the big button on your homepage say? (or Skip)',
   };
   if (lang === 'af') {
     return {
-      target_customers: 'Wie is jou ideale kliënte?',
-      tone: 'Hoe moet jou handelsmerk klink?',
-      usp: 'Wat maak jou anders as mededingers?',
-      service_area: 'Waar bedien jy kliënte?',
-      hours: 'Openingstye of beskikbaarheid? (of Slaan oor)',
-      social: 'Sosiale skakels (opsioneel) — plak \'n URL of Slaan oor',
-      cta: 'Hoof handeling op jou werf? (jou eie frase, of Slaan oor)',
+      target_customers: 'Wie wil jy graag by die deur sien instap?',
+      tone: 'Hoe moet jou handelsmerk vir hulle klink?',
+      usp: 'Wat sal jy ’n vriend vertel wat julle beter laat lyk?',
+      service_area: 'Waar dien jy werklik kliënte?',
+      hours: 'Wanneer is julle oop of beskikbaar? (of tik Slaan oor)',
+      social: 'Enige sosiale of web-skakel om te wys? (of Slaan oor)',
+      cta: 'Wat moet die groot knoppie op die tuisblad sê? (of Slaan oor)',
     }[field];
   }
   if (lang === 'zu') {
     return {
-      target_customers: 'Ngubani amakhasimende akho afanele?',
-      tone: 'Ibhrendi yakho kufanele izwakale kanjani? (lobungane, lomqeqo, lwemfundo — noma chaza)',
-      usp: 'Yini eyenza ibhizinisi lakho lihluke kwabanye abathengisi? (izinto ezikhethekile zakho)',
-      service_area: 'Usebenzela kuphi amakhasimende?',
-      hours: 'Amahora okuvula noma ukutholakala? (noma Yeqa)',
-      social: 'Izixhumanisi zokuxhumana (ngokuzithola) — namathisela i-URL noma Yeqa',
-      cta: 'Isenzo esiyinhloko esayithini? (amagama akho, noma Yeqa)',
+      target_customers: 'Ubani ofuna ukumbona engena emnyango?',
+      tone: 'Ibhrendi yakho kufanele ibuke kanjani kubo?',
+      usp: 'Ungatshelani umngani okwenza nibe ngcono?',
+      service_area: 'Nisebenzela kuphi empeleni?',
+      hours: 'Nivula nini noma nilungile nini? (noma Yeqa)',
+      social: 'Ilinki yokuxhumana noma yesayithi ongayibonisa? (noma Yeqa)',
+      cta: 'Kufanele inkinobho enkulu ekhasini lakho lithini? (noma Yeqa)',
     }[field];
   }
   if (lang === 'xh') {
     return {
-      target_customers:
-        'Ngubani amakhasimende akho afanelekileyo? (chaza ngamagama akho)',
-      tone: 'Ilizwi lebrandi yakho malithe njani? (lumnandi, eliphezulu, elidlikisayo, lobuchwepheshe — okanye chaza)',
-      usp: 'Yintoni eyenze ukuba uhlukile kubakhuphisani bakho?',
-      service_area: 'Usebenza phi kwakhasimende? (iilali, ama sixeko, ku-intanethi kwilizwe lonke, njl.)',
-      hours: 'Amaxesha okuvula okanye ukufumaneka? (chaza, okanye Yeqa)',
-      social:
-        'Iikhonkco zokunxulumana (ukungafuneki): namathisela i-Facebook, i-Instagram okanye i-URL yesayithi — okanye Yeqa',
-      cta: 'Isenzo esiphambili kwisayithi? (amagama akho, okanye Yeqa)',
+      target_customers: 'Ngubani ofuna ukumbona engena emnyango?',
+      tone: 'Iphawu lakho malithe njani kubo?',
+      usp: 'Ungayithatha njani ibali elenza umele kangcono?',
+      service_area: 'Usebenzela phi empeleni?',
+      hours: 'Ungavuli nini okanye ufumaneka nini? (okanye Yeqa)',
+      social: 'Ilinki yonxulumano okanye yesayithi oyifuna ukuyibonisa? (okanye Yeqa)',
+      cta: 'Inqaku elikhulu kwiphepha lakho malithini? (okanye Yeqa)',
     }[field];
   }
   return en[field];

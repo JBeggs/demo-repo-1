@@ -1,6 +1,10 @@
 import type { OnboardingPhase, OnboardingState } from './types';
 import { isNewsSite } from './onboarding-news';
-import { isBusinessContextComplete, CONTEXT_FIELD_ORDER } from './onboarding-context';
+import {
+  isBusinessContextComplete,
+  CONTEXT_FIELD_ORDER,
+  contextFieldFilled,
+} from './onboarding-context';
 import { isPageContentComplete, PAGE_CONTENT_ORDER } from './onboarding-page-content';
 import { onboardingProgressSectionLabel } from '@/lib/i18n/onboarding-progress-sections';
 
@@ -101,10 +105,9 @@ function stepInSection(state: OnboardingState, section: OnboardingProgressSectio
     if (phase === 'company_name') return 1;
     if (phase === 'what_you_sell') return 2;
     if (phase === 'business_context') {
-      const idx = state.contextCollectField
-        ? CONTEXT_FIELD_ORDER.indexOf(state.contextCollectField as (typeof CONTEXT_FIELD_ORDER)[number])
-        : 0;
-      return 3 + Math.max(0, idx);
+      const answered = CONTEXT_FIELD_ORDER.filter((f) => contextFieldFilled(state, f)).length;
+      const lastContextStep = 2 + CONTEXT_FIELD_ORDER.length;
+      return Math.min(3 + answered, lastContextStep);
     }
     if (phase === 'news_coverage') return 3 + CONTEXT_FIELD_ORDER.length;
     if (phase === 'news_sections') return 4 + CONTEXT_FIELD_ORDER.length;

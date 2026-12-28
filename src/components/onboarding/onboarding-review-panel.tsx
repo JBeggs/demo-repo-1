@@ -251,7 +251,7 @@ export function OnboardingReviewPanel({
                 onClick={() => setTab(id)}
                 data-testid={`onboarding-review-tab-${id}`}
                 className={cn(
-                  'flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  'flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   tab === id
                     ? 'bg-indigo-600 text-white'
                     : 'text-[var(--muted)] hover:bg-[var(--surface)]'
@@ -379,10 +379,10 @@ export function OnboardingReviewPanel({
       )}
 
       <footer className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] sm:px-6">
-        <Button variant="outline" onClick={onBack}>
+        <Button variant="outline" className="min-h-11" onClick={onBack}>
           {uiString(lang, 'backToChat')}
         </Button>
-        <Button variant="outline" className="gap-2" onClick={onSave} disabled={saving}>
+        <Button variant="outline" className="min-h-11 gap-2" onClick={onSave} disabled={saving}>
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           {uiString(lang, 'reviewSave')}
         </Button>
@@ -399,8 +399,7 @@ export function OnboardingReviewPanel({
             onClick={onCloneSite}
           >
             <Globe className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="sm:hidden">Clone site</span>
-            <span className="hidden sm:inline">Clone a site</span>
+            {uiString(lang, 'cloneSite')}
           </Button>
         ) : null}
         {!state.answerReview?.completed && onCheckAnswers ? (

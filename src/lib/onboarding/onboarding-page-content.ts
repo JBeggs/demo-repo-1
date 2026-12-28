@@ -50,10 +50,10 @@ export function pageContentPrompt(key: PageContentKey, lang: ScriptedChatLang): 
     },
   };
   const body: Record<ScriptedChatLang, string> = {
-    en: `Set the **{page}** title, hero heading, and intro. Type your own, tap **{write}** (free — we draft from what you told us, no AI edit), or **{skip}**.`,
-    af: `Stel die **{page}** titel, helde-opskrif en inleiding. Tik jou eie, of kies **{write}** (gratis) of **{skip}**.`,
-    zu: `Setha **{page}** isihloko, isihloko se-hero nolayini. Thayipha okwakho, noma khetha **{write}** (mahhala) noma **{skip}**.`,
-    xh: `Misela **{page}** isihloko, isihloko se-hero nentshayelelo. Chwetheza eyakho, cofa **{write}** (simahla) okanye **{skip}**.`,
+    en: `**{page}** — title, hero heading, and intro. Type your own, tap **{write}** (free draft from your answers), or **{skip}**.`,
+    af: `**{page}** — titel, helde-opskrif en inleiding. Tik jou eie, kies **{write}** (gratis), of **{skip}**.`,
+    zu: `**{page}** — isihloko, i-hero, nentro. Thayipha okwakho, **{write}** (mahhala), noma **{skip}**.`,
+    xh: `**{page}** — isihloko, i-hero, nentshayelelo. Chwetheza eyakho, **{write}** (simahla), okanye **{skip}**.`,
   };
   return body[lang]
     .replace('{page}', pageLabels[lang][key])

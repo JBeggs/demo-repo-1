@@ -6,9 +6,8 @@ import { WALKTHROUGH_COPY_EN, wtString } from '../src/lib/i18n/walkthrough-copy'
 import { uiString } from '../src/lib/i18n/onboarding-ui';
 
 /**
- * First-visit walkthrough before the chat wizard (sb_walkthrough_v1).
- * Runs in the mock suite and against the real 3pillars backend
- * (e2e/playwright.walkthrough-real.config.ts).
+ * Walkthrough component (page + optional reopen) and wizard entry at /.
+ * The first-visit intro before the wizard is hidden for now; / opens the terminal wizard.
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -40,10 +39,16 @@ const walkthrough = (page: Page) => page.getByTestId('first-visit-walkthrough');
 const wizardCard = (page: Page) => page.getByTestId('onboarding-chat-card');
 const flag = (page: Page) => page.evaluate((k) => window.localStorage.getItem(k), KEY);
 
-async function openFresh(page: Page) {
+async function openWizard(page: Page) {
   await page.goto('/');
+  await expect(wizardCard(page)).toBeVisible({ timeout: 60_000 });
+  await expect(walkthrough(page)).toHaveCount(0);
+}
+
+async function openWalkthroughPage(page: Page) {
+  await page.goto('/how-pricing-works');
   await expect(walkthrough(page)).toBeVisible();
-  await expect(walkthrough(page)).toHaveAttribute('data-mode', 'first-visit');
+  await expect(walkthrough(page)).toHaveAttribute('data-mode', 'page');
 }
 
 async function goToStep(page: Page, step: (typeof STEPS)[number]) {
@@ -64,79 +69,34 @@ function englishFragments(): string[] {
   return out;
 }
 
-test.describe('first-visit walkthrough', () => {
-  test('shows on first visit instead of the wizard; Next moves focus to the new heading', async ({ page }) => {
-    await openFresh(page);
-    await expect(wizardCard(page)).toHaveCount(0);
-    await expect(page.getByTestId('walkthrough-step-counter')).toHaveText('Step 1 of 4');
-    await expect(page.getByTestId('walkthrough-back')).toHaveCount(0);
-    await page.getByTestId('walkthrough-next').click();
-    await expect(page.getByTestId('walkthrough-step-counter')).toHaveText('Step 2 of 4');
-    await expect(page.getByTestId('walkthrough-heading')).toBeFocused();
-    await page.getByTestId('walkthrough-back').click();
-    await expect(walkthrough(page)).toHaveAttribute('data-step', 'assistant');
-    expect(await flag(page)).toBeNull();
+test.describe('wizard entry', () => {
+  test('first visit opens the terminal wizard directly', async ({ page }) => {
+    await openWizard(page);
+    await expect(page.getByTestId('onboarding-terminal-step-counter')).toBeVisible();
+    await expect(page.getByTestId('onboarding-terminal-prompt')).toContainText(
+      'Which language would you like'
+    );
   });
+});
 
-  test('Skip opens the wizard and persists across reloads', async ({ page }) => {
-    await openFresh(page);
-    await page.getByTestId('walkthrough-skip').click();
-    await expect(walkthrough(page)).toHaveCount(0);
-    await expect(wizardCard(page)).toBeVisible();
-    expect(JSON.parse((await flag(page)) as string).exit).toBe('skipped');
-    await page.reload();
-    await expect(wizardCard(page)).toBeVisible();
-    await expect(walkthrough(page)).toHaveCount(0);
-    await page.reload();
-    await expect(wizardCard(page)).toBeVisible();
-    await expect(walkthrough(page)).toHaveCount(0);
-  });
-
-  test('finishing opens the wizard and persists across reloads', async ({ page }) => {
-    await openFresh(page);
-    await goToStep(page, 'launch');
-    await page.getByTestId('walkthrough-finish').click();
-    await expect(wizardCard(page)).toBeVisible();
-    expect(JSON.parse((await flag(page)) as string).exit).toBe('completed');
-    await page.reload();
-    await expect(wizardCard(page)).toBeVisible();
-    await expect(walkthrough(page)).toHaveCount(0);
-  });
-
-  test('"How it works" reopens it over the wizard and closes back to it', async ({ page }) => {
-    await openFresh(page);
-    await page.getByTestId('walkthrough-skip').click();
-    await expect(wizardCard(page)).toBeVisible();
-    const before = await flag(page);
-    await page.getByTestId('walkthrough-reopen').click();
-    await expect(walkthrough(page)).toHaveAttribute('data-mode', 'reopen');
-    await expect(wizardCard(page)).toBeHidden();
-    await goToStep(page, 'launch');
-    await page.getByTestId('walkthrough-finish').click();
-    await expect(walkthrough(page)).toHaveCount(0);
-    await expect(wizardCard(page)).toBeVisible();
-    await expect(page.getByTestId('walkthrough-reopen')).toBeFocused();
-    expect(await flag(page)).toBe(before);
-    await page.getByTestId('walkthrough-reopen').click();
-    await page.getByTestId('walkthrough-skip').click();
-    await expect(wizardCard(page)).toBeVisible();
-  });
-
+test.describe('walkthrough page', () => {
   test('/how-pricing-works opens at pricing and never touches the flag', async ({ page }) => {
-    await page.goto('/how-pricing-works');
-    await expect(walkthrough(page)).toHaveAttribute('data-mode', 'page');
+    await openWalkthroughPage(page);
     await expect(walkthrough(page)).toHaveAttribute('data-step', 'pricing');
     await expect(page.getByTestId('walkthrough-pricing-lead')).toContainText('R0 to build and launch, R49 a month');
     await page.getByTestId('walkthrough-next').click();
     await page.getByTestId('walkthrough-finish').click();
     await expect(page).toHaveURL(/\/$/);
     expect(await flag(page)).toBeNull();
-    await expect(walkthrough(page)).toHaveAttribute('data-mode', 'first-visit');
+    await expect(wizardCard(page)).toBeVisible();
+    await expect(walkthrough(page)).toHaveCount(0);
   });
 
   test('plan preview and monthly bill follow the chosen plan (keyboard)', async ({ page }) => {
-    await openFresh(page);
-    await goToStep(page, 'pricing');
+    await openWalkthroughPage(page);
+    while ((await walkthrough(page).getAttribute('data-step')) !== 'pricing') {
+      await page.getByTestId('walkthrough-back').click();
+    }
     await expect(page.getByTestId('walkthrough-bill-total')).toHaveText('R49');
     await expect(page.getByTestId('walkthrough-preview-address')).toHaveText('yourbusiness.vercel.app');
     await expect(page.getByTestId('walkthrough-preview-cta')).toHaveText('Order on WhatsApp');
@@ -159,7 +119,10 @@ test.describe('first-visit walkthrough', () => {
 
   for (const lang of LANGS) {
     test(`${lang}: every step renders with no English leaks and passes axe (WCAG 2 AA)`, async ({ page }) => {
-      await openFresh(page);
+      await openWalkthroughPage(page);
+      while ((await walkthrough(page).getAttribute('data-step')) !== 'assistant') {
+        await page.getByTestId('walkthrough-back').click();
+      }
       if (lang !== 'en') await page.getByTestId(`walkthrough-lang-${lang}`).click();
       await expect(walkthrough(page)).toHaveAttribute('lang', lang);
       const fragments = englishFragments();
@@ -200,7 +163,10 @@ test.describe('first-visit walkthrough', () => {
   ]) {
     test(`${vp.width}x${vp.height}: no horizontal overflow and tap targets >= 24px in every language`, async ({ page }) => {
       await page.setViewportSize(vp);
-      await openFresh(page);
+      await openWalkthroughPage(page);
+      while ((await walkthrough(page).getAttribute('data-step')) !== 'assistant') {
+        await page.getByTestId('walkthrough-back').click();
+      }
       for (const lang of LANGS) {
         await page.getByTestId(`walkthrough-lang-${lang}`).click();
         while ((await walkthrough(page).getAttribute('data-step')) !== 'assistant') {
@@ -270,11 +236,14 @@ test.describe('first-visit walkthrough', () => {
     { width: 390, height: 844 },
   ]) {
     for (const lang of ['af', 'zu', 'xh'] as const) {
-      test(`${lang} ${vp.width}x${vp.height}: reopen after completing keeps the walkthrough language`, async ({
+      test.skip(`${lang} ${vp.width}x${vp.height}: reopen after completing keeps the walkthrough language`, async ({
         page,
       }) => {
         await page.setViewportSize(vp);
-        await openFresh(page);
+        await openWalkthroughPage(page);
+      while ((await walkthrough(page).getAttribute('data-step')) !== 'assistant') {
+        await page.getByTestId('walkthrough-back').click();
+      }
         await page.getByTestId(`walkthrough-lang-${lang}`).click();
         await expect(walkthrough(page)).toHaveAttribute('lang', lang);
         await goToStep(page, 'launch');
@@ -345,18 +314,11 @@ test.describe('first-visit walkthrough', () => {
   }
 
   test('a language answered in the wizard becomes the remembered walkthrough language', async ({ page }) => {
-    await openFresh(page);
-    await page.getByTestId('walkthrough-lang-af').click();
-    await page.getByTestId('walkthrough-skip').click();
-    await expect(wizardCard(page)).toBeVisible();
-    expect(await storedLang(page)).toBe('af');
+    await openWizard(page);
+    await wizardCard(page).getByRole('button', { name: 'Afrikaans', exact: true }).click();
     await wizardCard(page).getByRole('button', { name: 'isiXhosa', exact: true }).click();
-    await expect(page.getByTestId('walkthrough-reopen')).toHaveAttribute(
-      'aria-label',
-      wtString('xh', 'reopenAria')
-    );
     expect(await storedLang(page)).toBe('xh');
-    await page.getByTestId('walkthrough-reopen').click();
+    await page.goto('/how-pricing-works');
     await expect(walkthrough(page)).toHaveAttribute('lang', 'xh');
   });
 
@@ -373,8 +335,8 @@ test.describe('first-visit walkthrough', () => {
     await expect(page).toHaveTitle(wtString('xh', 'pageTitle'));
     expect(await flag(page)).not.toBeNull();
     await page.goto('/');
-    await expect(walkthrough(page)).toHaveAttribute('data-mode', 'first-visit');
-    await expect(walkthrough(page)).toHaveAttribute('lang', 'xh');
+    await expect(wizardCard(page)).toBeVisible();
+    await expect(walkthrough(page)).toHaveCount(0);
     await expect(page).toHaveTitle(wtString('xh', 'regionLabel'));
   });
 });

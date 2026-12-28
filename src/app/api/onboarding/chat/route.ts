@@ -43,6 +43,7 @@ export async function POST(request: Request) {
         ...result,
         state: sanitizeOnboardingStateForClient(result.state),
         assistantMessage,
+        validationError: result.validationError === true,
         embedPricingPlans: result.embedPricingPlans,
         pricingPlansSelectable: result.pricingPlansSelectable,
         pricingPlans: result.pricingPlans,
