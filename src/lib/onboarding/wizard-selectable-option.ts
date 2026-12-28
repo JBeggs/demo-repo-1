@@ -23,7 +23,7 @@ export function wizardRadioCardClass(selected: boolean, disabled?: boolean) {
 
 export function wizardToggleSegmentClass(selected: boolean) {
   return cn(
-    'inline-flex min-h-11 min-w-[4.5rem] cursor-pointer items-center justify-center rounded-md px-3 py-2 text-xs font-medium transition',
+    'inline-flex min-h-11 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-center text-[11px] font-medium leading-tight [overflow-wrap:anywhere] transition max-[400px]:text-[10px] sm:px-3 sm:py-2 sm:text-xs',
     wizardFocusRingClass,
     !selected &&
       'text-[var(--muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--foreground)] active:bg-[var(--accent-soft)] active:text-[var(--foreground)] active:scale-[0.97]',

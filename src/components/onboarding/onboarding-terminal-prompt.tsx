@@ -93,7 +93,7 @@ export function OnboardingTerminalPrompt({
       <button
         type="button"
         className={cn(
-          'w-full cursor-text text-left text-sm leading-relaxed text-[var(--terminal-fg)] sm:text-base',
+          'w-full min-w-0 cursor-text text-left text-sm leading-relaxed text-[var(--terminal-fg)] [overflow-wrap:anywhere] sm:text-base',
           (inputDisabled || readOnlyAnswer) && 'cursor-default'
         )}
         data-testid="onboarding-terminal-prompt"

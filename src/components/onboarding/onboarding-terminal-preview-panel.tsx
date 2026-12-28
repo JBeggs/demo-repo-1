@@ -32,7 +32,7 @@ export function OnboardingTerminalPreviewPanel({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col bg-[var(--terminal-bg)] font-mono"
+      className="fixed inset-0 z-40 flex min-w-0 max-w-full flex-col overflow-x-hidden bg-[var(--terminal-bg)] font-mono"
       data-testid="onboarding-terminal-preview-panel"
       role="dialog"
       aria-modal="true"

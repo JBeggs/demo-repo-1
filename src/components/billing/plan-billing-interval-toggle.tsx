@@ -19,7 +19,7 @@ export function PlanBillingIntervalToggle({
   return (
     <div
       className={cn(
-        'inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5',
+        'flex w-full max-w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5 sm:inline-flex sm:w-auto',
         className
       )}
       role="radiogroup"

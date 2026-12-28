@@ -90,7 +90,7 @@ export function OnboardingColorPicker({
   };
 
   return (
-    <div className="mx-4 mb-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm">
+    <div className="mb-2 w-full min-w-0 max-w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm">
       <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
         {uiString(lang, 'brandColoursTitle')}
       </p>
@@ -174,7 +174,7 @@ export function OnboardingColorPicker({
           />
         </div>
       )}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs">
         {contrastOk ? (
           <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
             <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />

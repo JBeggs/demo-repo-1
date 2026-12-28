@@ -20,7 +20,7 @@ describe('optional extras panel layout', () => {
     assert.ok(panel.includes('data-testid="onboarding-optional-extras-scroll"'));
     assert.ok(panel.includes('data-testid="onboarding-optional-extras-continue"'));
     assert.ok(panel.includes('data-optional-extra-last'));
-    assert.ok(/min-h-\[11rem\] flex-1 overflow-y-auto/.test(panel));
+    assert.ok(/min-h-\[11rem\].*flex-1 overflow-x-hidden overflow-y-auto/.test(panel));
     assert.ok(/sticky bottom-0/.test(panel));
     assert.ok(/min-h-11/.test(panel));
   });

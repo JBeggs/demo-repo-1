@@ -30,12 +30,12 @@ export function OnboardingTerminalChrome({
   return (
     <header
       className={cn(
-        'pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-1 p-2 sm:items-start sm:gap-2 sm:p-4',
+        'pointer-events-none absolute inset-x-0 top-0 z-20 flex min-w-0 max-w-full flex-wrap items-start justify-between gap-x-1 gap-y-1 p-2 sm:gap-2 sm:p-4',
         compact && 'p-2'
       )}
     >
       <p
-        className="pointer-events-auto text-[10px] uppercase tracking-widest text-[var(--terminal-muted)] sm:text-[11px]"
+        className="pointer-events-auto min-w-0 max-w-full flex-1 text-[10px] uppercase leading-tight tracking-widest text-[var(--terminal-muted)] [overflow-wrap:anywhere] sm:max-w-[min(100%,14rem)] sm:text-[11px]"
         data-testid="onboarding-terminal-step-counter"
       >
         {uiString(language, 'terminalStepCounter')
@@ -44,13 +44,13 @@ export function OnboardingTerminalChrome({
           .replace('{step}', String(stepInSection))
           .replace('{steps}', String(stepsInSection))}
       </p>
-      <div className="pointer-events-auto flex shrink-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
+      <div className="pointer-events-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1 sm:gap-2">
         <Button
           type="button"
           variant="ghost"
           size="sm"
           className={cn(
-            'h-11 min-h-11 border-0 px-3 text-[11px] uppercase tracking-wide text-[var(--terminal-muted)] hover:bg-[var(--terminal-border)]/40 hover:text-[var(--terminal-fg)] sm:text-xs'
+            'h-11 min-h-11 max-w-full border-0 px-2 text-[10px] uppercase tracking-wide text-[var(--terminal-muted)] hover:bg-[var(--terminal-border)]/40 hover:text-[var(--terminal-fg)] max-[400px]:[overflow-wrap:anywhere] sm:px-3 sm:text-xs'
           )}
           data-testid="onboarding-terminal-preview-toggle"
           aria-pressed={previewOpen}
@@ -63,7 +63,7 @@ export function OnboardingTerminalChrome({
           variant="ghost"
           size="sm"
           className={cn(
-            'h-11 min-h-11 border-0 px-3 text-[11px] uppercase tracking-wide text-[var(--terminal-muted)] hover:bg-[var(--terminal-border)]/40 hover:text-[var(--terminal-fg)] sm:text-xs'
+            'h-11 min-h-11 max-w-full border-0 px-2 text-[10px] uppercase tracking-wide text-[var(--terminal-muted)] hover:bg-[var(--terminal-border)]/40 hover:text-[var(--terminal-fg)] max-[400px]:[overflow-wrap:anywhere] sm:px-3 sm:text-xs'
           )}
           data-testid="onboarding-terminal-chat-toggle"
           aria-pressed={chatOpen}

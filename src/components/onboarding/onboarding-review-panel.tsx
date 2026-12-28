@@ -219,12 +219,16 @@ export function OnboardingReviewPanel({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-[var(--background)]"
+      className="fixed inset-0 z-50 flex min-w-0 max-w-full flex-col overflow-x-hidden bg-[var(--background)]"
       data-testid="onboarding-review-panel"
     >
-      <header className="shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-4 sm:px-6">
-        <h1 className="text-xl font-semibold text-[var(--foreground)]">{uiString(lang, 'reviewTitle')}</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">{uiString(lang, 'reviewSubtitle')}</p>
+      <header className="min-w-0 shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-4 sm:px-6">
+        <h1 className="text-xl font-semibold text-[var(--foreground)] [overflow-wrap:anywhere]">
+          {uiString(lang, 'reviewTitle')}
+        </h1>
+        <p className="mt-1 text-sm text-[var(--muted)] [overflow-wrap:anywhere]">
+          {uiString(lang, 'reviewSubtitle')}
+        </p>
       </header>
 
       <AutomaticMobilePreviewToggle
@@ -237,7 +241,7 @@ export function OnboardingReviewPanel({
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="relative shrink-0 border-b border-[var(--border)]">
             <div
-              className="flex flex-wrap gap-1 px-2 py-2 max-[480px]:gap-1.5 sm:px-4 lg:flex-nowrap lg:overflow-x-auto lg:overscroll-x-contain lg:[-ms-overflow-style:auto] lg:[scrollbar-width:thin]"
+              className="flex max-w-full min-w-0 flex-wrap gap-1 overflow-x-hidden px-2 py-2 max-[480px]:gap-1.5 sm:px-4 lg:flex-nowrap lg:overflow-x-auto lg:overscroll-x-contain lg:[-ms-overflow-style:auto] lg:[scrollbar-width:thin]"
               role="tablist"
               aria-label={uiString(lang, 'reviewTabListLabel')}
               data-testid="onboarding-review-tabs"
@@ -251,7 +255,7 @@ export function OnboardingReviewPanel({
                 onClick={() => setTab(id)}
                 data-testid={`onboarding-review-tab-${id}`}
                 className={cn(
-                  'flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  'flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium [overflow-wrap:anywhere] transition-colors max-[400px]:text-xs sm:px-3',
                   tab === id
                     ? 'bg-indigo-600 text-white'
                     : 'text-[var(--muted)] hover:bg-[var(--surface)]'

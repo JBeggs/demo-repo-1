@@ -60,16 +60,19 @@ export function OnboardingSelectablePlanCards({
   return (
     <div
       data-testid="onboarding-selectable-plans"
-      className={cn('mt-3 space-y-2', className)}
+      className={cn('mt-3 w-full min-w-0 max-w-full space-y-2', className)}
       role="radiogroup"
       aria-label={lead}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-medium leading-snug text-[var(--foreground)]">{lead}</p>
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <p className="min-w-0 text-xs font-medium leading-snug text-[var(--foreground)] [overflow-wrap:anywhere]">
+          {lead}
+        </p>
         <PlanBillingIntervalToggle
           value={interval}
           onChange={handleIntervalChange}
           lang={lang}
+          className="sm:shrink-0"
         />
       </div>
       <ul className="space-y-2" role="list">
@@ -99,14 +102,16 @@ export function OnboardingSelectablePlanCards({
                     <Check className="h-3.5 w-3.5" strokeWidth={3} />
                   </span>
                 ) : null}
-                <p className="pr-8 text-sm font-semibold text-[var(--foreground)]">{plan.title}</p>
+                <p className="min-w-0 pr-8 text-sm font-semibold text-[var(--foreground)] [overflow-wrap:anywhere]">
+                  {plan.title}
+                </p>
                 <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-[var(--muted)]">
                   {plan.lines.map((line) => (
-                    <li key={line} className="flex gap-1.5">
-                      <span aria-hidden className="text-[var(--accent)]">
+                    <li key={line} className="flex min-w-0 gap-1.5">
+                      <span aria-hidden className="shrink-0 text-[var(--accent)]">
                         •
                       </span>
-                      <span>{line}</span>
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{line}</span>
                     </li>
                   ))}
                 </ul>

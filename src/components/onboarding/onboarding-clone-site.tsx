@@ -286,7 +286,7 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
     ownerDashboardReady() && (step === 'running' || step === 'done' || step === 'launching');
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 space-y-4">
+    <div className="mx-auto w-full min-w-0 max-w-2xl space-y-4 overflow-x-hidden px-3 py-8 sm:px-4">
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
