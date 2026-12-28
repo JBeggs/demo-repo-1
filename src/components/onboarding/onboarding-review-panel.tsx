@@ -68,6 +68,7 @@ import { OnboardingPlanCheckoutCta } from '@/components/onboarding/onboarding-pl
 import { formatPlanPriceLine, planPublicLabelLocalized } from '@/config/plan-display';
 import { formatZarMoney } from '@/config/zar-format';
 import { invalidateCompletedAnswerReview } from '@/lib/onboarding/invalidate-answer-review';
+import '@/components/onboarding/onboarding-terminal.css';
 
 const REVIEW_FIELD_CONTROL_CLASS = 'mt-1 text-base sm:text-sm';
 
@@ -358,7 +359,7 @@ export function OnboardingReviewPanel({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex min-w-0 max-w-full flex-col overflow-x-hidden bg-[var(--background)]"
+      className="onboarding-review-viewport-shell flex min-h-0 min-w-0 max-w-full flex-col bg-[var(--background)]"
       data-testid="onboarding-review-panel"
     >
       <header className="min-w-0 shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:px-6 lg:py-4 [@media(max-height:720px)]:py-2">
@@ -376,8 +377,8 @@ export function OnboardingReviewPanel({
         lang={lang}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:min-h-0 lg:flex-row">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           <ReviewMobileSectionNav
             lang={lang}
             visibleTabs={visibleTabs}
@@ -405,7 +406,7 @@ export function OnboardingReviewPanel({
           </div>
           <div
             ref={reviewScrollRef}
-            className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain"
+            className="onboarding-review-scroll min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
             data-testid="onboarding-review-scroll"
           >
             <div className="min-w-0 max-w-full space-y-4 px-3 py-4 sm:px-6 sm:py-6">
@@ -574,22 +575,22 @@ export function OnboardingReviewPanel({
             {uiString(lang, 'launch')}
           </Button>
         )}
+        {error ? (
+          <div className="col-span-2 min-w-0 space-y-2 border-t border-[var(--border)] pt-2">
+            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            <OnboardingDebugErrorToggle
+              lang={lang}
+              showDebugErrors={Boolean(showDebugErrors)}
+              debug={errorDebug}
+            />
+            {launchErrorCode === 'wrong_account_signed_in' && onSignOut ? (
+              <Button variant="outline" size="sm" className="min-h-11" onClick={onSignOut}>
+                {uiString(lang, 'launchSignOut')}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </footer>
-      {error && (
-        <div className="space-y-2 px-4 pb-2 sm:px-6">
-          <p className="text-sm text-red-600">{error}</p>
-          <OnboardingDebugErrorToggle
-            lang={lang}
-            showDebugErrors={Boolean(showDebugErrors)}
-            debug={errorDebug}
-          />
-          {launchErrorCode === 'wrong_account_signed_in' && onSignOut && (
-            <Button variant="outline" size="sm" onClick={onSignOut}>
-              {uiString(lang, 'launchSignOut')}
-            </Button>
-          )}
-        </div>
-      )}
     </div>
   );
 }

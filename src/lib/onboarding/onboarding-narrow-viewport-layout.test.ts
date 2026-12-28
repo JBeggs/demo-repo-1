@@ -78,14 +78,22 @@ describe('onboarding narrow viewport layout guards', () => {
 
   it('review panel uses mobile section switcher and desktop tabs outside scroll padding', () => {
     const review = read('src/components/onboarding/onboarding-review-panel.tsx');
+    const terminalCss = read('src/components/onboarding/onboarding-terminal.css');
+    const app = read('src/components/onboarding/onboarding-app.tsx');
     assert.ok(review.includes('data-testid="onboarding-review-scroll"'));
     assert.ok(review.includes('data-testid="onboarding-review-mobile-section-nav"'));
     assert.ok(review.includes('data-testid="onboarding-review-mobile-section-select"'));
     assert.ok(review.includes('data-testid="onboarding-review-actions"'));
+    assert.ok(review.includes('onboarding-review-viewport-shell'));
+    assert.ok(review.includes('onboarding-review-scroll'));
     assert.ok(review.includes('REVIEW_FIELD_CONTROL_CLASS'));
     assert.ok(review.includes('text-base sm:text-sm'));
+    assert.ok(terminalCss.includes('.onboarding-review-viewport-shell'));
+    assert.ok(terminalCss.includes('var(--onboarding-vh'));
+    assert.ok(terminalCss.includes("data-testid='onboarding-terminal-command-line'"));
+    assert.ok(!terminalCss.match(/\.onboarding-terminal-root textarea,/));
     assert.ok(!review.includes('pb-28'));
     assert.ok(!review.includes('lg:sticky lg:top-0'));
-    assert.ok(!review.match(/data-testid="onboarding-review-scroll"[\s\S]*sm:p-6/));
+    assert.ok(app.includes('screen === \'review\'') && /min-h-0 flex-1 flex flex-col overflow-hidden/.test(app));
   });
 });

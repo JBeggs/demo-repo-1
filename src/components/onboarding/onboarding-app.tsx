@@ -1766,6 +1766,7 @@ export function OnboardingApp({
         setupTitle={onboardingProgressSetupTitle(chatLang)}
         terminalCompact={terminalCompact}
       >
+        <div className="relative min-h-0 flex-1 flex flex-col overflow-hidden">
         <OnboardingReviewPanel
           lang={chatLang}
           state={state}
@@ -1808,6 +1809,7 @@ export function OnboardingApp({
           onReviewFocusHandled={() => setReviewFocus(null)}
           onboardingSessionToken={onboardingSessionRef.current}
         />
+        </div>
       </OnboardingTerminalShell>
     );
   }
