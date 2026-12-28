@@ -37,7 +37,8 @@ export function OnboardingSocialConfirmPanel({ language, state, disabled, onConf
       <div className="mt-4 flex w-full min-w-0 flex-col gap-2 sm:flex-row">
         <Button
           type="button"
-          className="min-h-11 min-w-0 flex-1 [overflow-wrap:anywhere]"
+          variant="outline"
+          className="min-h-11 min-w-0 flex-1 border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--surface-elevated)] [overflow-wrap:anywhere]"
           disabled={disabled}
           data-testid="onboarding-social-confirm-yes"
           onClick={() => onConfirm(SOCIAL_CONFIRM_YES_TOKEN)}

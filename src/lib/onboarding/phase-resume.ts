@@ -62,7 +62,11 @@ export function resolvePhaseFromAnswers(state: OnboardingState): OnboardingState
     jump('language');
     return { ...next, phase };
   }
-  if (next.socialProfilePending && !next.socialAuthConfirmed) {
+  if (
+    next.socialProfilePending &&
+    !next.socialAuthConfirmed &&
+    !next.socialProfileEditMode
+  ) {
     jump('social_confirm');
     return { ...next, phase };
   }
@@ -72,6 +76,14 @@ export function resolvePhaseFromAnswers(state: OnboardingState): OnboardingState
   }
   if (!next.email) {
     jump('account_email');
+    return { ...next, phase };
+  }
+  if (next.socialProfileEditMode) {
+    if (next.socialEditPhase === 'email') {
+      jump('account_email');
+    } else {
+      jump('account_names');
+    }
     return { ...next, phase };
   }
   if (!next.firstName?.trim() || !next.lastName?.trim()) {

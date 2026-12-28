@@ -482,20 +482,47 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
               </div>
             ) : null}
           </div>
-        ) : (
-          <>
-            {state.phase === 'account_email' && !browsingHistory ? (
-              <div className="mx-auto w-full max-w-xl min-w-0 px-3 sm:px-4">
-                <OnboardingSocialProviders
-                  language={chatLang}
-                  state={state}
-                  messages={messages}
-                  screen={screen}
-                  disabled={loading || launching || brandImageBusy}
-                />
-              </div>
-            ) : null}
+        ) : state.phase === 'account_email' && !browsingHistory ? (
+          <OnboardingTerminalVisualStage
+            prompt={displayPrompt || '…'}
+            compact={terminalCompact}
+          >
+            <OnboardingSocialProviders
+              language={chatLang}
+              state={state}
+              messages={messages}
+              screen={screen}
+              disabled={loading || launching || brandImageBusy}
+            />
             <OnboardingTerminalPrompt
+              embedded
+              prompt={displayPrompt || '…'}
+              placeholder={composerPlaceholder}
+              readOnlyAnswer={historyAnswer}
+              inputValue={input}
+              onInputChange={onInputChange}
+              onSubmit={(msg) => {
+                onInputChange('');
+                sendChat(msg);
+              }}
+              inputDisabled={loading || launching || brandImageBusy}
+              showCursor={!browsingHistory}
+              maxLength={composerMaxLength}
+              quickOptions={visibleOptions}
+              quickOptionsHint={phaseOptions.hint}
+              quickOptionsVariant={phaseOptions.variant}
+              quickOptionsDisabled={loading || launching || brandImageBusy}
+              onQuickPick={onQuickPick}
+              error={error}
+              errorDebug={errorDebug}
+              showDebugErrors={showDebugErrors}
+              chatLang={chatLang}
+              focusInput={autoFocusTextarea}
+              compact={terminalCompact}
+            />
+          </OnboardingTerminalVisualStage>
+        ) : (
+          <OnboardingTerminalPrompt
             prompt={displayPrompt || '…'}
             placeholder={composerPlaceholder}
             readOnlyAnswer={historyAnswer}
@@ -532,7 +559,6 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
             focusInput={autoFocusTextarea}
             compact={terminalCompact}
           />
-          </>
         )}
       </div>
 

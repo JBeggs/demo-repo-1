@@ -24,4 +24,19 @@ describe('social onboarding narrow layout', () => {
     assert.ok(providers.includes('flex-col gap-2 sm:flex-row sm:flex-wrap'));
     assert.ok(confirm.includes('data-testid="onboarding-social-confirm-panel"'));
   });
+
+  it('account_email social providers render inside the scrollable visual stage', () => {
+    const wizard = read('src/components/onboarding/onboarding-terminal-wizard-view.tsx');
+    const stage = read('src/components/onboarding/onboarding-terminal-visual-stage.tsx');
+
+    assert.ok(stage.includes('onboarding-terminal-stage-scroll'));
+    assert.ok(stage.includes('overflow-y-auto'));
+    assert.ok(wizard.includes("state.phase === 'account_email' && !browsingHistory"));
+    assert.ok(wizard.includes('<OnboardingTerminalVisualStage'));
+    const emailStageStart = wizard.indexOf("state.phase === 'account_email' && !browsingHistory");
+    const providersInStage = wizard.indexOf('<OnboardingSocialProviders', emailStageStart);
+    const stageClose = wizard.indexOf('</OnboardingTerminalVisualStage>', emailStageStart);
+    assert.ok(providersInStage > emailStageStart);
+    assert.ok(stageClose > providersInStage);
+  });
 });

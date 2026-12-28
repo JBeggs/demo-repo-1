@@ -33,6 +33,7 @@ export function OnboardingTerminalPrompt({
   chatLang,
   focusInput,
   compact,
+  embedded,
 }: {
   prompt: string;
   placeholder: string;
@@ -54,6 +55,8 @@ export function OnboardingTerminalPrompt({
   chatLang: string;
   focusInput?: boolean;
   compact?: boolean;
+  /** When true, prompt is shown by a parent visual stage — render composer only. */
+  embedded?: boolean;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [inputFocused, setInputFocused] = useState(false);
@@ -86,22 +89,28 @@ export function OnboardingTerminalPrompt({
   return (
     <div
       className={cn(
-        'onboarding-terminal-composer-stage mx-auto flex w-full max-w-xl min-w-0 flex-1 flex-col px-3 sm:px-4',
-        compact ? 'min-h-0 justify-start py-0' : 'justify-center py-16'
+        embedded
+          ? 'flex w-full min-w-0 flex-col pb-4'
+          : cn(
+              'onboarding-terminal-composer-stage mx-auto flex w-full max-w-xl min-w-0 flex-1 flex-col px-3 sm:px-4',
+              compact ? 'min-h-0 justify-start py-0' : 'justify-center py-16'
+            )
       )}
     >
-      <button
-        type="button"
-        className={cn(
-          'w-full min-w-0 cursor-text text-left text-sm leading-relaxed text-[var(--terminal-fg)] [overflow-wrap:anywhere] sm:text-base',
-          (inputDisabled || readOnlyAnswer) && 'cursor-default'
-        )}
-        data-testid="onboarding-terminal-prompt"
-        disabled={Boolean(readOnlyAnswer)}
-        onClick={focusComposer}
-      >
-        {displayPrompt}
-      </button>
+      {!embedded ? (
+        <button
+          type="button"
+          className={cn(
+            'w-full min-w-0 cursor-text text-left text-sm leading-relaxed text-[var(--terminal-fg)] [overflow-wrap:anywhere] sm:text-base',
+            (inputDisabled || readOnlyAnswer) && 'cursor-default'
+          )}
+          data-testid="onboarding-terminal-prompt"
+          disabled={Boolean(readOnlyAnswer)}
+          onClick={focusComposer}
+        >
+          {displayPrompt}
+        </button>
+      ) : null}
 
       {readOnlyAnswer ? (
         <p

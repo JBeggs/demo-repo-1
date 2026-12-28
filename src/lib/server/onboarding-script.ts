@@ -35,6 +35,7 @@ import { uiString } from '@/lib/i18n/onboarding-ui';
 import {
   applySocialConfirmEdit,
   applySocialConfirmYes,
+  clearSocialProfileEditMode,
   reconcileAuthModeAfterEmailEdit,
   socialConfirmAssistantMessage,
 } from '@/lib/onboarding/onboarding-social-flow';
@@ -626,6 +627,39 @@ export function runScriptedOnboardingTurn(
     }
     case 'account_email': {
       const langCode = scriptedLang(next);
+      if (next.socialProfileEditMode && next.socialEditPhase === 'email') {
+        const baselineEmail = next.socialEditOriginalEmail?.trim() || next.email?.trim() || '';
+        if (rawInput?.trim()) {
+          const parsed = parseEmailInput(rawInput);
+          if (!parsed.ok) {
+            return markValidationTurn({
+              assistantMessage: messageForQuickReplyIntent(
+                { kind: 'invalid', reason: 'email' },
+                next.chatLanguage
+              ),
+              quickReplies: [],
+              state: next,
+            });
+          }
+          const previousEmail = baselineEmail || next.email;
+          next.email = parsed.value;
+          next = reconcileAuthModeAfterEmailEdit(next, previousEmail, parsed.value);
+          next = clearSocialProfileEditMode(next);
+          if (next.authMode === 'password') {
+            return advance('account_password', uiString(langCode, 'accountPasswordPrompt'));
+          }
+          return advance(
+            'company_name',
+            assistantMessage(langCode, 'companyNamePrompt')
+          );
+        }
+        const current = next.email?.trim() || '—';
+        return {
+          assistantMessage: `${uiString(langCode, 'accountEmailPrompt')}\n(${current})`,
+          quickReplies: [],
+          state: next,
+        };
+      }
       if (rawInput) {
         if (isOwnerEmailMyAccountIntent(rawInput, next.chatLanguage)) {
           const email = next.pendingOwnerEmail || next.ownerEmailRegistration?.email;
@@ -787,13 +821,11 @@ export function runScriptedOnboardingTurn(
         }
         if (isSocialConfirmEditIntent(rawInput, next.chatLanguage)) {
           next = applySocialConfirmEdit(next);
-          return advance(
-            'account_names',
-            uiString(
-              langCode,
-              next.firstName?.trim() ? 'accountLastNamePrompt' : 'accountFirstNamePrompt'
-            )
-          );
+          const currentFirst = next.firstName?.trim();
+          const editPrompt = currentFirst
+            ? `${uiString(langCode, 'accountFirstNamePrompt')}\n(${currentFirst})`
+            : uiString(langCode, 'accountFirstNamePrompt');
+          return advance('account_names', editPrompt);
         }
       }
       return {
@@ -810,8 +842,12 @@ export function runScriptedOnboardingTurn(
       if (next.ownerEmailUseExistingAccount && next.authMode !== 'social') {
         return advance('account_password', uiString(langCode, 'accountPasswordPrompt'));
       }
+      const socialEdit = Boolean(next.socialProfileEditMode);
+      const editStep = next.socialEditPhase ?? 'first_name';
       // Two separate questions: first name, then surname. Never asked together.
-      const askingSurname = Boolean(next.firstName?.trim());
+      const askingSurname = socialEdit
+        ? editStep === 'last_name'
+        : Boolean(next.firstName?.trim());
       if (rawInput?.trim()) {
         const parsed = parseOwnerAccountName(rawInput);
         if (!parsed) {
@@ -823,6 +859,31 @@ export function runScriptedOnboardingTurn(
             quickReplies: [],
             state: next,
           });
+        }
+        if (socialEdit) {
+          if (editStep === 'first_name') {
+            next.firstName = parsed;
+            next.socialEditPhase = 'last_name';
+            const current = next.lastName?.trim();
+            return {
+              assistantMessage: current
+                ? `${uiString(langCode, 'accountLastNamePrompt')}\n(${current})`
+                : uiString(langCode, 'accountLastNamePrompt'),
+              quickReplies: [],
+              state: next,
+            };
+          }
+          if (editStep === 'last_name') {
+            next.lastName = parsed;
+            next.socialEditPhase = 'email';
+            next.phase = 'account_email';
+            const currentEmail = next.email?.trim() || '—';
+            return {
+              assistantMessage: `${uiString(langCode, 'accountEmailPrompt')}\n(${currentEmail})`,
+              quickReplies: [],
+              state: next,
+            };
+          }
         }
         if (!askingSurname) {
           next.firstName = parsed;
@@ -841,7 +902,11 @@ export function runScriptedOnboardingTurn(
         }
         return advance('account_password', uiString(langCode, 'accountPasswordPrompt'));
       }
-      if (next.firstName?.trim() && next.lastName?.trim()) {
+      if (
+        !socialEdit &&
+        next.firstName?.trim() &&
+        next.lastName?.trim()
+      ) {
         if (next.authMode === 'social') {
           return advance(
             'company_name',
@@ -849,6 +914,26 @@ export function runScriptedOnboardingTurn(
           );
         }
         return advance('account_password', uiString(langCode, 'accountPasswordPrompt'));
+      }
+      if (socialEdit && editStep === 'first_name') {
+        const current = next.firstName?.trim();
+        return {
+          assistantMessage: current
+            ? `${uiString(langCode, 'accountFirstNamePrompt')}\n(${current})`
+            : uiString(langCode, 'accountFirstNamePrompt'),
+          quickReplies: [],
+          state: next,
+        };
+      }
+      if (socialEdit && editStep === 'last_name') {
+        const current = next.lastName?.trim();
+        return {
+          assistantMessage: current
+            ? `${uiString(langCode, 'accountLastNamePrompt')}\n(${current})`
+            : uiString(langCode, 'accountLastNamePrompt'),
+          quickReplies: [],
+          state: next,
+        };
       }
       return {
         assistantMessage: uiString(

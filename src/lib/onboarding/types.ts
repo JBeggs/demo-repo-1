@@ -127,6 +127,11 @@ export interface OnboardingState {
   authMode?: 'password' | 'social';
   socialProfilePending?: boolean;
   socialAuthConfirmed?: boolean;
+  /** User chose Edit details on social confirm — collect name/email without reverting to OAuth. */
+  socialProfileEditMode?: boolean;
+  socialEditPhase?: 'first_name' | 'last_name' | 'email';
+  /** OAuth email at edit start; used to detect email change vs typo-fix. */
+  socialEditOriginalEmail?: string;
   socialProvider?: string;
   socialProviderName?: string;
   socialEmailExists?: boolean;
