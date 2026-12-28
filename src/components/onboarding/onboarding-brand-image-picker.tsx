@@ -41,10 +41,12 @@ export function OnboardingBrandImagePicker({
     >
       <p className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">{title}</p>
       <div
+        data-testid={
+          banner ? 'onboarding-banner-image-grid' : 'onboarding-logo-image-grid'
+        }
         className={cn(
-          banner
-            ? 'grid max-h-[min(50vh,28rem)] grid-cols-1 gap-3 overflow-y-auto overscroll-y-contain'
-            : 'grid grid-cols-3 gap-2'
+          'min-w-0',
+          banner ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-3 gap-2'
         )}
       >
         {images.map((src, i) => {

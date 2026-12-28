@@ -76,12 +76,16 @@ describe('onboarding narrow viewport layout guards', () => {
     assert.ok(review.includes('overflow-x-hidden'));
   });
 
-  it('review panel scroll region is not padded for a phantom fixed footer', () => {
+  it('review panel uses mobile section switcher and desktop tabs outside scroll padding', () => {
     const review = read('src/components/onboarding/onboarding-review-panel.tsx');
     assert.ok(review.includes('data-testid="onboarding-review-scroll"'));
+    assert.ok(review.includes('data-testid="onboarding-review-mobile-section-nav"'));
+    assert.ok(review.includes('data-testid="onboarding-review-mobile-section-select"'));
+    assert.ok(review.includes('data-testid="onboarding-review-actions"'));
+    assert.ok(review.includes('REVIEW_FIELD_CONTROL_CLASS'));
+    assert.ok(review.includes('text-base sm:text-sm'));
     assert.ok(!review.includes('pb-28'));
-    assert.ok(review.includes('ReviewTabStrip'));
-    assert.ok(review.includes('lg:hidden'));
-    assert.ok(review.includes('lg:sticky lg:top-0'));
+    assert.ok(!review.includes('lg:sticky lg:top-0'));
+    assert.ok(!review.match(/data-testid="onboarding-review-scroll"[\s\S]*sm:p-6/));
   });
 });

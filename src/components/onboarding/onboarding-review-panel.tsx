@@ -69,6 +69,8 @@ import { formatPlanPriceLine, planPublicLabelLocalized } from '@/config/plan-dis
 import { formatZarMoney } from '@/config/zar-format';
 import { invalidateCompletedAnswerReview } from '@/lib/onboarding/invalidate-answer-review';
 
+const REVIEW_FIELD_CONTROL_CLASS = 'mt-1 text-base sm:text-sm';
+
 const TAB_UI_KEY: Record<ReviewTabId, import('@/lib/i18n/onboarding-ui').UiKey> = {
   business: 'reviewTabBusiness',
   brand: 'reviewTabBrand',
@@ -116,7 +118,7 @@ function ReviewTabStrip({
           className={cn(
             'flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium [overflow-wrap:anywhere] transition-colors max-[400px]:text-xs sm:px-3',
             tab === id
-              ? 'bg-indigo-600 text-white'
+              ? 'bg-[var(--accent)] text-[var(--background)]'
               : 'text-[var(--muted)] hover:bg-[var(--surface)]'
           )}
         >
@@ -132,6 +134,82 @@ function ReviewTabStrip({
           )}
         </button>
       ))}
+    </div>
+  );
+}
+
+function ReviewMobileSectionNav({
+  lang,
+  visibleTabs,
+  tab,
+  tabIssues,
+  onSelectTab,
+}: {
+  lang: string;
+  visibleTabs: ReviewTabId[];
+  tab: ReviewTabId;
+  tabIssues: Partial<Record<ReviewTabId, boolean>>;
+  onSelectTab: (id: ReviewTabId) => void;
+}) {
+  const index = Math.max(0, visibleTabs.indexOf(tab));
+  const total = visibleTabs.length;
+  const sectionLabel = uiString(lang, TAB_UI_KEY[tab]);
+  const position = uiString(lang, 'reviewSectionPosition')
+    .replace('{index}', String(index + 1))
+    .replace('{total}', String(total))
+    .replace('{section}', sectionLabel);
+
+  return (
+    <div
+      className="shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-3 lg:hidden sm:px-4"
+      data-testid="onboarding-review-mobile-section-nav"
+    >
+      <p
+        className="mb-2 min-w-0 text-sm font-medium text-[var(--foreground)] [overflow-wrap:anywhere]"
+        data-testid="onboarding-review-section-position"
+      >
+        {position}
+      </p>
+      <label className="block min-w-0 max-w-full">
+        <span className="mb-1 block text-xs font-medium text-[var(--muted)]">
+          {uiString(lang, 'reviewSectionJumpLabel')}
+        </span>
+        <select
+          className="min-h-11 w-full min-w-0 max-w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--foreground)]"
+          value={tab}
+          data-testid="onboarding-review-mobile-section-select"
+          onChange={(e) => onSelectTab(e.target.value as ReviewTabId)}
+        >
+          {visibleTabs.map((id) => (
+            <option key={id} value={id}>
+              {uiString(lang, TAB_UI_KEY[id])}
+              {tabIssues[id] ? ` — ${uiString(lang, 'reviewTabNeedsAttention')}` : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="mt-2 flex min-w-0 gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 min-w-0 flex-1 text-sm"
+          disabled={index <= 0}
+          data-testid="onboarding-review-section-prev"
+          onClick={() => onSelectTab(visibleTabs[index - 1]!)}
+        >
+          {uiString(lang, 'reviewSectionPrev')}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 min-w-0 flex-1 text-sm"
+          disabled={index >= total - 1}
+          data-testid="onboarding-review-section-next"
+          onClick={() => onSelectTab(visibleTabs[index + 1]!)}
+        >
+          {uiString(lang, 'reviewSectionNext')}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -202,6 +280,11 @@ export function OnboardingReviewPanel({
   const [tab, setTab] = useState<ReviewTabId>(visibleTabs[0]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const mobilePreviewCloseRef = useRef<HTMLButtonElement>(null);
+  const reviewScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    reviewScrollRef.current?.scrollTo({ top: 0 });
+  }, [tab]);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -294,23 +377,41 @@ export function OnboardingReviewPanel({
       />
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <ReviewMobileSectionNav
+            lang={lang}
+            visibleTabs={visibleTabs}
+            tab={tab}
+            tabIssues={tabIssues}
+            onSelectTab={setTab}
+          />
+          <div className="sr-only lg:hidden">
+            <ReviewTabStrip
+              lang={lang}
+              visibleTabs={visibleTabs}
+              tab={tab}
+              onSelectTab={setTab}
+              tabIssues={tabIssues}
+            />
+          </div>
+          <div className="hidden shrink-0 border-b border-[var(--border)] bg-[var(--background)] px-4 py-2 sm:px-6 lg:block">
+            <ReviewTabStrip
+              lang={lang}
+              visibleTabs={visibleTabs}
+              tab={tab}
+              onSelectTab={setTab}
+              tabIssues={tabIssues}
+            />
+          </div>
           <div
-            className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain p-4 pb-6 sm:p-6"
+            ref={reviewScrollRef}
+            className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain"
             data-testid="onboarding-review-scroll"
           >
-            <p className="mb-3 text-sm text-[var(--muted)] [overflow-wrap:anywhere] lg:hidden">
-              {uiString(lang, 'reviewSubtitle')}
-            </p>
-            <div className="mb-4 border-b border-[var(--border)] pb-3 lg:sticky lg:top-0 lg:z-10 lg:-mx-6 lg:mb-4 lg:border-b lg:bg-[var(--background)] lg:px-6 lg:pb-2 lg:pt-1">
-              <ReviewTabStrip
-                lang={lang}
-                visibleTabs={visibleTabs}
-                tab={tab}
-                onSelectTab={setTab}
-                tabIssues={tabIssues}
-              />
-            </div>
+            <div className="min-w-0 max-w-full space-y-4 px-3 py-4 sm:px-6 sm:py-6">
+              <p className="text-sm leading-relaxed text-[var(--muted)] [overflow-wrap:anywhere] lg:hidden">
+                {uiString(lang, 'reviewSubtitle')}
+              </p>
 
             {tab === 'business' && (
               <BusinessTab lang={lang} state={state} onChange={pushState} proposals={proposals} onAccept={acceptProposal} />
@@ -359,6 +460,7 @@ export function OnboardingReviewPanel({
                 )}
               </div>
             )}
+            </div>
           </div>
         </div>
 
@@ -417,41 +519,58 @@ export function OnboardingReviewPanel({
         </div>
       )}
 
-      <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] sm:gap-3 sm:px-6 sm:py-3 [@media(max-height:720px)]:gap-2 [@media(max-height:720px)]:py-2">
-        <Button variant="outline" className="min-h-11" onClick={onBack}>
+      <footer
+        className="grid shrink-0 grid-cols-2 gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:gap-3 sm:px-6 sm:py-3 [@media(max-height:720px)]:gap-2 [@media(max-height:720px)]:py-2"
+        data-testid="onboarding-review-actions"
+      >
+        <Button variant="outline" className="min-h-11 min-w-0" onClick={onBack}>
           {uiString(lang, 'backToChat')}
         </Button>
-        <Button variant="outline" className="min-h-11 gap-2" onClick={onSave} disabled={saving}>
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          {uiString(lang, 'reviewSave')}
+        <Button
+          variant="outline"
+          className="min-h-11 min-w-0 gap-2"
+          onClick={onSave}
+          disabled={saving}
+        >
+          {saving ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Save className="h-4 w-4 shrink-0" />}
+          <span className="truncate">{uiString(lang, 'reviewSave')}</span>
         </Button>
-        {saveFlash && (
-          <span className="text-sm text-emerald-600">{uiString(lang, 'reviewSaved')}</span>
-        )}
-        <div className="flex-1" />
+        {saveFlash ? (
+          <span className="col-span-2 text-center text-sm text-emerald-600 dark:text-emerald-400">
+            {uiString(lang, 'reviewSaved')}
+          </span>
+        ) : null}
         {showCloneSite && onCloneSite ? (
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 gap-1.5 whitespace-nowrap text-xs sm:text-sm"
+            className="col-span-2 min-h-11 min-w-0 gap-1.5 text-sm"
             data-testid="onboarding-review-clone-site"
             onClick={onCloneSite}
           >
             <Globe className="h-4 w-4 shrink-0" aria-hidden />
-            {uiString(lang, 'cloneSite')}
+            <span className="truncate">{uiString(lang, 'cloneSite')}</span>
           </Button>
         ) : null}
         {!state.answerReview?.completed && onCheckAnswers ? (
           <Button
-            className="gap-2 min-h-11"
+            className="col-span-2 min-h-11 gap-2 sm:col-span-1 sm:col-start-2"
             onClick={onCheckAnswers}
             data-testid="onboarding-review-check-answers"
           >
             {uiString(lang, 'checkMyAnswers')}
           </Button>
         ) : (
-          <Button className="gap-2 min-h-11" onClick={onLaunch} disabled={launching}>
-            {launching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
+          <Button
+            className="col-span-2 min-h-11 gap-2 sm:col-span-1 sm:col-start-2"
+            onClick={onLaunch}
+            disabled={launching}
+          >
+            {launching ? (
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+            ) : (
+              <Rocket className="h-4 w-4 shrink-0" />
+            )}
             {uiString(lang, 'launch')}
           </Button>
         )}
@@ -639,7 +758,7 @@ function BrandTab({
   onChange: (s: OnboardingState) => void;
 }) {
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 max-w-full space-y-6 [&>*]:min-w-0 [&>*]:max-w-full">
       <OnboardingBrandLogoReview lang={lang} state={state} />
       <OnboardingColorPicker
         state={state}
@@ -1036,14 +1155,18 @@ function Field({
   onBlur?: () => void;
 }) {
   return (
-    <label className="block text-sm">
-      <span className="text-[var(--muted)]">{label}</span>
+    <label className="block min-w-0 max-w-full text-sm">
+      <span className="text-[var(--muted)] [overflow-wrap:anywhere]">{label}</span>
       {textarea ? (
-        <Textarea className="mt-1" value={value || ''} onChange={(e) => onChange(e.target.value)} />
+        <Textarea
+          className={REVIEW_FIELD_CONTROL_CLASS}
+          value={value || ''}
+          onChange={(e) => onChange(e.target.value)}
+        />
       ) : (
         <Input
           id={inputId}
-          className="mt-1"
+          className={REVIEW_FIELD_CONTROL_CLASS}
           type={password ? 'password' : 'text'}
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}

@@ -290,6 +290,10 @@ export const xh: Record<UiKey, string> = {
     'Indawo yokuqala ongakhetha kuyo ye-{product}: okufakiwe, ixesha, nendlela yokubhuka ({topic}).',
   reviewPreviewDialogTitle: 'Umboniso wesayithi',
   reviewTabListLabel: 'Icandelo lophononongo',
+  reviewSectionPrev: 'Icandelo elidlulileyo',
+  reviewSectionNext: 'Icandelo elilandelayo',
+  reviewSectionJumpLabel: 'Tsiba kwicandelo',
+  reviewSectionPosition: '{index} / {total} · {section}',
   reviewLaunchPaymentsChecklist:
     'Iintlawulo eku-intanethi ({providers}): yenza i-akhawunti ye-Yoco yakho uze wongeze izitshixo emva kokupapasha. De kube kuhle, i-checkout ihlala ku-WhatsApp/i-imeyili.',
   reviewApplySuggestion: 'Sebenzisa ingcebiso',

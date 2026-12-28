@@ -67,9 +67,27 @@
 .onboarding-terminal-root[data-terminal-compact='true'] .onboarding-terminal-stage-scroll {
   padding-top: 3.25rem;
   padding-bottom: 0.25rem;
+  min-height: 0;
+}
+
+@media (max-height: 680px) {
+  .onboarding-terminal-root .onboarding-terminal-stage-scroll {
+    min-height: 0;
+  }
+
+  .onboarding-terminal-root
+    .onboarding-terminal-stage-scroll
+    [data-testid='onboarding-visual-stage-scroll'] {
+    justify-content: flex-start;
+  }
 }
 
 .onboarding-terminal-root[data-terminal-compact='true'] [data-testid='onboarding-terminal-footer'] {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.onboarding-terminal-root[data-terminal-compact='true'] .onboarding-optional-extras-actions {
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
 }
