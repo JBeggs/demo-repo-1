@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { emptyOnboardingState } from '@/lib/onboarding/types';
 import { OnboardingGenerationError } from './onboarding-generation-error';
+import { onboardingPlanToken } from '@/lib/onboarding/onboarding-plan-selection';
 import { runOnboardingAiTurn } from './onboarding-ai';
 
 function llmCompanyNameState() {
@@ -121,6 +122,52 @@ describe('runOnboardingAiTurn tool-call-only LLM replies', () => {
     assert.ok(result.assistantMessage.trim().length > 0);
     assert.ok(result.assistantMessage.includes('FR:'));
     assert.ok(fetchMock.mock.callCount() >= 2);
+  });
+
+  it('choose_plan plan token uses scripted path without onboarding LLM chat', async () => {
+    fetchMock.mock.mockImplementation(async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as {
+        tools?: unknown[];
+        response_format?: { type: string };
+        messages?: { content: string }[];
+      };
+      if (body.tools?.length) {
+        throw new Error('onboarding chat LLM must not run for choose_plan');
+      }
+      const userPayload = body.messages?.[body.messages.length - 1]?.content ?? '';
+      if (body.response_format?.type === 'json_object') {
+        const lines = JSON.parse(userPayload) as string[];
+        return textCompletion(
+          JSON.stringify({ lines: lines.map((line) => `FR: ${line}`) })
+        );
+      }
+      return textCompletion(`FR: ${userPayload.slice(0, 120)}`);
+    });
+
+    const result = await runOnboardingAiTurn({
+      state: {
+        ...emptyOnboardingState(),
+        chatLanguage: 'fr',
+        phase: 'choose_plan',
+      },
+      messages: [
+        {
+          id: '1',
+          role: 'user',
+          content: onboardingPlanToken('free'),
+          createdAt: 1,
+        },
+      ],
+    });
+
+    assert.equal(result.state.billingPlanId, 'free');
+    assert.equal(result.state.phase, 'account_email');
+    for (const call of fetchMock.mock.calls) {
+      const body = JSON.parse(String((call.arguments[1] as RequestInit).body)) as {
+        tools?: unknown[];
+      };
+      assert.equal(body.tools?.length ?? 0, 0);
+    }
   });
 
   it('empty content with no tool calls still throws chat_empty_response', async () => {

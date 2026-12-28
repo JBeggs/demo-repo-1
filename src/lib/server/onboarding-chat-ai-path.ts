@@ -9,6 +9,7 @@ export function onboardingChatUsesLlm(state: OnboardingState): boolean {
   if (mustChooseLanguageFirst(resolved)) return false;
   if (isScriptedChatLang(resolved.chatLanguage)) return false;
   if (
+    resolved.phase === 'choose_plan' ||
     resolved.phase === 'account_password' ||
     resolved.phase === 'account_email' ||
     resolved.phase === 'products'
