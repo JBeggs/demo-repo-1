@@ -17,6 +17,7 @@ export type OnboardingPhase =
   | 'language'
   | 'choose_plan'
   | 'account_email'
+  | 'social_confirm'
   | 'account_names'
   | 'account_password'
   | 'company_name'
@@ -122,6 +123,13 @@ export interface OnboardingState {
     lookupSupported: boolean;
   };
   password?: string;
+  /** Password registration (default) vs passwordless social sign-in. */
+  authMode?: 'password' | 'social';
+  socialProfilePending?: boolean;
+  socialAuthConfirmed?: boolean;
+  socialProvider?: string;
+  socialProviderName?: string;
+  socialEmailExists?: boolean;
   firstName?: string;
   lastName?: string;
   companyName?: string;

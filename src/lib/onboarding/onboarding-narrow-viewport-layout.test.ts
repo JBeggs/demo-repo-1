@@ -57,6 +57,15 @@ describe('onboarding narrow viewport layout guards', () => {
     assert.ok(/\[overflow-wrap:anywhere\]/.test(panel));
   });
 
+  it('social login panels use min-w-0 and overflow-wrap guards', () => {
+    const providers = read('src/components/onboarding/onboarding-social-providers.tsx');
+    const confirm = read('src/components/onboarding/onboarding-social-confirm-panel.tsx');
+    for (const src of [providers, confirm]) {
+      assert.ok(src.includes('min-w-0'));
+      assert.ok(src.includes('[overflow-wrap:anywhere]'));
+    }
+  });
+
   it('log, preview, and review overlays stay within viewport width', () => {
     const log = read('src/components/onboarding/onboarding-terminal-log-panel.tsx');
     const preview = read('src/components/onboarding/onboarding-terminal-preview-panel.tsx');

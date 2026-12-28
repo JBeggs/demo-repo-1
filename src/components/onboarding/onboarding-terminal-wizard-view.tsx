@@ -47,6 +47,9 @@ import {
   brandImageJobChargesUsage,
 } from '@/lib/onboarding/brand-image-generation-billing';
 import type { ChatMessage, OnboardingState } from '@/lib/onboarding/types';
+import { OnboardingSocialProviders } from '@/components/onboarding/onboarding-social-providers';
+import { OnboardingSocialConfirmPanel } from '@/components/onboarding/onboarding-social-confirm-panel';
+import type { OnboardingScreen } from '@/lib/onboarding/onboarding-persist';
 import type { OnboardingClientDebugError } from '@/lib/onboarding/onboarding-debug-types';
 import type { ScriptedChatLang } from '@/lib/i18n/scripted-chat-lang';
 import type { StoreLayoutId, HeaderVariantId, FooterVariantId } from '@/lib/site-config';
@@ -58,6 +61,7 @@ export type TerminalWizardViewProps = {
   chatLang: string;
   state: OnboardingState;
   messages: ChatMessage[];
+  screen: OnboardingScreen;
   siteLaunched: boolean;
   showCloneSite: boolean;
   terminalChatOpen: boolean;
@@ -136,6 +140,8 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
   const {
     chatLang,
     state,
+    messages,
+    screen,
     siteLaunched,
     showCloneSite,
     terminalChatOpen,
@@ -416,6 +422,13 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
               visualPanels
             )}
           </OnboardingTerminalVisualStage>
+        ) : state.phase === 'social_confirm' && !browsingHistory ? (
+          <OnboardingSocialConfirmPanel
+            language={chatLang}
+            state={state}
+            disabled={loading || launching}
+            onConfirm={(token) => sendChat(token)}
+          />
         ) : state.phase === 'account_password' && !browsingHistory ? (
           <div
             className={cn(
@@ -470,7 +483,19 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
             ) : null}
           </div>
         ) : (
-          <OnboardingTerminalPrompt
+          <>
+            {state.phase === 'account_email' && !browsingHistory ? (
+              <div className="mx-auto w-full max-w-xl min-w-0 px-3 sm:px-4">
+                <OnboardingSocialProviders
+                  language={chatLang}
+                  state={state}
+                  messages={messages}
+                  screen={screen}
+                  disabled={loading || launching || brandImageBusy}
+                />
+              </div>
+            ) : null}
+            <OnboardingTerminalPrompt
             prompt={displayPrompt || '…'}
             placeholder={composerPlaceholder}
             readOnlyAnswer={historyAnswer}
@@ -481,7 +506,11 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
               sendChat(msg);
             }}
             inputDisabled={
-              loading || launching || brandImageBusy || state.phase === 'account_password'
+              loading ||
+              launching ||
+              brandImageBusy ||
+              state.phase === 'account_password' ||
+              state.phase === 'social_confirm'
             }
             showCursor={!browsingHistory}
             maxLength={composerMaxLength}
@@ -503,6 +532,7 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
             focusInput={autoFocusTextarea}
             compact={terminalCompact}
           />
+          </>
         )}
       </div>
 

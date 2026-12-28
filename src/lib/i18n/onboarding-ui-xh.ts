@@ -154,6 +154,20 @@ export const xh: Record<UiKey, string> = {
     'Thuthukisa iplani yakho ukuze wongeze iimveliso ezininzi, okanye gqiba kamva.',
   changePlanButton: 'Tshintsha iplani',
   accountEmailPrompt: 'Yeyiphi i-imeyile esiyisebenzisele i-akhawunti yakho yomnini?',
+  socialOrEnterEmail: 'okanye faka i-imeyile yakho',
+  socialContinueWith: 'Qhubeka nge-{provider}',
+  socialConfirmPrompt: 'Ngaba ichanekile le nto?',
+  socialConfirmProviderLine: 'Ungene nge-{provider}',
+  socialConfirmNameLine: 'Igama: {name}',
+  socialConfirmEmailLine: 'I-imeyile: {email}',
+  socialConfirmMissingSurnameNote:
+    'Asizange sifumane isibongo ku-{provider} — unokuyongeza kwinyathelo elilandelayo.',
+  socialConfirmYesContinue: 'Ewe, qhubeka',
+  socialConfirmEditDetails: 'Hlela iinkcukacha',
+  socialAuthExpired:
+    'Ukungena kwakho kwezokuxhumana kuphelelwe lixesha. Nceda ungene kwakhona ngomnikezeli wakho.',
+  socialAuthFailed:
+    'Ukungena kwezokuxhumana akuphumelelanga. Zama kwakhona okanye faka i-imeyile yakho ngezantsi.',
   accountFirstNamePrompt: 'Yintoni igama lakho lokuqala? (umz. Alex)',
   accountFirstNameInvalid: 'Faka igama lakho lokuqala (ngaphandle kweenombolo okanye iidilesi ze-imeyile).',
   accountLastNamePrompt: 'Kwaye sesiphi isibongo sakho? (umz. Johnson)',

@@ -49,6 +49,7 @@
     "test:theme": "npx tsx --test src/lib/theme/theme-contrast.test.ts src/lib/theme/theme-preference.test.ts",
     "test:ui-styling": "npx tsx --test src/lib/ui/hardcoded-color-classes.test.ts",
     "test:onboarding-optional-extras-layout": "npx tsx --test src/lib/onboarding/onboarding-optional-extras-layout.test.ts",
+    "test:onboarding-social": "npx tsx --test src/lib/onboarding/onboarding-social-flow.test.ts src/lib/onboarding/onboarding-social-script.test.ts src/lib/onboarding/onboarding-social-layout.test.ts src/lib/server/onboarding-auth-social.test.ts",
     "test:onboarding-optional-extras-scroll": "node scripts/check-onboarding-optional-extras-scroll.mjs",
     "test:viewport-overflow": "MOCK_API=true NEXT_PUBLIC_MOCK_API=true node scripts/check-viewport-overflow.mjs",
     "test:viewport-overflow-detection": "node scripts/prove-overflow-detection.mjs",

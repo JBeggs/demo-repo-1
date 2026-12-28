@@ -320,6 +320,69 @@ export const mockBackend = {
       company: { id: mockCompany.id, slug: mockCompany.slug },
     };
   },
+  async socialProviders() {
+    if (process.env.MOCK_SOCIAL_AUTH === '0') return { providers: [] as const };
+    return {
+      providers: [
+        {
+          id: 'google' as const,
+          name: 'Google',
+          authorize_url: 'https://accounts.google.com/o/oauth2/v2/auth',
+          client_id: 'mock-google-client',
+          scope: 'openid email profile',
+        },
+        {
+          id: 'microsoft' as const,
+          name: 'Microsoft',
+          authorize_url: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
+          client_id: 'mock-microsoft-client',
+          scope: 'openid email profile',
+        },
+      ],
+    };
+  },
+  async socialVerify(input: {
+    provider: string;
+    code: string;
+    email?: string;
+    first_name?: string;
+    last_name?: string;
+  }) {
+    const email = input.email?.trim() || 'social.owner@gmail.com';
+    const registered = this.checkRegistrationEmail(email).registered;
+    return {
+      provider: input.provider,
+      email,
+      email_verified: true,
+      first_name: input.first_name?.trim() || 'Sam',
+      last_name: input.last_name?.trim() || 'Social',
+      email_exists: registered,
+      social_proof_token: `mock-proof-${input.provider}-${input.code}`,
+    };
+  },
+  async socialLogin(socialProofToken: string) {
+    const email = socialProofToken.includes('social.owner')
+      ? 'social.owner@gmail.com'
+      : 'owner@example.com';
+    return this.login(email);
+  },
+  async socialRegister(input: {
+    social_proof_token: string;
+    email: string;
+    firstName?: string;
+    lastName?: string;
+    companyName: string;
+    companyEmail?: string;
+  }) {
+    const reg = await this.register({ email: input.email });
+    if ('access' in reg && reg.access) return reg;
+    return {
+      ...reg,
+      access: 'mock-access',
+      refresh: 'mock-refresh',
+      tokens: { access: 'mock-access', refresh: 'mock-refresh' },
+    };
+  },
   launchTenant(
     accessToken: string,
     body: { company_name: string; company_email: string },
