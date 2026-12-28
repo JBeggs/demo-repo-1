@@ -66,4 +66,13 @@ describe('onboarding narrow viewport layout guards', () => {
     assert.ok(preview.includes('overflow-x-hidden'));
     assert.ok(review.includes('overflow-x-hidden'));
   });
+
+  it('review panel scroll region is not padded for a phantom fixed footer', () => {
+    const review = read('src/components/onboarding/onboarding-review-panel.tsx');
+    assert.ok(review.includes('data-testid="onboarding-review-scroll"'));
+    assert.ok(!review.includes('pb-28'));
+    assert.ok(review.includes('ReviewTabStrip'));
+    assert.ok(review.includes('lg:hidden'));
+    assert.ok(review.includes('lg:sticky lg:top-0'));
+  });
 });
