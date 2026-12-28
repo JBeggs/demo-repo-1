@@ -99,7 +99,6 @@ import {
 } from '@/lib/i18n/onboarding-option-copy';
 import { OnboardingBrandImagePicker } from '@/components/onboarding/onboarding-brand-image-picker';
 import { OnboardingBrandImageProgress } from '@/components/onboarding/onboarding-brand-image-progress';
-import { SiteResetControl } from '@/components/onboarding/site-reset-control';
 import { OnboardingTerminalShell } from '@/components/onboarding/onboarding-terminal-shell';
 import { onboardingChatTurns } from '@/lib/onboarding/onboarding-chat-turns';
 import { OnboardingTerminalWizardView } from '@/components/onboarding/onboarding-terminal-wizard-view';

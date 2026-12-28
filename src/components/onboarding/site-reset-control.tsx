@@ -19,6 +19,7 @@ import { readOwnerApiCredentials } from '@/lib/owner/owner-auth-tokens';
 import type { SiteResetProgressStep } from '@/lib/server/site-reset-progress';
 import { SiteResetProgressScreen } from './site-reset-progress-screen';
 import { shouldShowResetProgressOverlayForStatus } from '@/lib/site-reset/site-reset-progress-overlay';
+import { cn } from '@/lib/utils';
 
 type Phase =
   | 'none'
@@ -74,7 +75,15 @@ async function finishOnboardingRedirect(router: ReturnType<typeof useRouter>, re
   router.push(redirectTo || '/');
 }
 
-export function SiteResetControl({ chatLanguage = 'en' }: { chatLanguage?: string }) {
+export function SiteResetControl({
+  chatLanguage = 'en',
+  variant = 'default',
+}: {
+  chatLanguage?: string;
+  /** Monochrome terminal styling for the onboarding chat log panel. */
+  variant?: 'default' | 'terminal';
+}) {
+  const isTerminal = variant === 'terminal';
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>('loading');
   const [message, setMessage] = useState<string | null>(null);
@@ -314,6 +323,50 @@ export function SiteResetControl({ chatLanguage = 'en' }: { chatLanguage?: strin
     return null;
   }
 
+  const explain = uiString(chatLanguage, 'resetExplain').replace(
+    '{fee}',
+    String(SITE_RESET_FEE_ZAR)
+  );
+
+  const titleClass = isTerminal
+    ? 'font-medium text-[var(--terminal-fg)]'
+    : 'font-medium text-amber-950 dark:text-amber-100';
+  const bodyClass = isTerminal
+    ? 'text-[var(--terminal-muted)]'
+    : 'text-amber-900/90 dark:text-amber-200/90';
+  const labelClass = isTerminal
+    ? 'flex min-h-11 min-w-0 items-center gap-2 text-xs text-[var(--terminal-fg)]'
+    : 'flex min-h-11 min-w-0 items-center gap-2 text-amber-950 dark:text-amber-100';
+  const resetButtonClass = isTerminal
+    ? 'min-h-11 shrink-0 border-[var(--terminal-border)] bg-transparent text-xs text-[var(--terminal-fg)] hover:bg-[var(--terminal-border)]/30'
+    : undefined;
+
+  const resetCheckbox = (
+    <label className={labelClass}>
+      <input
+        type="checkbox"
+        className="h-4 w-4 shrink-0 accent-[var(--terminal-accent)]"
+        checked={removeProducts}
+        onChange={(e) => setRemoveProducts(e.target.checked)}
+      />
+      <span className="min-w-0 break-words">{uiString(chatLanguage, 'resetRemoveProducts')}</span>
+    </label>
+  );
+
+  const resetButton = (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className={resetButtonClass}
+      disabled={submitting}
+      data-testid="site-reset-request-button"
+      onClick={() => void requestReset()}
+    >
+      {uiString(chatLanguage, 'resetMySite')}
+    </Button>
+  );
+
   return (
     <>
       {progressOpen ? (
@@ -327,77 +380,75 @@ export function SiteResetControl({ chatLanguage = 'en' }: { chatLanguage?: strin
           onDismiss={progressError ? dismissProgressOverlay : undefined}
         />
       ) : null}
-      <div className="rounded-lg border border-amber-200 bg-amber-50/80 p-4 text-sm dark:border-amber-900 dark:bg-amber-950/30">
-        <p className="font-medium text-amber-950 dark:text-amber-100">
-          {uiString(chatLanguage, 'resetMySite')}
-        </p>
-        <p className="mt-1 text-amber-900/90 dark:text-amber-200/90">
-          {uiString(chatLanguage, 'resetExplain').replace('{fee}', String(SITE_RESET_FEE_ZAR))}
+      <div
+        className={cn(
+          'min-w-0 text-sm',
+          isTerminal
+            ? 'w-full space-y-2'
+            : 'rounded-lg border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-900 dark:bg-amber-950/30'
+        )}
+        data-testid={isTerminal ? 'site-reset-control-terminal' : 'site-reset-control'}
+      >
+        {!isTerminal ? <p className={titleClass}>{uiString(chatLanguage, 'resetMySite')}</p> : null}
+        <p className={cn(!isTerminal && 'mt-1', 'break-words text-[11px] leading-snug sm:text-xs', bodyClass)}>
+          {explain}
         </p>
         {sessionExpired ? (
-          <p className="mt-3 text-amber-950 dark:text-amber-100">
+          <p className={cn('mt-2', isTerminal ? 'text-[var(--terminal-fg)]' : titleClass)}>
             Your session expired — sign in again.{' '}
-            <Link href={ownerLoginUrlWithNext()} className="font-semibold underline">
+            <Link
+              href={ownerLoginUrlWithNext()}
+              className={cn(
+                'font-semibold underline',
+                isTerminal && 'text-[var(--terminal-fg)]'
+              )}
+            >
               Sign in
             </Link>
           </p>
         ) : phase === 'error' && !progressOpen ? (
-          <div className="mt-3 space-y-3">
+          <div className="mt-2 space-y-2">
             <div className="space-y-2" role="alert">
-              <p className="font-medium text-amber-950 dark:text-amber-100">{message}</p>
+              <p
+                className={cn(
+                  titleClass,
+                  isTerminal && 'text-red-600 dark:text-red-400'
+                )}
+              >
+                {message}
+              </p>
               {debugDetail ? (
                 <p
-                  className="break-words font-mono text-xs text-amber-900 dark:text-amber-200"
+                  className={cn(
+                    'break-words font-mono text-xs',
+                    isTerminal ? 'text-[var(--terminal-muted)]' : 'text-amber-900 dark:text-amber-200'
+                  )}
                   data-testid="site-reset-debug-error-line"
                 >
                   {debugDetail}
                 </p>
               ) : null}
             </div>
-            <label className="flex items-center gap-2 text-amber-950 dark:text-amber-100">
-              <input
-                type="checkbox"
-                checked={removeProducts}
-                onChange={(e) => setRemoveProducts(e.target.checked)}
-              />
-              {uiString(chatLanguage, 'resetRemoveProducts')}
-            </label>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={submitting}
-              onClick={() => void requestReset()}
-            >
-              {uiString(chatLanguage, 'resetMySite')}
-            </Button>
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+              {resetCheckbox}
+              {resetButton}
+            </div>
           </div>
         ) : phase === 'pending' ? (
-          <p className="mt-3 font-medium text-amber-950 dark:text-amber-100">
+          <p className={cn('mt-2 font-medium', isTerminal ? 'text-[var(--terminal-fg)]' : titleClass)}>
             {message || uiString(chatLanguage, 'resetPendingMessage')}
           </p>
         ) : (
-          <div className="mt-3 space-y-3">
+          <div className="mt-2 space-y-2">
             {message ? (
-              <p className="font-medium text-amber-950 dark:text-amber-100">{message}</p>
+              <p className={cn('font-medium', isTerminal ? 'text-[var(--terminal-fg)]' : titleClass)}>
+                {message}
+              </p>
             ) : null}
-            <label className="flex items-center gap-2 text-amber-950 dark:text-amber-100">
-              <input
-                type="checkbox"
-                checked={removeProducts}
-                onChange={(e) => setRemoveProducts(e.target.checked)}
-              />
-              {uiString(chatLanguage, 'resetRemoveProducts')}
-            </label>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={submitting}
-              onClick={() => void requestReset()}
-            >
-              {uiString(chatLanguage, 'resetMySite')}
-            </Button>
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+              {resetCheckbox}
+              {resetButton}
+            </div>
           </div>
         )}
       </div>

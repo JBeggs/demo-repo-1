@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import { OnboardingTerminalCommandLine } from '@/components/onboarding/onboarding-terminal-command-line';
 import { showTerminalBlinkCursor } from '@/lib/onboarding/onboarding-terminal-command-line';
 import { ImageUploadLimitsHint } from '@/components/ui/image-upload-limits-hint';
-import { SiteResetControl } from '@/components/onboarding/site-reset-control';
 import { OnboardingTerminalChrome } from '@/components/onboarding/onboarding-terminal-chrome';
 import { OnboardingTerminalFooter } from '@/components/onboarding/onboarding-terminal-footer';
 import { OnboardingTerminalPrompt } from '@/components/onboarding/onboarding-terminal-prompt';
@@ -397,12 +396,6 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
         onPreviewToggle={onTerminalPreviewToggle}
         onChatToggle={onTerminalChatToggle}
       />
-      {siteLaunched ? (
-        <div className="shrink-0 px-3 pt-2 sm:px-4">
-          <SiteResetControl chatLanguage={chatLang} />
-        </div>
-      ) : null}
-
       <div className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden">
         {isVisualPrimaryStep ? (
           <OnboardingTerminalVisualStage

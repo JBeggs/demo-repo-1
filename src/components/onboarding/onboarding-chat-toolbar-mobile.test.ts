@@ -2,6 +2,24 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
+describe('terminal log panel site reset', () => {
+  it('renders SiteResetControl in the chat footer when the site is launched', () => {
+    const src = readFileSync('src/components/onboarding/onboarding-terminal-log-panel.tsx', 'utf8');
+    assert.match(src, /SiteResetControl/);
+    assert.match(src, /variant="terminal"/);
+    assert.match(src, /siteLaunched\s*\?/);
+    assert.match(src, /chatLang/);
+  });
+
+  it('uses terminal monochrome styling and min-h-11 tap targets', () => {
+    const src = readFileSync('src/components/onboarding/site-reset-control.tsx', 'utf8');
+    assert.match(src, /variant\?: 'default' \| 'terminal'/);
+    assert.match(src, /site-reset-control-terminal/);
+    assert.match(src, /min-h-11/);
+    assert.match(src, /--terminal-border/);
+  });
+});
+
 describe('terminal log panel clone affordance', () => {
   it('exposes Clone a site on narrow and desktop in the chat log panel', () => {
     const src = readFileSync('src/components/onboarding/onboarding-terminal-log-panel.tsx', 'utf8');

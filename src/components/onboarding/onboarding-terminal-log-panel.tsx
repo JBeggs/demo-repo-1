@@ -11,6 +11,7 @@ import { planDisplayTitle } from '@/lib/onboarding/onboarding-plan-selection';
 import { onboardingAnswerReviewEntryAllowed } from '@/lib/onboarding/onboarding-answer-review-entry';
 import type { ChatMessage, OnboardingState } from '@/lib/onboarding/types';
 import type { AiPlanId } from '@/config/ai-allowances';
+import { SiteResetControl } from '@/components/onboarding/site-reset-control';
 import { cn } from '@/lib/utils';
 
 export function OnboardingTerminalLogPanel({
@@ -213,6 +214,9 @@ export function OnboardingTerminalLogPanel({
             </Button>
           ) : null}
         </div>
+        {siteLaunched ? (
+          <SiteResetControl chatLanguage={chatLang} variant="terminal" />
+        ) : null}
         {state.billingPlanId && !siteLaunched ? (
           <p className="text-[11px] text-[var(--terminal-muted)]">
             {planDisplayTitle(chatLang, state.billingPlanId)}
