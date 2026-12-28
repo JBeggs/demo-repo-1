@@ -1,10 +1,17 @@
 'use client';
 
-import type { RefObject, Dispatch, SetStateAction } from 'react';
+import { useRef, useState, type RefObject, type Dispatch, type SetStateAction } from 'react';
+import {
+  shouldAutoFocusTerminalPassword,
+  shouldAutoFocusTerminalTextarea,
+  type TerminalComposerFocusContext,
+} from '@/lib/onboarding/onboarding-terminal-composer-focus';
+import { useTerminalInputAutoFocus } from '@/lib/onboarding/use-terminal-input-auto-focus';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { OnboardingTerminalCommandLine } from '@/components/onboarding/onboarding-terminal-command-line';
+import { showTerminalBlinkCursor } from '@/lib/onboarding/onboarding-terminal-command-line';
 import { ImageUploadLimitsHint } from '@/components/ui/image-upload-limits-hint';
-import { SiteResetControl } from '@/components/onboarding/site-reset-control';
 import { OnboardingTerminalChrome } from '@/components/onboarding/onboarding-terminal-chrome';
 import { OnboardingTerminalFooter } from '@/components/onboarding/onboarding-terminal-footer';
 import { OnboardingTerminalPrompt } from '@/components/onboarding/onboarding-terminal-prompt';
@@ -55,6 +62,8 @@ export type TerminalWizardViewProps = {
   showCloneSite: boolean;
   terminalChatOpen: boolean;
   terminalPreviewOpen: boolean;
+  answerReviewOpen: boolean;
+  terminalCompact: boolean;
   onTerminalChatToggle: () => void;
   onTerminalPreviewToggle: () => void;
   displayPrompt: string;
@@ -131,6 +140,8 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
     showCloneSite,
     terminalChatOpen,
     terminalPreviewOpen,
+    answerReviewOpen,
+    terminalCompact,
     onTerminalChatToggle,
     onTerminalPreviewToggle,
     displayPrompt,
@@ -201,6 +212,35 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
     (state.phase === 'brand_colors' || state.brandColorsConfirmed
       ? state.secondaryColor || '#94A3B8'
       : '#94A3B8');
+
+  const passwordInputRef = useRef<HTMLInputElement>(null);
+  const [passwordFocused, setPasswordFocused] = useState(false);
+
+  const focusContext: TerminalComposerFocusContext = {
+    loading,
+    launching,
+    brandImageBusy,
+    browsingHistory,
+    terminalChatOpen,
+    terminalPreviewOpen,
+    answerReviewOpen,
+    isVisualPrimaryStep,
+    phase: state.phase,
+  };
+
+  const autoFocusTextarea = shouldAutoFocusTerminalTextarea(focusContext);
+  const autoFocusPassword = shouldAutoFocusTerminalPassword(focusContext);
+  const passwordFocusGeneration = `${state.phase}|${loading}|${launching}`;
+
+  useTerminalInputAutoFocus(passwordInputRef, autoFocusPassword, passwordFocusGeneration);
+
+  const passwordDisabled = loading || launching;
+  const passwordBlink = showTerminalBlinkCursor({
+    ready: true,
+    disabled: passwordDisabled,
+    empty: !passwordDraft,
+    focused: passwordFocused,
+  });
 
   const visualPanels = (
     <>
@@ -352,19 +392,15 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
         language={chatLang}
         previewOpen={terminalPreviewOpen}
         chatOpen={terminalChatOpen}
+        compact={terminalCompact}
         onPreviewToggle={onTerminalPreviewToggle}
         onChatToggle={onTerminalChatToggle}
       />
-      {siteLaunched ? (
-        <div className="shrink-0 px-3 pt-2 sm:px-4">
-          <SiteResetControl chatLanguage={chatLang} />
-        </div>
-      ) : null}
-
       <div className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden">
         {isVisualPrimaryStep ? (
           <OnboardingTerminalVisualStage
             prompt={displayPrompt}
+            compact={terminalCompact}
             compactScroll={
               state.phase === 'optional_extras' || state.phase === 'feature_consent'
             }
@@ -376,23 +412,43 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
             )}
           </OnboardingTerminalVisualStage>
         ) : state.phase === 'account_password' && !browsingHistory ? (
-          <div className="mx-auto flex w-full max-w-xl min-w-0 flex-1 flex-col justify-center px-3 py-16 sm:px-4">
+          <div
+            className={cn(
+              'onboarding-terminal-composer-stage mx-auto flex w-full max-w-xl min-w-0 flex-1 flex-col px-3 sm:px-4',
+              terminalCompact ? 'min-h-0 justify-start py-0' : 'justify-center py-16'
+            )}
+          >
             <p className="text-sm sm:text-base" data-testid="onboarding-terminal-prompt">
               {uiString(chatLang, 'accountPasswordPrompt')}
             </p>
             <div
               data-testid="onboarding-account-password-panel"
-              className="mt-4 flex flex-col gap-3"
+              className="mt-2 flex flex-col gap-3"
             >
-              <Input
-                type="password"
-                autoComplete="new-password"
-                className="min-h-11 border-[var(--terminal-border)] bg-transparent text-base"
-                value={passwordDraft}
-                onChange={(e) => onPasswordDraftChange(e.target.value)}
-                placeholder={uiString(chatLang, 'passwordFieldPlaceholder')}
-                disabled={loading || launching}
-              />
+              <OnboardingTerminalCommandLine
+                showBlinkCursor={passwordBlink}
+                onActivate={() =>
+                  passwordInputRef.current?.focus({ preventScroll: true })
+                }
+              >
+                <input
+                  ref={passwordInputRef}
+                  type="password"
+                  autoComplete="new-password"
+                  value={passwordDraft}
+                  onChange={(e) => onPasswordDraftChange(e.target.value)}
+                  placeholder={uiString(chatLang, 'passwordFieldPlaceholder')}
+                  disabled={passwordDisabled}
+                  aria-label={uiString(chatLang, 'passwordFieldPlaceholder')}
+                  data-testid="onboarding-terminal-password-input"
+                  className={cn(
+                    'min-h-11 w-full min-w-0 bg-transparent py-2 text-sm leading-relaxed sm:text-base',
+                    passwordDisabled && 'opacity-50'
+                  )}
+                  onFocus={() => setPasswordFocused(true)}
+                  onBlur={() => setPasswordFocused(false)}
+                />
+              </OnboardingTerminalCommandLine>
               <Button
                 type="button"
                 className="min-h-11 w-full"
@@ -439,7 +495,8 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
             errorDebug={errorDebug}
             showDebugErrors={showDebugErrors}
             chatLang={chatLang}
-            focusInput
+            focusInput={autoFocusTextarea}
+            compact={terminalCompact}
           />
         )}
       </div>

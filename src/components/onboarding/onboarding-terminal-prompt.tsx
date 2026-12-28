@@ -1,6 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef, useState } from 'react';
+import { useTerminalInputAutoFocus } from '@/lib/onboarding/use-terminal-input-auto-focus';
+import { showTerminalBlinkCursor } from '@/lib/onboarding/onboarding-terminal-command-line';
+import {
+  OnboardingTerminalCommandLine,
+} from '@/components/onboarding/onboarding-terminal-command-line';
 import { cn } from '@/lib/utils';
 import { stripMarkdownForTerminalPrompt } from '@/lib/onboarding/onboarding-chat-turns';
 import { OnboardingDebugErrorToggle } from '@/components/onboarding/onboarding-debug-error-toggle';
@@ -27,6 +32,7 @@ export function OnboardingTerminalPrompt({
   showDebugErrors,
   chatLang,
   focusInput,
+  compact,
 }: {
   prompt: string;
   placeholder: string;
@@ -47,15 +53,14 @@ export function OnboardingTerminalPrompt({
   showDebugErrors: boolean;
   chatLang: string;
   focusInput?: boolean;
+  compact?: boolean;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [inputFocused, setInputFocused] = useState(false);
   const displayPrompt = stripMarkdownForTerminalPrompt(prompt);
 
-  useEffect(() => {
-    if (!focusInput || inputDisabled || readOnlyAnswer) return;
-    const t = window.setTimeout(() => textareaRef.current?.focus(), 0);
-    return () => window.clearTimeout(t);
-  }, [focusInput, inputDisabled, readOnlyAnswer, prompt]);
+  const focusEligible = Boolean(focusInput && !inputDisabled && !readOnlyAnswer);
+  useTerminalInputAutoFocus(textareaRef, focusEligible, `${prompt}|${inputDisabled}`);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -68,15 +73,27 @@ export function OnboardingTerminalPrompt({
 
   const focusComposer = () => {
     if (inputDisabled || readOnlyAnswer) return;
-    textareaRef.current?.focus();
+    textareaRef.current?.focus({ preventScroll: true });
   };
 
+  const blinkCursor = showTerminalBlinkCursor({
+    ready: Boolean(showCursor),
+    disabled: inputDisabled,
+    empty: !inputValue,
+    focused: inputFocused,
+  });
+
   return (
-    <div className="mx-auto flex w-full max-w-xl min-w-0 flex-1 flex-col justify-center px-3 py-16 sm:px-4">
+    <div
+      className={cn(
+        'onboarding-terminal-composer-stage mx-auto flex w-full max-w-xl min-w-0 flex-1 flex-col px-3 sm:px-4',
+        compact ? 'min-h-0 justify-start py-0' : 'justify-center py-16'
+      )}
+    >
       <button
         type="button"
         className={cn(
-          'min-h-11 w-full cursor-text text-left text-sm leading-relaxed text-[var(--terminal-fg)] sm:text-base',
+          'w-full cursor-text text-left text-sm leading-relaxed text-[var(--terminal-fg)] sm:text-base',
           (inputDisabled || readOnlyAnswer) && 'cursor-default'
         )}
         data-testid="onboarding-terminal-prompt"
@@ -85,43 +102,48 @@ export function OnboardingTerminalPrompt({
       >
         {displayPrompt}
       </button>
-      {showCursor && !readOnlyAnswer ? (
-        <p className="mt-1 text-sm text-[var(--terminal-muted)]" aria-hidden>
-          {'> '}
-          <span className="onboarding-terminal-cursor">_</span>
-        </p>
-      ) : null}
 
       {readOnlyAnswer ? (
         <p
-          className="mt-4 border-l-2 border-[var(--terminal-border)] pl-3 text-sm text-[var(--terminal-muted)]"
+          className="mt-4 text-sm text-[var(--terminal-muted)]"
           data-testid="onboarding-terminal-history-answer"
         >
+          <span className="text-[var(--terminal-muted)]" aria-hidden>
+            {'> '}
+          </span>
           {readOnlyAnswer}
         </p>
       ) : (
-        <div className="mt-4 min-h-11 min-w-0 py-1" onClick={focusComposer} role="presentation">
-          <textarea
-            ref={textareaRef}
-            rows={2}
-            value={inputValue}
-            maxLength={maxLength}
-            disabled={inputDisabled}
-            aria-label={placeholder}
-            className={cn(
-              'min-h-11 w-full min-w-0 bg-transparent py-2 text-sm leading-relaxed sm:text-base',
-              inputDisabled && 'opacity-50'
-            )}
-            data-testid="onboarding-terminal-input"
-            onChange={(e) => onInputChange(e.target.value)}
-            onKeyDown={handleKeyDown}
-          />
+        <>
+          <OnboardingTerminalCommandLine
+            className="mt-2"
+            showBlinkCursor={blinkCursor}
+            onActivate={focusComposer}
+          >
+            <textarea
+              ref={textareaRef}
+              rows={2}
+              value={inputValue}
+              maxLength={maxLength}
+              disabled={inputDisabled}
+              aria-label={placeholder}
+              className={cn(
+                'min-h-11 w-full min-w-0 bg-transparent py-2 text-sm leading-relaxed sm:text-base',
+                inputDisabled && 'opacity-50'
+              )}
+              data-testid="onboarding-terminal-input"
+              onChange={(e) => onInputChange(e.target.value)}
+              onKeyDown={handleKeyDown}
+              onFocus={() => setInputFocused(true)}
+              onBlur={() => setInputFocused(false)}
+            />
+          </OnboardingTerminalCommandLine>
           {placeholder ? (
             <p className="mt-2 text-[11px] leading-snug text-[var(--terminal-placeholder)] opacity-70 sm:text-xs">
               {placeholder}
             </p>
           ) : null}
-        </div>
+        </>
       )}
 
       {error ? (
