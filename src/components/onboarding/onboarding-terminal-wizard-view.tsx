@@ -245,18 +245,23 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
   const visualPanels = (
     <>
       {state.phase === 'choose_plan' && lastPlanMessage?.embedPricingPlans ? (
-        <OnboardingSelectablePlanCards
-          language={chatLang}
-          lead={lastPlanMessage.pricingPlansLead}
-          selectedPlanId={state.billingPlanId}
-          billingInterval={state.billingPlanInterval ?? 'monthly'}
-          onBillingIntervalChange={(interval) =>
-            setState((prev) => ({ ...prev, billingPlanInterval: interval }))
-          }
-          disabled={loading || launching}
-          onSelectPlan={handleSelectPlan}
-          className="px-0"
-        />
+        <div
+          data-testid="onboarding-plan-picker"
+          className="w-full min-w-0 max-w-full"
+        >
+          <OnboardingSelectablePlanCards
+            language={chatLang}
+            lead={lastPlanMessage.pricingPlansLead}
+            selectedPlanId={state.billingPlanId}
+            billingInterval={state.billingPlanInterval ?? 'monthly'}
+            onBillingIntervalChange={(interval) =>
+              setState((prev) => ({ ...prev, billingPlanInterval: interval }))
+            }
+            disabled={loading || launching}
+            onSelectPlan={handleSelectPlan}
+            className="px-0"
+          />
+        </div>
       ) : null}
       {shouldShowBrandColorsUi(state) && !state.brandColorsConfirmed ? (
         <div data-testid="onboarding-color-picker-panel">
@@ -384,7 +389,7 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
 
   return (
     <div
-      className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+      className="relative flex min-h-0 min-w-0 max-w-full flex-1 flex-col overflow-hidden"
       data-testid="onboarding-chat-card"
     >
       <OnboardingTerminalChrome

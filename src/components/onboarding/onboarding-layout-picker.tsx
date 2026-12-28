@@ -67,7 +67,7 @@ export function OnboardingLayoutPicker({
   };
 
   return (
-    <div className="mx-4 mb-2 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm">
+    <div className="mb-2 w-full min-w-0 max-w-full space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm">
       <p className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
         {uiString(lang, 'layoutPickerTitle')}
       </p>
@@ -103,11 +103,11 @@ export function OnboardingLayoutPicker({
                   className="h-full min-h-[132px]"
                 />
               </div>
-              <div className="flex flex-[3] flex-col justify-start gap-0.5 pr-1">
-                <span className="text-xs font-semibold leading-tight text-[var(--foreground)]">
+              <div className="flex min-w-0 flex-[3] flex-col justify-start gap-0.5 pr-1">
+                <span className="min-w-0 text-xs font-semibold leading-tight text-[var(--foreground)] [overflow-wrap:anywhere]">
                   {storeLayoutLabel(lang, entry.id)}
                 </span>
-                <span className="text-[11px] leading-snug text-[var(--muted)]">
+                <span className="min-w-0 text-[11px] leading-snug text-[var(--muted)] [overflow-wrap:anywhere]">
                   {storeLayoutBlurb(lang, entry.id)}
                 </span>
               </div>

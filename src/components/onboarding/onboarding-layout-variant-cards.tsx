@@ -56,8 +56,10 @@ export function HeaderVariantCards({
                 <main className="min-h-[8px] flex-1 bg-[var(--background)]" />
               </ChromeVariantFrame>
             </div>
-            <span className="text-xs font-semibold text-[var(--foreground)]">{copy.label}</span>
-            <span className="mt-0.5 text-[11px] leading-snug text-[var(--muted)]">
+            <span className="min-w-0 text-xs font-semibold text-[var(--foreground)] [overflow-wrap:anywhere]">
+              {copy.label}
+            </span>
+            <span className="mt-0.5 min-w-0 text-[11px] leading-snug text-[var(--muted)] [overflow-wrap:anywhere]">
               {copy.description}
             </span>
           </button>
@@ -106,8 +108,10 @@ export function FooterVariantCards({
                 <StoreChromeFooter variant={entry.id} />
               </ChromeVariantFrame>
             </div>
-            <span className="text-xs font-semibold text-[var(--foreground)]">{copy.label}</span>
-            <span className="mt-0.5 text-[11px] leading-snug text-[var(--muted)]">
+            <span className="min-w-0 text-xs font-semibold text-[var(--foreground)] [overflow-wrap:anywhere]">
+              {copy.label}
+            </span>
+            <span className="mt-0.5 min-w-0 text-[11px] leading-snug text-[var(--muted)] [overflow-wrap:anywhere]">
               {copy.description}
             </span>
           </button>

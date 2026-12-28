@@ -26,7 +26,7 @@ export function OnboardingTerminalVisualStage({
       )}
     >
       <p
-        className="mb-4 shrink-0 text-sm leading-relaxed text-[var(--terminal-fg)] sm:text-base"
+        className="mb-4 min-w-0 shrink-0 text-sm leading-relaxed text-[var(--terminal-fg)] [overflow-wrap:anywhere] sm:text-base"
         data-testid="onboarding-terminal-prompt"
       >
         {line}

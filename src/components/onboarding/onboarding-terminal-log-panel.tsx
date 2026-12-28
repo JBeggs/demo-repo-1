@@ -70,7 +70,7 @@ export function OnboardingTerminalLogPanel({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col bg-[var(--terminal-bg)] font-mono text-[var(--terminal-fg)]"
+      className="fixed inset-0 z-40 flex min-w-0 max-w-full flex-col overflow-x-hidden bg-[var(--terminal-bg)] font-mono text-[var(--terminal-fg)]"
       data-testid="onboarding-terminal-log-panel"
       role="dialog"
       aria-modal="true"
@@ -120,10 +120,14 @@ export function OnboardingTerminalLogPanel({
             {summary.map((row) => (
               <li
                 key={row.label}
-                className="flex justify-between gap-2 border-b border-[var(--terminal-border)]/50 pb-2"
+                className="flex min-w-0 justify-between gap-2 border-b border-[var(--terminal-border)]/50 pb-2"
               >
-                <span className="text-[var(--terminal-muted)]">{row.label}</span>
-                <span className="min-w-0 max-w-[55%] truncate text-right">{row.value || '—'}</span>
+                <span className="min-w-0 shrink text-[var(--terminal-muted)] [overflow-wrap:anywhere]">
+                  {row.label}
+                </span>
+                <span className="min-w-0 max-w-[55%] shrink-0 text-right [overflow-wrap:anywhere]">
+                  {row.value || '—'}
+                </span>
               </li>
             ))}
           </ul>

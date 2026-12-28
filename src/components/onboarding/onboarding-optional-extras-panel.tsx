@@ -80,23 +80,25 @@ export function OnboardingOptionalExtrasPanel({
   return (
     <div
       data-testid="onboarding-optional-extras"
-      className="flex min-h-0 flex-1 flex-col border-t border-[var(--border)] bg-[var(--surface)]"
+      className="flex min-h-0 min-w-0 max-w-full flex-1 flex-col overflow-x-hidden border-t border-[var(--border)] bg-[var(--surface)]"
     >
-      <div className="shrink-0 px-4 pb-2 pt-3">
-        <p className="text-sm font-medium text-[var(--foreground)]">
+      <div className="min-w-0 shrink-0 px-3 pb-2 pt-3 sm:px-4">
+        <p className="text-sm font-medium text-[var(--foreground)] [overflow-wrap:anywhere]">
           {uiString(language, 'optionalExtrasTitle')}
         </p>
-        <p className="mt-1 text-xs text-[var(--muted)]">{uiString(language, 'optionalExtrasHint')}</p>
+        <p className="mt-1 text-xs text-[var(--muted)] [overflow-wrap:anywhere]">
+          {uiString(language, 'optionalExtrasHint')}
+        </p>
       </div>
       {upgrade ? (
         <div
-          className="mx-4 mb-2 rounded-xl border border-amber-300 bg-amber-50/90 px-4 py-3 dark:border-amber-800 dark:bg-amber-950/40"
+          className="mx-3 mb-2 min-w-0 max-w-full rounded-xl border border-amber-300 bg-amber-50/90 px-3 py-3 dark:border-amber-800 dark:bg-amber-950/40 sm:mx-4 sm:px-4"
           role="alertdialog"
           aria-labelledby="optional-extra-upgrade-body"
         >
           <p
             id="optional-extra-upgrade-body"
-            className="text-sm font-medium text-amber-950 dark:text-amber-100"
+            className="text-sm font-medium text-amber-950 [overflow-wrap:anywhere] dark:text-amber-100"
           >
             {upgrade.body}
           </p>
@@ -133,9 +135,9 @@ export function OnboardingOptionalExtrasPanel({
       <div
         ref={extrasScrollRef}
         data-testid="onboarding-optional-extras-scroll"
-        className="min-h-[11rem] flex-1 overflow-y-auto overscroll-y-contain px-4 pb-2"
+        className="min-h-[11rem] min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-3 pb-2 sm:px-4"
       >
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-2 sm:grid-cols-2">
           {rows.map((row) => {
             const on = selected.includes(row.id);
             return (
@@ -164,11 +166,15 @@ export function OnboardingOptionalExtrasPanel({
                     <Check className="h-3.5 w-3.5" strokeWidth={3} />
                   </span>
                 ) : null}
-                <p className="text-sm font-semibold text-[var(--foreground)]">{row.title}</p>
-                <p className="mt-1 text-xs text-[var(--muted)]">{row.description}</p>
+                <p className="min-w-0 text-sm font-semibold text-[var(--foreground)] [overflow-wrap:anywhere]">
+                  {row.title}
+                </p>
+                <p className="mt-1 min-w-0 text-xs text-[var(--muted)] [overflow-wrap:anywhere]">
+                  {row.description}
+                </p>
                 <p
                   className={cn(
-                    'mt-1 text-[10px]',
+                    'mt-1 min-w-0 text-[10px] [overflow-wrap:anywhere]',
                     row.allowed ? 'text-[var(--muted)]' : 'text-amber-950/85 dark:text-amber-100/90'
                   )}
                 >

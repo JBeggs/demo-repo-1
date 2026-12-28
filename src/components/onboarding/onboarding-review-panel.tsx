@@ -80,6 +80,62 @@ const TAB_UI_KEY: Record<ReviewTabId, import('@/lib/i18n/onboarding-ui').UiKey> 
   plan: 'reviewTabPlan',
 };
 
+function ReviewTabStrip({
+  lang,
+  visibleTabs,
+  tab,
+  onSelectTab,
+  tabIssues,
+  className,
+}: {
+  lang: string;
+  visibleTabs: ReviewTabId[];
+  tab: ReviewTabId;
+  onSelectTab: (id: ReviewTabId) => void;
+  tabIssues: Partial<Record<ReviewTabId, boolean>>;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        'flex max-w-full min-w-0 flex-wrap gap-1 overflow-x-hidden max-[480px]:gap-1.5 lg:flex-nowrap lg:overflow-x-auto lg:overscroll-x-contain lg:[-ms-overflow-style:auto] lg:[scrollbar-width:thin]',
+        className
+      )}
+      role="tablist"
+      aria-label={uiString(lang, 'reviewTabListLabel')}
+      data-testid="onboarding-review-tabs"
+    >
+      {visibleTabs.map((id) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={tab === id}
+          onClick={() => onSelectTab(id)}
+          data-testid={`onboarding-review-tab-${id}`}
+          className={cn(
+            'flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium [overflow-wrap:anywhere] transition-colors max-[400px]:text-xs sm:px-3',
+            tab === id
+              ? 'bg-indigo-600 text-white'
+              : 'text-[var(--muted)] hover:bg-[var(--surface)]'
+          )}
+        >
+          {uiString(lang, TAB_UI_KEY[id])}
+          {tabIssues[id] && (
+            <span
+              className={cn(
+                'h-2 w-2 rounded-full',
+                tab === id ? 'bg-amber-300' : 'bg-amber-500'
+              )}
+              aria-label={uiString(lang, 'reviewTabNeedsAttention')}
+            />
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function OnboardingReviewPanel({
   lang,
   state,
@@ -219,12 +275,16 @@ export function OnboardingReviewPanel({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-[var(--background)]"
+      className="fixed inset-0 z-50 flex min-w-0 max-w-full flex-col overflow-x-hidden bg-[var(--background)]"
       data-testid="onboarding-review-panel"
     >
-      <header className="shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-4 sm:px-6">
-        <h1 className="text-xl font-semibold text-[var(--foreground)]">{uiString(lang, 'reviewTitle')}</h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">{uiString(lang, 'reviewSubtitle')}</p>
+      <header className="min-w-0 shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:px-6 lg:py-4 [@media(max-height:720px)]:py-2">
+        <h1 className="text-lg font-semibold text-[var(--foreground)] [overflow-wrap:anywhere] sm:text-xl">
+          {uiString(lang, 'reviewTitle')}
+        </h1>
+        <p className="mt-1 hidden text-sm text-[var(--muted)] [overflow-wrap:anywhere] lg:block">
+          {uiString(lang, 'reviewSubtitle')}
+        </p>
       </header>
 
       <AutomaticMobilePreviewToggle
@@ -235,44 +295,23 @@ export function OnboardingReviewPanel({
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="relative shrink-0 border-b border-[var(--border)]">
-            <div
-              className="flex flex-wrap gap-1 px-2 py-2 max-[480px]:gap-1.5 sm:px-4 lg:flex-nowrap lg:overflow-x-auto lg:overscroll-x-contain lg:[-ms-overflow-style:auto] lg:[scrollbar-width:thin]"
-              role="tablist"
-              aria-label={uiString(lang, 'reviewTabListLabel')}
-              data-testid="onboarding-review-tabs"
-            >
-            {visibleTabs.map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={tab === id}
-                onClick={() => setTab(id)}
-                data-testid={`onboarding-review-tab-${id}`}
-                className={cn(
-                  'flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                  tab === id
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-[var(--muted)] hover:bg-[var(--surface)]'
-                )}
-              >
-                {uiString(lang, TAB_UI_KEY[id])}
-                {tabIssues[id] && (
-                  <span
-                    className={cn(
-                      'h-2 w-2 rounded-full',
-                      tab === id ? 'bg-amber-300' : 'bg-amber-500'
-                    )}
-                    aria-label={uiString(lang, 'reviewTabNeedsAttention')}
-                  />
-                )}
-              </button>
-            ))}
+          <div
+            className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain p-4 pb-6 sm:p-6"
+            data-testid="onboarding-review-scroll"
+          >
+            <p className="mb-3 text-sm text-[var(--muted)] [overflow-wrap:anywhere] lg:hidden">
+              {uiString(lang, 'reviewSubtitle')}
+            </p>
+            <div className="mb-4 border-b border-[var(--border)] pb-3 lg:sticky lg:top-0 lg:z-10 lg:-mx-6 lg:mb-4 lg:border-b lg:bg-[var(--background)] lg:px-6 lg:pb-2 lg:pt-1">
+              <ReviewTabStrip
+                lang={lang}
+                visibleTabs={visibleTabs}
+                tab={tab}
+                onSelectTab={setTab}
+                tabIssues={tabIssues}
+              />
             </div>
-          </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-28 sm:p-6 sm:pb-28">
             {tab === 'business' && (
               <BusinessTab lang={lang} state={state} onChange={pushState} proposals={proposals} onAccept={acceptProposal} />
             )}
@@ -310,6 +349,15 @@ export function OnboardingReviewPanel({
             )}
             {tab === 'plan' && (
               <PlanTab lang={lang} state={state} onChange={pushState} />
+            )}
+
+            {launchPaymentsChecklistVisible(state) && (
+              <div className="mt-4 w-full min-w-0 max-w-full rounded-xl border border-amber-300/80 bg-amber-50 px-3 py-3 text-sm text-amber-950 [overflow-wrap:anywhere] dark:border-amber-700/80 dark:bg-amber-950/40 dark:text-amber-50 sm:px-4">
+                {uiString(lang, 'reviewLaunchPaymentsChecklist').replace(
+                  '{providers}',
+                  launchPaymentsProviderLabels(state)
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -369,16 +417,7 @@ export function OnboardingReviewPanel({
         </div>
       )}
 
-      {launchPaymentsChecklistVisible(state) && (
-        <div className="mx-4 mb-2 rounded-xl border border-amber-300/80 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-700/80 dark:bg-amber-950/40 dark:text-amber-50 sm:mx-6">
-          {uiString(lang, 'reviewLaunchPaymentsChecklist').replace(
-            '{providers}',
-            launchPaymentsProviderLabels(state)
-          )}
-        </div>
-      )}
-
-      <footer className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] sm:px-6">
+      <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] sm:gap-3 sm:px-6 sm:py-3 [@media(max-height:720px)]:gap-2 [@media(max-height:720px)]:py-2">
         <Button variant="outline" className="min-h-11" onClick={onBack}>
           {uiString(lang, 'backToChat')}
         </Button>
