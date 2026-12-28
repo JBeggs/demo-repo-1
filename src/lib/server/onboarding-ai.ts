@@ -1,5 +1,5 @@
 import type { ChatMessage } from '@/lib/onboarding/types';
-import type { OnboardingState } from '@/lib/onboarding/types';
+import type { OnboardingPhase, OnboardingState } from '@/lib/onboarding/types';
 import { runScriptedOnboardingTurn } from './onboarding-script';
 import { localizeScriptedTurnResult } from './onboarding-ai-i18n';
 import { aiConfigured, chatCompletion } from './ai-client';
@@ -20,6 +20,7 @@ import {
 import { scrubChatMessageContentForServer } from '@/lib/onboarding/onboarding-chat-image-sanitize';
 import { onboardingChatUsesLlm } from './onboarding-chat-ai-path';
 import { OnboardingGenerationError } from './onboarding-generation-error';
+import type { OnboardingChatTurnResult } from './onboarding-chat-turn';
 
 const UPDATE_STATE_TOOL = {
   type: 'function' as const,
@@ -45,6 +46,114 @@ const UPDATE_STATE_TOOL = {
     },
   },
 };
+
+/** Onboarding phases tied to fields the LLM may set via update_onboarding_state. */
+const TOOL_PATCH_COLLECT_PHASE: Partial<Record<keyof OnboardingState, OnboardingPhase>> = {
+  chatLanguage: 'language',
+  email: 'account_email',
+  companyName: 'company_name',
+  whatYouSell: 'what_you_sell',
+  description: 'what_you_sell',
+  addressLine: 'address',
+  contactEmail: 'contact',
+  contactPhone: 'contact',
+  brandColor: 'brand_colors',
+  layout: 'layout',
+};
+
+const COLLECT_PHASE_ORDER: OnboardingPhase[] = [
+  'language',
+  'account_email',
+  'company_name',
+  'what_you_sell',
+  'address',
+  'contact',
+  'brand_colors',
+  'layout',
+];
+
+function collectPhaseIndex(phase: OnboardingPhase): number {
+  const i = COLLECT_PHASE_ORDER.indexOf(phase);
+  return i < 0 ? 0 : i;
+}
+
+function entryPhaseForToolPatches(
+  patchedKeys: Set<string>,
+  explicitPhase?: OnboardingPhase
+): OnboardingPhase | null {
+  if (explicitPhase) return explicitPhase;
+  let best: OnboardingPhase | null = null;
+  let bestIdx = -1;
+  for (const key of patchedKeys) {
+    const phase = TOOL_PATCH_COLLECT_PHASE[key as keyof OnboardingState];
+    if (!phase) continue;
+    const idx = collectPhaseIndex(phase);
+    if (idx > bestIdx) {
+      bestIdx = idx;
+      best = phase;
+    }
+  }
+  return best;
+}
+
+function applyOnboardingStateToolCalls(
+  resolved: OnboardingState,
+  toolCalls: { name: string; arguments: string }[] | undefined
+): {
+  state: OnboardingState;
+  appliedUpdateCalls: number;
+  patchedKeys: Set<string>;
+  explicitPhase?: OnboardingPhase;
+} {
+  let state = resolvePhaseFromAnswers({ ...resolved });
+  const patchedKeys = new Set<string>();
+  let appliedUpdateCalls = 0;
+  let explicitPhase: OnboardingPhase | undefined;
+
+  for (const call of toolCalls || []) {
+    if (call.name !== 'update_onboarding_state') continue;
+    appliedUpdateCalls += 1;
+    const patch = JSON.parse(call.arguments) as Partial<OnboardingState>;
+    const { password: _drop, ...safe } = patch as Partial<OnboardingState> & { password?: string };
+    void _drop;
+    for (const key of Object.keys(safe)) {
+      patchedKeys.add(key);
+    }
+    if (safe.phase) {
+      explicitPhase = safe.phase;
+    }
+    state = resolvePhaseFromAnswers({ ...state, ...safe, products: state.products });
+  }
+
+  return { state, appliedUpdateCalls, patchedKeys, explicitPhase };
+}
+
+function runScriptedOnboardingAfterToolOnlyUpdate(params: {
+  messages: ChatMessage[];
+  state: OnboardingState;
+  patchedKeys: Set<string>;
+  explicitPhase?: OnboardingPhase;
+}): OnboardingChatTurnResult {
+  const scriptedMessages =
+    params.messages.length && params.messages[params.messages.length - 1]?.role === 'user'
+      ? params.messages.slice(0, -1)
+      : params.messages;
+  const entryPhase = entryPhaseForToolPatches(params.patchedKeys, params.explicitPhase);
+  const scriptedState = entryPhase
+    ? { ...params.state, phase: entryPhase }
+    : params.state;
+  return runScriptedOnboardingTurn(scriptedMessages, scriptedState);
+}
+
+function assertAssistantReplyPolicy(assistantMessage: string): void {
+  if (messageAsksForPassword(assistantMessage) || /site setup assistant/i.test(assistantMessage)) {
+    throw new OnboardingGenerationError(
+      'chat_policy_violation',
+      'Chat AI returned disallowed content (password or duplicate greeting)',
+      'chat_llm'
+    );
+  }
+}
 
 export async function runOnboardingAiTurn(params: {
   messages: ChatMessage[];
@@ -97,35 +206,45 @@ Current state JSON: ${JSON.stringify(redactStateForAiPrompt(resolved))}`;
     tools: [UPDATE_STATE_TOOL],
   });
 
-  const trimmed = content?.trim();
+  const { state, appliedUpdateCalls, patchedKeys, explicitPhase } = applyOnboardingStateToolCalls(
+    resolved,
+    toolCalls
+  );
+
+  const trimmed = content?.trim() ?? '';
+
+  let turn: OnboardingChatTurnResult;
   if (!trimmed) {
-    throw new OnboardingGenerationError('chat_empty_response', 'Chat AI returned an empty reply', 'chat_llm');
-  }
-  if (messageAsksForPassword(trimmed) || /site setup assistant/i.test(trimmed)) {
-    throw new OnboardingGenerationError(
-      'chat_policy_violation',
-      'Chat AI returned disallowed content (password or duplicate greeting)',
-      'chat_llm'
-    );
-  }
-
-  let state = resolvePhaseFromAnswers({ ...resolved });
-  for (const call of toolCalls || []) {
-    if (call.name === 'update_onboarding_state') {
-      const patch = JSON.parse(call.arguments) as Partial<OnboardingState>;
-      const { password: _drop, ...safe } = patch as Partial<OnboardingState> & { password?: string };
-      void _drop;
-      state = resolvePhaseFromAnswers({ ...state, ...safe, products: state.products });
+    if (appliedUpdateCalls === 0) {
+      throw new OnboardingGenerationError(
+        'chat_empty_response',
+        'Chat AI returned an empty reply',
+        'chat_llm'
+      );
     }
+    const scripted = runScriptedOnboardingAfterToolOnlyUpdate({
+      messages: params.messages,
+      state,
+      patchedKeys,
+      explicitPhase,
+    });
+    turn = await localizeScriptedTurnResult({
+      ...scripted,
+      assistantMessage: sanitizeAssistantReply(scripted.assistantMessage, state),
+    });
+  } else {
+    assertAssistantReplyPolicy(trimmed);
+    const phase = state.phase;
+    const opts = onboardingOptionsForPhase(phase, state);
+    const base = sanitizeAssistantReply(trimmed, state);
+    turn = await localizeScriptedTurnResult({
+      assistantMessage: appendOptionsToMessage(base, phase, state),
+      state,
+      quickReplies: opts.options,
+      validationError: false,
+    });
   }
 
-  const phase = state.phase;
-  const opts = onboardingOptionsForPhase(phase, state);
-  const base = sanitizeAssistantReply(trimmed, state);
-  return localizeScriptedTurnResult({
-    assistantMessage: appendOptionsToMessage(base, phase, state),
-    state,
-    quickReplies: opts.options,
-    validationError: false,
-  });
+  assertAssistantReplyPolicy(turn.assistantMessage);
+  return turn;
 }
