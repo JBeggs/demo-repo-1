@@ -80,6 +80,9 @@ describe('visual picker mobile scroll layout', () => {
     assert.ok(review.includes('onboarding-review-mobile-section-select'));
     assert.ok(review.includes('onboarding-review-section-prev'));
     assert.ok(review.includes('onboarding-review-section-next'));
+    assert.ok(review.includes('ChevronLeft'));
+    assert.ok(review.includes('onboarding-review-mobile-section-nav'));
+    assert.ok(/data-testid="onboarding-review-scroll"[\s\S]*ReviewMobileSectionNav/.test(review));
     assert.ok(!review.includes('lg:sticky lg:top-0'));
     assert.ok(review.includes('sr-only lg:hidden'));
     assert.ok(review.includes('hidden shrink-0 border-b'));

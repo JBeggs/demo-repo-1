@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Globe, Loader2, Rocket, Save, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Globe, Loader2, Rocket, Save, X } from 'lucide-react';
 import { onboardingOwnerPreviewContent } from '@/lib/onboarding/onboarding-owner-preview-content';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -162,22 +162,28 @@ function ReviewMobileSectionNav({
 
   return (
     <div
-      className="shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-3 lg:hidden sm:px-4"
+      className="onboarding-review-mobile-section-nav sticky top-0 z-10 -mx-3 mb-3 border-b border-[var(--border)] bg-[var(--background)] px-3 py-1.5 sm:-mx-6 sm:px-6 lg:hidden"
       data-testid="onboarding-review-mobile-section-nav"
     >
-      <p
-        className="mb-2 min-w-0 text-sm font-medium text-[var(--foreground)] [overflow-wrap:anywhere]"
-        data-testid="onboarding-review-section-position"
-      >
+      <p className="sr-only" data-testid="onboarding-review-section-position">
         {position}
       </p>
-      <label className="block min-w-0 max-w-full">
-        <span className="mb-1 block text-xs font-medium text-[var(--muted)]">
-          {uiString(lang, 'reviewSectionJumpLabel')}
-        </span>
+      <div className="flex min-h-11 min-w-0 max-w-full items-center gap-1.5">
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 w-11 shrink-0 p-0"
+          disabled={index <= 0}
+          data-testid="onboarding-review-section-prev"
+          aria-label={uiString(lang, 'reviewSectionPrev')}
+          onClick={() => onSelectTab(visibleTabs[index - 1]!)}
+        >
+          <ChevronLeft className="h-5 w-5 shrink-0" aria-hidden />
+        </Button>
         <select
-          className="min-h-11 w-full min-w-0 max-w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--foreground)]"
+          className="h-11 min-h-11 min-w-0 flex-1 truncate rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-base text-[var(--foreground)]"
           value={tab}
+          aria-label={uiString(lang, 'reviewSectionJumpLabel')}
           data-testid="onboarding-review-mobile-section-select"
           onChange={(e) => onSelectTab(e.target.value as ReviewTabId)}
         >
@@ -188,27 +194,16 @@ function ReviewMobileSectionNav({
             </option>
           ))}
         </select>
-      </label>
-      <div className="mt-2 flex min-w-0 gap-2">
         <Button
           type="button"
           variant="outline"
-          className="min-h-11 min-w-0 flex-1 text-sm"
-          disabled={index <= 0}
-          data-testid="onboarding-review-section-prev"
-          onClick={() => onSelectTab(visibleTabs[index - 1]!)}
-        >
-          {uiString(lang, 'reviewSectionPrev')}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          className="min-h-11 min-w-0 flex-1 text-sm"
+          className="h-11 w-11 shrink-0 p-0"
           disabled={index >= total - 1}
           data-testid="onboarding-review-section-next"
+          aria-label={uiString(lang, 'reviewSectionNext')}
           onClick={() => onSelectTab(visibleTabs[index + 1]!)}
         >
-          {uiString(lang, 'reviewSectionNext')}
+          <ChevronRight className="h-5 w-5 shrink-0" aria-hidden />
         </Button>
       </div>
     </div>
@@ -362,8 +357,8 @@ export function OnboardingReviewPanel({
       className="onboarding-review-viewport-shell flex min-h-0 min-w-0 max-w-full flex-col bg-[var(--background)]"
       data-testid="onboarding-review-panel"
     >
-      <header className="min-w-0 shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:px-6 lg:py-4 [@media(max-height:720px)]:py-2">
-        <h1 className="text-lg font-semibold text-[var(--foreground)] [overflow-wrap:anywhere] sm:text-xl">
+      <header className="onboarding-review-header min-w-0 shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:px-6 lg:py-4 [@media(max-height:520px)]:py-1.5 [@media(max-height:720px)]:py-2">
+        <h1 className="text-lg font-semibold text-[var(--foreground)] [overflow-wrap:anywhere] sm:text-xl [@media(max-height:520px)]:text-base">
           {uiString(lang, 'reviewTitle')}
         </h1>
         <p className="mt-1 hidden text-sm text-[var(--muted)] [overflow-wrap:anywhere] lg:block">
@@ -379,13 +374,6 @@ export function OnboardingReviewPanel({
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:min-h-0 lg:flex-row">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <ReviewMobileSectionNav
-            lang={lang}
-            visibleTabs={visibleTabs}
-            tab={tab}
-            tabIssues={tabIssues}
-            onSelectTab={setTab}
-          />
           <div className="sr-only lg:hidden">
             <ReviewTabStrip
               lang={lang}
@@ -409,8 +397,15 @@ export function OnboardingReviewPanel({
             className="onboarding-review-scroll min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
             data-testid="onboarding-review-scroll"
           >
-            <div className="min-w-0 max-w-full space-y-4 px-3 py-4 sm:px-6 sm:py-6">
-              <p className="text-sm leading-relaxed text-[var(--muted)] [overflow-wrap:anywhere] lg:hidden">
+            <div className="min-w-0 max-w-full space-y-4 px-3 py-3 sm:px-6 sm:py-6 [@media(max-height:520px)]:py-2">
+              <ReviewMobileSectionNav
+                lang={lang}
+                visibleTabs={visibleTabs}
+                tab={tab}
+                tabIssues={tabIssues}
+                onSelectTab={setTab}
+              />
+              <p className="text-sm leading-relaxed text-[var(--muted)] [overflow-wrap:anywhere] lg:hidden [@media(max-height:520px)]:hidden">
                 {uiString(lang, 'reviewSubtitle')}
               </p>
 
@@ -576,8 +571,8 @@ export function OnboardingReviewPanel({
           </Button>
         )}
         {error ? (
-          <div className="col-span-2 min-w-0 space-y-2 border-t border-[var(--border)] pt-2">
-            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+          <div className="col-span-2 max-h-28 min-w-0 space-y-2 overflow-y-auto overscroll-y-contain border-t border-[var(--border)] pt-2">
+            <p className="text-sm text-red-600 dark:text-red-400 [overflow-wrap:anywhere]">{error}</p>
             <OnboardingDebugErrorToggle
               lang={lang}
               showDebugErrors={Boolean(showDebugErrors)}
@@ -606,7 +601,7 @@ function AutomaticMobilePreviewToggle({
 }) {
   if (open) return null;
   return (
-    <div className="flex justify-end border-b border-[var(--border)] px-4 py-2 lg:hidden">
+    <div className="flex justify-end border-b border-[var(--border)] px-4 py-2 max-[520px]:hidden [@media(max-height:520px)]:hidden lg:hidden">
       <Button
         type="button"
         variant="ghost"

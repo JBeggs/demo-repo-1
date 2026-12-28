@@ -89,6 +89,9 @@ describe('onboarding narrow viewport layout guards', () => {
     assert.ok(review.includes('REVIEW_FIELD_CONTROL_CLASS'));
     assert.ok(review.includes('text-base sm:text-sm'));
     assert.ok(terminalCss.includes('.onboarding-review-viewport-shell'));
+    assert.ok(terminalCss.includes('.onboarding-review-scroll'));
+    assert.ok(terminalCss.includes('min-height: 9.375rem'));
+    assert.ok(terminalCss.includes('min-height: 15rem'));
     assert.ok(terminalCss.includes('var(--onboarding-vh'));
     assert.ok(terminalCss.includes("data-testid='onboarding-terminal-command-line'"));
     assert.ok(!terminalCss.match(/\.onboarding-terminal-root textarea,/));
