@@ -1,3 +1,3 @@
-# About Fake Business Name
+# About Open whenever
 
-Fake Business Name focuses on Bakery & food. We deliver nationwide across South Africa.
+Open whenever focuses on services & consulting. We deliver nationwide across South Africa.
