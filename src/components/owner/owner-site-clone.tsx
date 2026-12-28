@@ -213,8 +213,8 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
           <CardTitle className="text-lg">Clone a site</CardTitle>
         </div>
         <CardDescription>
-          Paste a public website URL to crawl key pages and launch a Cursor build that adapts
-          it for your brand.
+          Paste a public website URL to capture layout, colours, and structure from that site.
+          Your existing site copy, products, and contact details stay as they are.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -282,7 +282,7 @@ export function OwnerSiteClone({ ownerHeaders }: { ownerHeaders?: () => Record<s
           <div className="space-y-4">
             <div>
               <p className="mb-2 text-sm font-medium text-[var(--foreground)]">Site blueprint extracted:</p>
-              <SiteCloneBlueprintPreview blueprint={blueprint} />
+              <SiteCloneBlueprintPreview blueprint={blueprint} omitSourceCopy />
             </div>
             <div className="space-y-1">
               <label htmlFor="clone-notes-review" className="text-sm font-medium text-[var(--foreground)]">

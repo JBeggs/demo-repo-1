@@ -196,7 +196,7 @@ export const xh: Record<UiKey, string> = {
   terminalNext: 'Okulandelayo',
   cloneSite: 'Yenza ikhopi yesayithi',
   clonePanelDescription:
-    'Namathisela nayiphi na i-URL yewebhusayithi esesidlangeni ukuze uvakashele amaphepha abalulekile kwaye ukhuphe umxholo, emva koko uqalise ukwakha kwe-Cursor olulungelelanisa ibhrendi yakho.',
+    'Namathisela i-URL yewebhusayithi esesidlangeni ukuze usebenzise uyilo, imibala nesakhiwo sayo. Iimpendulo zakho zokungena nomxholo webhizinisi kuyahlala — umbhalo wephepha lomthombo nolwazi lokuxhumana alungeniswa.',
   cloneCapturedSummaryTitle: 'Umxholo wokungena uhlanganisiwe ekwakheni ikhophi',
   cloneWebsiteUrlLabel: 'I-URL yewebhusayithi',
   cloneUrlHintPublic: 'Kuphela i-http:// okanye i-https:// esesidlangeni.',

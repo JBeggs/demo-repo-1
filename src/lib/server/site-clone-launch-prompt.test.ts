@@ -41,12 +41,13 @@ const blueprint: SiteBlueprint = {
 };
 
 describe('buildClonePrompt', () => {
-  it('includes companyId and site-config instructions', () => {
+  it('includes companyId and site-config instructions when importing source content', () => {
     const prompt = buildClonePrompt(
       blueprint,
       'Owner notes here',
       'company-abc-123',
-      'acme-shop'
+      'acme-shop',
+      { includeSourceContent: true }
     );
     assert.match(prompt, /Company ID: company-abc-123/);
     assert.match(prompt, /Company slug: acme-shop/);
@@ -56,8 +57,10 @@ describe('buildClonePrompt', () => {
     assert.match(prompt, /Owner notes here/);
   });
 
-  it('includes multi-page paths, body copy, contact, and crawl errors', () => {
-    const prompt = buildClonePrompt(blueprint, '', 'co', 'slug');
+  it('includes multi-page paths, body copy, contact, and crawl errors when importing source content', () => {
+    const prompt = buildClonePrompt(blueprint, '', 'co', 'slug', {
+      includeSourceContent: true,
+    });
     assert.match(prompt, /Pages crawled: 2/);
     assert.match(prompt, /### \/about/);
     assert.match(prompt, /We started in 1999/);
@@ -65,6 +68,30 @@ describe('buildClonePrompt', () => {
     assert.match(prompt, /555-0100/);
     assert.match(prompt, /facebook\.com\/example/);
     assert.match(prompt, /Server returned 404/);
+    assert.match(prompt, /Welcome to our shop/);
+    assert.match(prompt, /## Multi-page site content/);
+  });
+
+  it('omits source copy and forbids content overwrite when site already has content', () => {
+    const prompt = buildClonePrompt(blueprint, 'Keep our products.', 'co', 'slug', {
+      includeSourceContent: false,
+    });
+    assert.match(prompt, /visual and structural reference only/);
+    assert.doesNotMatch(prompt, /We started in 1999/);
+    assert.doesNotMatch(prompt, /Welcome to our shop/);
+    assert.doesNotMatch(prompt, /hello@example.com/);
+    assert.doesNotMatch(prompt, /555-0100/);
+    assert.doesNotMatch(prompt, /facebook\.com\/example/);
+    assert.doesNotMatch(prompt, /## Contact & social/);
+    assert.doesNotMatch(prompt, /Images:/);
+    assert.match(prompt, /Do NOT clone, import, or overwrite existing site content/);
+    assert.match(prompt, /## Visual Hints/);
+    assert.match(prompt, /Navigation structure/);
+    assert.match(prompt, /Server returned 404/);
+  });
+
+  it('defaults to including source content when option omitted', () => {
+    const prompt = buildClonePrompt(blueprint, '', 'co', 'slug');
     assert.match(prompt, /Welcome to our shop/);
   });
 });

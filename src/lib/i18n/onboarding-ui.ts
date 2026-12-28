@@ -773,7 +773,7 @@ export const ONBOARDING_UI_EN: Record<UiKey, string> = {
   terminalNext: 'Next',
   cloneSite: 'Clone a site',
   clonePanelDescription:
-    'Paste any public website URL to crawl key pages and extract content, then launch a Cursor build that adapts it for your brand.',
+    'Paste a public website URL to borrow its layout, colours, and structure. Your onboarding answers and business copy are kept — source page text and contact info are not imported.',
   cloneCapturedSummaryTitle: 'Onboarding context included in the clone build',
   cloneWebsiteUrlLabel: 'Website URL',
   cloneUrlHintPublic: 'Public http:// or https:// only.',
@@ -1125,7 +1125,7 @@ const af: Record<UiKey, string> = {
   terminalNext: 'Volgende',
   cloneSite: 'Kloon ’n werf',
   clonePanelDescription:
-    'Plak enige publieke werf-URL om sleutelbladsye te besoek en inhoud te onttrek, en begin dan ’n Cursor-bou wat dit vir jou handelsmerk aanpas.',
+    'Plak ’n publieke werf-URL om uitleg, kleure en struktuur daarvan te gebruik. Jou opstelling-antwoorde en besigheidskopie bly — teks en kontakbesonderhede van die bron-word nie ingevoer nie.',
   cloneCapturedSummaryTitle: 'Opstelling-konteks ingesluit by die kloon-bou',
   cloneWebsiteUrlLabel: 'Werf-URL',
   cloneUrlHintPublic: 'Slegs publieke http:// of https://.',
@@ -1476,7 +1476,7 @@ const zu: Record<UiKey, string> = {
   terminalNext: 'Okulandelayo',
   cloneSite: 'Kopa isayithi',
   clonePanelDescription:
-    'Namathisela noma iyiphi i-URL yewebhusayithi evulelekile ukuze uvakashele amakhasi abalulekile futhi ukhishwe okuqukethwe, bese uqala ukwakha kwe-Cursor okulungisa ibhrendi yakho.',
+    'Namathisela i-URL yewebhusayithi evulelekile ukuze usebenzise ukuhleleka, imibala nesakhiwo sayo. Izimpendulo zakho zokungena nombhalo webhizinisi kuyahlala — umbhalo wekhasi lomthombo nolwazi lokuxhumana alungeniswa.',
   cloneCapturedSummaryTitle: 'Umongo wokungena uhlanganiswe ekwakheni ikhophi',
   cloneWebsiteUrlLabel: 'I-URL yewebhusayithi',
   cloneUrlHintPublic: 'Kuphela i-http:// noma i-https:// evulelekile.',

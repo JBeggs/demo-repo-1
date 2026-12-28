@@ -365,7 +365,7 @@ export function OnboardingCloneSite({ credentials, onBack }: OnboardingCloneSite
           {/* Blueprint review */}
           {step === 'reviewed' && blueprint && (
             <div className="space-y-4">
-              <SiteCloneBlueprintPreview blueprint={blueprint} />
+              <SiteCloneBlueprintPreview blueprint={blueprint} omitSourceCopy />
               <div className="space-y-1">
                 <label htmlFor="ob-clone-notes-2" className="text-sm font-medium text-[var(--foreground)]">
                   Adaptation notes{' '}
