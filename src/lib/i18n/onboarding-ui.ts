@@ -247,6 +247,10 @@ export type UiKey =
   | 'productDescriptionDraftService'
   | 'reviewPreviewDialogTitle'
   | 'reviewTabListLabel'
+  | 'reviewSectionPrev'
+  | 'reviewSectionNext'
+  | 'reviewSectionJumpLabel'
+  | 'reviewSectionPosition'
   | 'reviewLaunchPaymentsChecklist'
   | 'reviewApplySuggestion'
   | 'reviewPageTitle'
@@ -521,6 +525,10 @@ export const ONBOARDING_UI_KEYS: UiKey[] = [
   'reviewLivePreview',
   'reviewPreviewDialogTitle',
   'reviewTabListLabel',
+  'reviewSectionPrev',
+  'reviewSectionNext',
+  'reviewSectionJumpLabel',
+  'reviewSectionPosition',
   'reviewLaunchPaymentsChecklist',
   'reviewApplySuggestion',
   'reviewPageTitle',
@@ -867,6 +875,10 @@ export const ONBOARDING_UI_EN: Record<UiKey, string> = {
     "Optional starting point for {product}: what's included, duration, and how customers book ({topic}).",
   reviewPreviewDialogTitle: 'Site preview',
   reviewTabListLabel: 'Review sections',
+  reviewSectionPrev: 'Previous section',
+  reviewSectionNext: 'Next section',
+  reviewSectionJumpLabel: 'Jump to section',
+  reviewSectionPosition: '{index} / {total} · {section}',
   reviewLaunchPaymentsChecklist:
     'Online payments ({providers}): create and verify your own Yoco merchant account and add gateway keys after launch. Until keys are set, customers checkout via WhatsApp or email — not card.',
   reviewApplySuggestion: 'Apply suggestion',
@@ -1219,6 +1231,10 @@ const af: Record<UiKey, string> = {
     'Opsionele vertrekpunt vir {product}: wat ingesluit is, duur en hoe klante bespreek ({topic}).',
   reviewPreviewDialogTitle: 'Werfvoorskou',
   reviewTabListLabel: 'Hersiening-afdelings',
+  reviewSectionPrev: 'Vorige afdeling',
+  reviewSectionNext: 'Volgende afdeling',
+  reviewSectionJumpLabel: 'Spring na afdeling',
+  reviewSectionPosition: '{index} / {total} · {section}',
   reviewLaunchPaymentsChecklist:
     'Aanlyn betalings ({providers}): skep en verifieer jou eie Yoco-handelaarsrekening en voeg sleutels na lansering by. Tot dan checkout via WhatsApp of e-pos.',
   reviewApplySuggestion: 'Pas voorstel toe',
@@ -1570,6 +1586,10 @@ const zu: Record<UiKey, string> = {
     'Indawo yokuqala ongakhetha kuyo ye-{product}: okufakiwe, isikhathi, nokubhuka kwamakhasimende ({topic}).',
   reviewPreviewDialogTitle: 'Ukubuka kwesayithi',
   reviewTabListLabel: 'Izingxenye zokubuyekeza',
+  reviewSectionPrev: 'Isigaba sangaphambili',
+  reviewSectionNext: 'Isigaba esilandelayo',
+  reviewSectionJumpLabel: 'Yeqela kusigaba',
+  reviewSectionPosition: '{index} / {total} · {section}',
   reviewLaunchPaymentsChecklist:
     'Izinkokhelo za ku-intanethi ({providers}): qamba i-akhawunti ye-Yoco bese wengeza izikhiye ngemuva kokuphuma. Kuze kube yilapho, i-checkout ihlala ku-WhatsApp/i-imeyili.',
   reviewApplySuggestion: 'Sebenzisa isiphakamiso',

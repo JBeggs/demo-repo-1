@@ -40,8 +40,9 @@
   }
 }
 
-.onboarding-terminal-root textarea,
-.onboarding-terminal-root input:not([type='checkbox']):not([type='radio']):not([type='file']) {
+/* Terminal chat composer only — do not strip borders from review / picker form controls. */
+.onboarding-terminal-root [data-testid='onboarding-terminal-command-line'] textarea,
+.onboarding-terminal-root [data-testid='onboarding-terminal-command-line'] input:not([type='checkbox']):not([type='radio']):not([type='file']) {
   background: transparent;
   border: none;
   box-shadow: none;
@@ -50,10 +51,47 @@
   color: var(--terminal-fg);
 }
 
-.onboarding-terminal-root textarea::placeholder,
-.onboarding-terminal-root input::placeholder {
+.onboarding-terminal-root [data-testid='onboarding-terminal-command-line'] textarea::placeholder,
+.onboarding-terminal-root [data-testid='onboarding-terminal-command-line'] input::placeholder {
   color: var(--terminal-placeholder);
   opacity: 0.55;
+}
+
+.onboarding-review-viewport-shell {
+  position: fixed;
+  z-index: 50;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--onboarding-vh, 100dvh);
+  max-height: var(--onboarding-vh, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+@media (max-width: 639px) {
+  .onboarding-review-viewport-shell {
+    top: var(--onboarding-vv-offset, 0px);
+    bottom: auto;
+    height: var(--onboarding-vh, 100dvh);
+    max-height: var(--onboarding-vh, 100dvh);
+  }
+}
+
+.onboarding-review-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+}
+
+@media (max-width: 1023px) {
+  .onboarding-review-mobile-section-nav {
+    min-height: 3rem;
+    max-height: 3rem;
+  }
 }
 
 .onboarding-terminal-root[data-terminal-compact='true'] .onboarding-terminal-composer-stage {
@@ -67,9 +105,27 @@
 .onboarding-terminal-root[data-terminal-compact='true'] .onboarding-terminal-stage-scroll {
   padding-top: 3.25rem;
   padding-bottom: 0.25rem;
+  min-height: 0;
+}
+
+@media (max-height: 680px) {
+  .onboarding-terminal-root .onboarding-terminal-stage-scroll {
+    min-height: 0;
+  }
+
+  .onboarding-terminal-root
+    .onboarding-terminal-stage-scroll
+    [data-testid='onboarding-visual-stage-scroll'] {
+    justify-content: flex-start;
+  }
 }
 
 .onboarding-terminal-root[data-terminal-compact='true'] [data-testid='onboarding-terminal-footer'] {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.onboarding-terminal-root[data-terminal-compact='true'] .onboarding-optional-extras-actions {
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
 }

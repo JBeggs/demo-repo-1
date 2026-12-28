@@ -20,9 +20,13 @@ describe('optional extras panel layout', () => {
     assert.ok(panel.includes('data-testid="onboarding-optional-extras-scroll"'));
     assert.ok(panel.includes('data-testid="onboarding-optional-extras-continue"'));
     assert.ok(panel.includes('data-optional-extra-last'));
-    assert.ok(/min-h-\[11rem\].*flex-1 overflow-x-hidden overflow-y-auto/.test(panel));
-    assert.ok(/sticky bottom-0/.test(panel));
+    assert.ok(/min-h-0 min-w-0 flex-1[\s\S]*overflow-y-auto/.test(panel));
+    assert.ok(panel.includes('data-testid="onboarding-optional-extras-actions"'));
+    assert.ok(panel.includes('onboarding-optional-extras-actions'));
+    assert.ok(!panel.includes('sticky bottom-0'));
     assert.ok(/min-h-11/.test(panel));
+    assert.ok(panel.includes('justify-start'));
+    assert.ok(panel.includes('--terminal-fg'));
   });
 
   it('terminal wizard constrains height so optional extras scrolls inside the viewport', () => {

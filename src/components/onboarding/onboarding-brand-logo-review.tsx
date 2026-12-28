@@ -52,8 +52,8 @@ export function OnboardingBrandLogoReview({ lang, state }: { lang: string; state
         {uiString(lang, 'brandFaviconTitle')}
       </p>
       <p className="text-xs text-[var(--muted)]">{uiString(lang, 'brandFaviconHint')}</p>
-      <div className="flex flex-wrap items-end gap-6">
-        <div>
+      <div className="flex min-w-0 max-w-full flex-wrap items-end gap-4 sm:gap-6">
+        <div className="min-w-0 max-w-full">
           <span className="mb-1 block text-xs text-[var(--muted)]">
             {uiString(lang, 'brandFaviconLogoLabel')}
           </span>
@@ -61,7 +61,7 @@ export function OnboardingBrandLogoReview({ lang, state }: { lang: string; state
           <img
             src={logo}
             alt=""
-            className="max-h-20 max-w-[220px] rounded-lg border border-[var(--border)] bg-[var(--surface)] object-contain p-2"
+            className="h-auto max-h-20 w-full max-w-[min(100%,220px)] rounded-lg border border-[var(--border)] bg-[var(--surface)] object-contain p-2"
           />
         </div>
         <div>

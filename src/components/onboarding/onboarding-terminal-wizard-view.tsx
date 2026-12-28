@@ -415,6 +415,9 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
             compactScroll={
               state.phase === 'optional_extras' || state.phase === 'feature_consent'
             }
+            showPrompt={
+              state.phase !== 'optional_extras' && state.phase !== 'feature_consent'
+            }
           >
             {state.phase === 'optional_extras' || state.phase === 'feature_consent' ? (
               <div className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden">{visualPanels}</div>

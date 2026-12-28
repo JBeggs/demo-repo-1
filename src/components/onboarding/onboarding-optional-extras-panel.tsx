@@ -80,25 +80,25 @@ export function OnboardingOptionalExtrasPanel({
   return (
     <div
       data-testid="onboarding-optional-extras"
-      className="flex min-h-0 min-w-0 max-w-full flex-1 flex-col overflow-x-hidden border-t border-[var(--border)] bg-[var(--surface)]"
+      className="flex min-h-0 min-w-0 max-w-full flex-1 flex-col justify-start overflow-x-hidden border-t border-[var(--border)] bg-[var(--surface)]"
     >
-      <div className="min-w-0 shrink-0 px-3 pb-2 pt-3 sm:px-4">
-        <p className="text-sm font-medium text-[var(--foreground)] [overflow-wrap:anywhere]">
+      <div className="min-w-0 shrink-0 px-3 pb-2 pt-2 sm:px-4 sm:pt-3">
+        <p className="text-sm font-medium leading-snug text-[var(--terminal-fg)] [overflow-wrap:anywhere]">
           {uiString(language, 'optionalExtrasTitle')}
         </p>
-        <p className="mt-1 text-xs text-[var(--muted)] [overflow-wrap:anywhere]">
+        <p className="mt-1 text-xs leading-relaxed text-[var(--terminal-muted)] [overflow-wrap:anywhere]">
           {uiString(language, 'optionalExtrasHint')}
         </p>
       </div>
       {upgrade ? (
         <div
-          className="mx-3 mb-2 min-w-0 max-w-full rounded-xl border border-amber-300 bg-amber-50/90 px-3 py-3 dark:border-amber-800 dark:bg-amber-950/40 sm:mx-4 sm:px-4"
+          className="mx-3 mb-2 min-w-0 max-w-full shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-3 sm:mx-4"
           role="alertdialog"
           aria-labelledby="optional-extra-upgrade-body"
         >
           <p
             id="optional-extra-upgrade-body"
-            className="text-sm font-medium text-amber-950 [overflow-wrap:anywhere] dark:text-amber-100"
+            className="text-sm font-medium leading-relaxed text-[var(--terminal-fg)] [overflow-wrap:anywhere]"
           >
             {upgrade.body}
           </p>
@@ -106,6 +106,7 @@ export function OnboardingOptionalExtrasPanel({
             <Button
               type="button"
               size="sm"
+              className="min-h-11"
               data-testid="optional-extra-plan-upgrade-confirm"
               onClick={() => {
                 const planId = upgrade.requiredPlan;
@@ -124,6 +125,7 @@ export function OnboardingOptionalExtrasPanel({
               type="button"
               size="sm"
               variant="outline"
+              className="min-h-11"
               data-testid="optional-extra-plan-upgrade-stay"
               onClick={() => setUpgrade(null)}
             >
@@ -135,9 +137,9 @@ export function OnboardingOptionalExtrasPanel({
       <div
         ref={extrasScrollRef}
         data-testid="onboarding-optional-extras-scroll"
-        className="min-h-[11rem] min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-3 pb-2 sm:px-4"
+        className="min-h-0 min-w-0 flex-1 justify-start overflow-x-hidden overflow-y-auto overscroll-y-contain px-3 pb-1 sm:px-4"
       >
-        <div className="grid min-w-0 gap-2 sm:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
           {rows.map((row) => {
             const on = selected.includes(row.id);
             return (
@@ -151,31 +153,33 @@ export function OnboardingOptionalExtrasPanel({
                 onClick={() => toggle(row.id, row.allowed)}
                 className={cn(
                   wizardChoiceCardClass(on, disabled),
-                  'p-3',
+                  'min-h-[4.5rem] gap-0.5 p-3 pr-10',
                   !row.allowed &&
                     !on &&
-                    'border-dashed border-amber-500/90 bg-amber-50/50 dark:border-amber-600 dark:bg-amber-950/25', // ui-styling-allow
+                    'border-dashed border-[var(--terminal-muted)] bg-[var(--surface)]',
                   !row.allowed && !on && 'opacity-100'
                 )}
               >
                 {on ? (
                   <span
-                    className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--background)] shadow-sm"
+                    className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--background)] shadow-sm"
                     aria-hidden
                   >
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                    <Check className="h-4 w-4" strokeWidth={3} />
                   </span>
                 ) : null}
-                <p className="min-w-0 text-sm font-semibold text-[var(--foreground)] [overflow-wrap:anywhere]">
+                <p className="min-w-0 text-left text-sm font-semibold leading-snug text-[var(--terminal-fg)] [overflow-wrap:anywhere]">
                   {row.title}
                 </p>
-                <p className="mt-1 min-w-0 text-xs text-[var(--muted)] [overflow-wrap:anywhere]">
+                <p className="min-w-0 text-left text-xs leading-relaxed text-[var(--terminal-muted)] [overflow-wrap:anywhere]">
                   {row.description}
                 </p>
                 <p
                   className={cn(
-                    'mt-1 min-w-0 text-[10px] [overflow-wrap:anywhere]',
-                    row.allowed ? 'text-[var(--muted)]' : 'text-amber-950/85 dark:text-amber-100/90'
+                    'mt-0.5 min-w-0 text-left text-[11px] leading-snug [overflow-wrap:anywhere]',
+                    row.allowed
+                      ? 'text-[var(--terminal-muted)]'
+                      : 'text-[var(--terminal-fg)] opacity-80'
                   )}
                 >
                   {row.planNote}
@@ -185,13 +189,17 @@ export function OnboardingOptionalExtrasPanel({
           })}
         </div>
       </div>
-      <div className="sticky bottom-0 z-10 shrink-0 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_-6px_20px_-10px_rgba(15,23,42,0.15)] dark:shadow-[0_-6px_20px_-10px_rgba(0,0,0,0.55)]">
-        <div className="flex flex-wrap gap-2">
+      <div
+        data-testid="onboarding-optional-extras-actions"
+        className="onboarding-optional-extras-actions shrink-0 border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:px-4 sm:py-3"
+      >
+        <div className="flex flex-col gap-2 min-[400px]:flex-row min-[400px]:flex-wrap">
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
+            className="min-h-11 w-full min-[400px]:w-auto min-[400px]:flex-1"
             disabled={disabled}
+            data-testid="onboarding-optional-extras-skip"
             onClick={() =>
               onSubmit(applyOptionalExtrasSelection(state, []), OPTIONAL_EXTRAS_SKIP_TOKEN)
             }
@@ -200,7 +208,7 @@ export function OnboardingOptionalExtrasPanel({
           </Button>
           <Button
             type="button"
-            className="min-h-11"
+            className="min-h-11 w-full min-[400px]:w-auto min-[400px]:flex-1"
             data-testid="onboarding-optional-extras-continue"
             disabled={disabled}
             onClick={() =>
