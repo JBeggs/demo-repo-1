@@ -60,6 +60,76 @@ export function logResolvedAiModelOnce(): void {
   }
 }
 
+const AI_QUOTA_BODY_MARKERS = [
+  'resource_exhausted',
+  'insufficient_quota',
+  'rate_limit_exceeded',
+  'quota exceeded',
+] as const;
+
+/** True only for HTTP 429 or response bodies that clearly indicate quota exhaustion. */
+export function isAiQuotaExceededResponse(status: number, bodyText: string): boolean {
+  if (status === 429) return true;
+  const lower = bodyText.toLowerCase();
+  return AI_QUOTA_BODY_MARKERS.some((marker) => lower.includes(marker));
+}
+
+function aiFallbackConfigured():
+  | { key: string; baseUrl: string; model: string }
+  | null {
+  const key = process.env.AI_FALLBACK_API_KEY?.trim();
+  const baseUrl = process.env.AI_FALLBACK_BASE_URL?.trim();
+  const model = process.env.AI_FALLBACK_MODEL?.trim();
+  if (!key || !baseUrl || !model) return null;
+  return { key, baseUrl, model };
+}
+
+type ChatCompletionJson = {
+  choices?: {
+    message?: {
+      content?: string | null;
+      tool_calls?: { function?: { name?: string; arguments?: string } }[];
+    };
+  }[];
+};
+
+function parseChatCompletionPayload(data: ChatCompletionJson): {
+  content: string;
+  toolCalls?: { name: string; arguments: string }[];
+} {
+  const message = data.choices?.[0]?.message;
+  return {
+    content: message?.content?.trim() || '',
+    toolCalls: (message?.tool_calls || [])
+      .map((t) => ({
+        name: t.function?.name || '',
+        arguments: t.function?.arguments || '{}',
+      }))
+      .filter((t) => t.name),
+  };
+}
+
+async function postChatCompletion(
+  url: string,
+  apiKey: string,
+  body: Record<string, unknown>
+): Promise<Response> {
+  try {
+    return await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    throw new Error(
+      fetchFailureMessage(err, `AI provider fetch failed for ${AI_CHAT_COMPLETIONS_PATH}`)
+    );
+  }
+}
+
 export async function chatCompletion(params: {
   system: string;
   messages: { role: 'user' | 'assistant' | 'system'; content: string }[];
@@ -80,40 +150,42 @@ export async function chatCompletion(params: {
   if (params.jsonMode) body.response_format = { type: 'json_object' };
 
   const url = joinAiProviderUrl(baseUrl, AI_CHAT_COMPLETIONS_PATH);
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
-  } catch (err) {
-    throw new Error(
-      fetchFailureMessage(err, `AI provider fetch failed for ${AI_CHAT_COMPLETIONS_PATH}`)
-    );
-  }
+  const res = await postChatCompletion(url, key, body);
   if (!res.ok) {
-    throw new Error(aiProviderHttpError(res.status, await res.text()));
+    const primaryBodyText = await res.text();
+    const fallback = aiFallbackConfigured();
+    if (isAiQuotaExceededResponse(res.status, primaryBodyText) && fallback) {
+      console.warn(
+        '[ai] primary provider quota exceeded; switching to fallback provider',
+        {
+          primaryStatus: res.status,
+          primaryModel: model,
+          fallbackModel: fallback.model,
+          fallbackBaseUrl: fallback.baseUrl,
+        }
+      );
+      const fallbackBody = { ...body, model: fallback.model };
+      const fallbackUrl = joinAiProviderUrl(fallback.baseUrl, AI_CHAT_COMPLETIONS_PATH);
+      let fallbackRes: Response;
+      try {
+        fallbackRes = await postChatCompletion(fallbackUrl, fallback.key, fallbackBody);
+      } catch (err) {
+        const detail = nonEmptyErrorMessage(err, 'unknown network error');
+        throw new Error(
+          `Primary AI provider quota exceeded (${res.status}). Fallback provider request failed: ${detail}`
+        );
+      }
+      if (!fallbackRes.ok) {
+        const fallbackBodyText = await fallbackRes.text();
+        throw new Error(
+          `Primary AI provider quota exceeded (${res.status}). Fallback provider failed: ${aiProviderHttpError(fallbackRes.status, fallbackBodyText)}`
+        );
+      }
+      const fallbackData = (await fallbackRes.json()) as ChatCompletionJson;
+      return parseChatCompletionPayload(fallbackData);
+    }
+    throw new Error(aiProviderHttpError(res.status, primaryBodyText));
   }
-  const data = (await res.json()) as {
-    choices?: {
-      message?: {
-        content?: string | null;
-        tool_calls?: { function?: { name?: string; arguments?: string } }[];
-      };
-    }[];
-  };
-  const message = data.choices?.[0]?.message;
-  return {
-    content: message?.content?.trim() || '',
-    toolCalls: (message?.tool_calls || [])
-      .map((t) => ({
-        name: t.function?.name || '',
-        arguments: t.function?.arguments || '{}',
-      }))
-      .filter((t) => t.name),
-  };
+  const data = (await res.json()) as ChatCompletionJson;
+  return parseChatCompletionPayload(data);
 }

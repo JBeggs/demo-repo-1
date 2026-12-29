@@ -8,12 +8,22 @@ describe('onboarding generation paths', () => {
   it('uses scripted chat for en and LLM for other picker languages', () => {
     const base = {
       ...emptyOnboardingState(),
+      billingPlanId: 'free' as const,
       email: 'owner@example.com',
       password: 'stored',
       phase: 'company_name' as const,
     };
     assert.equal(onboardingChatUsesLlm({ ...base, chatLanguage: 'en' }), false);
     assert.equal(onboardingChatUsesLlm({ ...base, chatLanguage: 'other' }), true);
+  });
+
+  it('uses scripted chat for choose_plan plan tokens (not LLM)', () => {
+    const base = {
+      ...emptyOnboardingState(),
+      chatLanguage: 'fr',
+      phase: 'choose_plan' as const,
+    };
+    assert.equal(onboardingChatUsesLlm(base), false);
   });
 
   it('onboarding-ai has no silent scripted fallback on LLM path', () => {
