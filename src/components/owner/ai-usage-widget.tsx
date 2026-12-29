@@ -7,6 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { AiPlanId } from '@/config/ai-allowances';
 import { planPublicLabel, formatPlanPriceLine } from '@/config/plan-display';
+import {
+  SETUP_FEE_ANNUAL_ZAR,
+  SETUP_FEE_ZAR,
+  planCheckoutPriceBreakdown,
+} from '@/config/billing-checkout';
+import { formatZarAmount } from '@/config/zar-format';
 import { type BillingInterval, planCheckoutEligible } from '@/config/billing-checkout';
 import { PlanBillingIntervalToggle } from '@/components/billing/plan-billing-interval-toggle';
 import { startOwnerPlanCheckout } from '@/lib/client/plan-checkout-client';
@@ -64,11 +70,28 @@ export function AiUsageWidget() {
     setUpgrading(planId);
     setMessage(null);
     try {
-      const { redirect_url } = await startOwnerPlanCheckout({
+      const expected = planCheckoutPriceBreakdown(planId, billingInterval);
+      const result = await startOwnerPlanCheckout({
         planId,
         interval: billingInterval,
       });
-      window.location.href = redirect_url;
+      if (
+        typeof result.plan_recurring_zar === 'number' &&
+        result.plan_recurring_zar !== expected.plan_recurring_zar
+      ) {
+        throw new Error(
+          `Backend returned ${result.plan_recurring_zar} for recurring plan price; expected ${expected.plan_recurring_zar}.`
+        );
+      }
+      if (
+        typeof result.setup_fee_zar === 'number' &&
+        result.setup_fee_zar !== expected.setup_fee_zar
+      ) {
+        throw new Error(
+          `Backend returned ${result.setup_fee_zar} for setup fee; expected ${expected.setup_fee_zar}.`
+        );
+      }
+      window.location.href = result.redirect_url;
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'Plan checkout failed');
     } finally {
@@ -152,6 +175,10 @@ export function AiUsageWidget() {
               onChange={setBillingInterval}
             />
           </div>
+          <p className="mt-2 text-xs text-[var(--muted)]" data-testid="owner-upgrade-setup-fee-hint">
+            Paid plans include a {formatZarAmount(SETUP_FEE_ZAR)} once-off setup fee (
+            {formatZarAmount(SETUP_FEE_ANNUAL_ZAR)} on annual billing, before Yoco checkout).
+          </p>
           <div className="mt-2 flex flex-wrap gap-2" data-testid="owner-plan-upgrade-buttons">
             {usage.plans
               .filter((p) => planCheckoutEligible(p.id) && p.id !== usage.planId)

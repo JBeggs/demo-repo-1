@@ -55,6 +55,8 @@ export async function POST(request: Request) {
     return NextResponse.json({
       redirect_url: result.redirect_url,
       checkout_id: result.checkout_id,
+      plan_recurring_zar: result.plan_recurring_zar,
+      setup_fee_zar: result.setup_fee_zar,
     });
   } catch (err) {
     if (err instanceof PublishAuthError) {

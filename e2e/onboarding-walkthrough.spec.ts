@@ -108,6 +108,7 @@ test.describe('walkthrough page', () => {
     await expect(page.getByTestId('walkthrough-preview-address')).toHaveText('happyhenfarm.co.za');
     await expect(page.getByTestId('walkthrough-preview-cta')).toHaveText('Pay by card');
     await expect(page.getByTestId('walkthrough-bill-total')).toHaveText('R99');
+    await expect(page.getByTestId('walkthrough-bill-setup-fee')).toContainText('R1 000');
     await page.getByTestId('walkthrough-plan-grow').click();
     await expect(page.getByTestId('walkthrough-bill-total')).toHaveText('R249');
     await expect(page.getByTestId('walkthrough-preview')).toContainText('Book a time');

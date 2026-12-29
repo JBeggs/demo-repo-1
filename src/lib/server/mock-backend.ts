@@ -9,7 +9,7 @@ import type {
 } from '@/lib/store/cart-types';
 import type { CompanyAiUsage } from './ai-usage-types';
 import { DEFAULT_AI_PLAN_ID, type AiPlanId } from '@/config/ai-allowances';
-import type { BillingInterval } from '@/config/billing-checkout';
+import { type BillingInterval, planCheckoutPriceBreakdown } from '@/config/billing-checkout';
 import { DOMAIN_SUPPLIER_PRICES_ZAR_PER_YEAR } from '@/config/domain-pricing';
 import type {
   BillingPlanSnapshot,
@@ -1091,7 +1091,14 @@ export const mockBackend = {
         checkout_id,
       },
     });
-    return { ok: true, redirect_url: withCheckout, checkout_id };
+    const quote = planCheckoutPriceBreakdown(body.plan_id, body.interval);
+    return {
+      ok: true,
+      redirect_url: withCheckout,
+      checkout_id,
+      plan_recurring_zar: quote.plan_recurring_zar,
+      setup_fee_zar: quote.setup_fee_zar,
+    };
   },
 
   upsertSiteSettingJson(companyId: string, key: string, value: unknown) {

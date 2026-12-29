@@ -65,7 +65,7 @@ import {
   ownerEmailRegistrationStamp,
 } from '@/lib/onboarding/onboarding-registration-tokens';
 import { OnboardingPlanCheckoutCta } from '@/components/onboarding/onboarding-plan-checkout-cta';
-import { formatPlanPriceLine, planPublicLabelLocalized } from '@/config/plan-display';
+import { formatPlanPriceLine, formatSetupFeeOnceOffLine, planPublicLabelLocalized } from '@/config/plan-display';
 import { formatZarMoney } from '@/config/zar-format';
 import { invalidateCompletedAnswerReview } from '@/lib/onboarding/invalidate-answer-review';
 
@@ -995,6 +995,9 @@ function PlanTab({
         </p>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {formatPlanPriceLine(planId, interval, scripted)}
+        </p>
+        <p className="mt-1 text-sm text-[var(--muted)]" data-testid="onboarding-review-setup-fee">
+          {formatSetupFeeOnceOffLine(planId, interval, scripted)}
         </p>
         {state.billingPlanCheckoutCompleted ? (
           <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300">

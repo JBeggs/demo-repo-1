@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import type { OnboardingState } from '@/lib/onboarding/types';
 import type { AiPlanId } from '@/config/ai-allowances';
-import { planCheckoutEligible } from '@/config/billing-checkout';
+import { planCheckoutEligible, planCheckoutPriceBreakdown } from '@/config/billing-checkout';
 import { formatPlanPriceLine, planPublicLabelLocalized } from '@/config/plan-display';
+import { PlanCheckoutPriceBreakdown } from '@/components/billing/plan-checkout-price-breakdown';
 import { hostLabelForPlanCheckout } from '@/lib/billing/plan-checkout-domain';
 import { PlanBillingIntervalToggle } from '@/components/billing/plan-billing-interval-toggle';
 import { startOwnerPlanCheckout } from '@/lib/client/plan-checkout-client';
@@ -58,6 +59,7 @@ export function OnboardingPlanCheckoutCta({
           lang={scripted}
         />
       </div>
+      <PlanCheckoutPriceBreakdown planId={planId} interval={interval} lang={lang} />
       <p className="text-xs text-[var(--muted)]">
         {uiString(scripted, 'planCheckoutYocoHint').replace(
           '{plan}',
@@ -78,8 +80,25 @@ export function OnboardingPlanCheckoutCta({
           setBusy(true);
           setError(null);
           void startOwnerPlanCheckout({ planId, interval, domain })
-            .then(({ redirect_url }) => {
-              window.location.href = redirect_url;
+            .then((result) => {
+              const expected = planCheckoutPriceBreakdown(planId, interval);
+              if (
+                typeof result.plan_recurring_zar === 'number' &&
+                result.plan_recurring_zar !== expected.plan_recurring_zar
+              ) {
+                throw new Error(
+                  `Backend returned ${result.plan_recurring_zar} for recurring plan price; expected ${expected.plan_recurring_zar}.`
+                );
+              }
+              if (
+                typeof result.setup_fee_zar === 'number' &&
+                result.setup_fee_zar !== expected.setup_fee_zar
+              ) {
+                throw new Error(
+                  `Backend returned ${result.setup_fee_zar} for setup fee; expected ${expected.setup_fee_zar}.`
+                );
+              }
+              window.location.href = result.redirect_url;
             })
             .catch((e) => {
               setError(e instanceof Error ? e.message : 'Checkout failed');

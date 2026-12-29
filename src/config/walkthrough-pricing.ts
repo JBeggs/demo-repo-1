@@ -1,5 +1,10 @@
 import { AI_PLANS, type AiPlanId } from './ai-allowances';
-import { ANNUAL_PRICE_MULTIPLIER, planPriceZarForInterval } from './billing-checkout';
+import {
+  ANNUAL_PRICE_MULTIPLIER,
+  type BillingInterval,
+  planPriceZarForInterval,
+  setupFeeZarForPlan,
+} from './billing-checkout';
 import { customerDomainPriceZarPerYear } from './domain-pricing';
 import { PLAN_FEATURES } from './plan-features';
 
@@ -61,21 +66,48 @@ export function walkthroughPlanFacts(id: WalkthroughPlanId): WalkthroughPlanFact
 }
 
 export type WalkthroughBill = {
+  billingInterval: BillingInterval;
+  planRecurringZar: number;
+  hostingMonthlyZar: number;
+  setupFeeOnceOffZar: number;
+  /** Recurring subscription only (plan + hosting), not the once-off setup fee. */
+  totalRecurringMonthlyZar: number;
+  totalRecurringAnnualZar: number;
+};
+
+/** Estimate shown in the bill panel: recurring plan + hosting; setup fee is separate. */
+export function walkthroughBill(
+  id: WalkthroughPlanId,
+  interval: BillingInterval = 'monthly'
+): WalkthroughBill {
+  const facts = walkthroughPlanFacts(id);
+  const planRecurringZar =
+    interval === 'annual' ? facts.annualZar : facts.monthlyZar;
+  const hostingMonthlyZar = facts.hostingIncluded ? 0 : HOSTING_FEE_ZAR_MONTHLY;
+  const hostingAnnualZar = facts.hostingIncluded ? 0 : HOSTING_FEE_ZAR_ANNUAL;
+  const setupFeeOnceOffZar = setupFeeZarForPlan(id, interval);
+  return {
+    billingInterval: interval,
+    planRecurringZar,
+    hostingMonthlyZar,
+    setupFeeOnceOffZar,
+    totalRecurringMonthlyZar: facts.monthlyZar + hostingMonthlyZar,
+    totalRecurringAnnualZar: facts.annualZar + hostingAnnualZar,
+  };
+}
+
+/** @deprecated Use walkthroughBill — kept for tests that only need monthly recurring totals. */
+export function walkthroughMonthlyBill(id: WalkthroughPlanId): {
   planMonthlyZar: number;
   hostingMonthlyZar: number;
   totalMonthlyZar: number;
   totalAnnualZar: number;
-};
-
-/** Estimate shown in the bill panel: plan + hosting (Free only). */
-export function walkthroughMonthlyBill(id: WalkthroughPlanId): WalkthroughBill {
-  const facts = walkthroughPlanFacts(id);
-  const hostingMonthlyZar = facts.hostingIncluded ? 0 : HOSTING_FEE_ZAR_MONTHLY;
-  const hostingAnnualZar = facts.hostingIncluded ? 0 : HOSTING_FEE_ZAR_ANNUAL;
+} {
+  const b = walkthroughBill(id, 'monthly');
   return {
-    planMonthlyZar: facts.monthlyZar,
-    hostingMonthlyZar,
-    totalMonthlyZar: facts.monthlyZar + hostingMonthlyZar,
-    totalAnnualZar: facts.annualZar + hostingAnnualZar,
+    planMonthlyZar: walkthroughPlanFacts(id).monthlyZar,
+    hostingMonthlyZar: b.hostingMonthlyZar,
+    totalMonthlyZar: b.totalRecurringMonthlyZar,
+    totalAnnualZar: b.totalRecurringAnnualZar,
   };
 }

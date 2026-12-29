@@ -4,9 +4,11 @@ import { WALKTHROUGH_COPY_EN, wtString, type WalkthroughKey } from './walkthroug
 import {
   HOSTING_FEE_ZAR_ANNUAL,
   HOSTING_FEE_ZAR_MONTHLY,
+  walkthroughBill,
   walkthroughMonthlyBill,
   walkthroughPlanFacts,
 } from '@/config/walkthrough-pricing';
+import { SETUP_FEE_ANNUAL_ZAR, SETUP_FEE_ZAR } from '@/config/billing-checkout';
 import { AI_PLANS } from '@/config/ai-allowances';
 import { PLAN_FEATURES } from '@/config/plan-features';
 
@@ -49,6 +51,17 @@ describe('walkthrough pricing', () => {
     assert.equal(start.planMonthlyZar, AI_PLANS.start.priceZar);
     assert.equal(start.hostingMonthlyZar, 0);
     assert.equal(start.totalAnnualZar, AI_PLANS.start.priceZar * 10);
+  });
+  it('setup fee is separate from recurring totals', () => {
+    const free = walkthroughBill('free', 'monthly');
+    assert.equal(free.setupFeeOnceOffZar, 0);
+    assert.equal(free.totalRecurringMonthlyZar, 49);
+    const startMonthly = walkthroughBill('start', 'monthly');
+    assert.equal(startMonthly.setupFeeOnceOffZar, SETUP_FEE_ZAR);
+    assert.equal(startMonthly.totalRecurringMonthlyZar, AI_PLANS.start.priceZar);
+    const startAnnual = walkthroughBill('start', 'annual');
+    assert.equal(startAnnual.setupFeeOnceOffZar, SETUP_FEE_ANNUAL_ZAR);
+    assert.equal(startAnnual.totalRecurringAnnualZar, AI_PLANS.start.priceZar * 10);
   });
   it('plan facts match the wizard plan cards sources', () => {
     for (const id of ['free', 'start', 'grow', 'news'] as const) {

@@ -38,6 +38,8 @@ describe('mock billing plan checkout', () => {
     assert.match(started.ok ? started.redirect_url : '', /billing_return=1/);
     assert.equal(started.ok, true);
     if (!started.ok) return;
+    assert.equal(started.plan_recurring_zar, 2490);
+    assert.equal(started.setup_fee_zar, 800);
     const pending = mockBackend.billingPlanGet(companyId);
     assert.ok(pending.pending_checkout);
     assert.equal(pending.pending_checkout?.plan_id, 'grow');
