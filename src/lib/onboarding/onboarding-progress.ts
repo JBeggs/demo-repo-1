@@ -74,10 +74,10 @@ const BASE_SECTIONS: OnboardingProgressSection[] = [
       'optional_extras',
       'feature_consent',
       'custom_domain_name',
-      'payments_providers',
       'calcom_booking_link',
-      'answer_review',
+      'payments_providers',
       'open_chat',
+      'answer_review',
       'review',
       'complete',
     ],
@@ -173,11 +173,11 @@ function reviewCollectorPhases(state: OnboardingState): OnboardingPhase[] {
   if (includeCollector('custom_domain', 'custom_domain_name')) {
     phases.push('custom_domain_name');
   }
-  if (includeCollector('online_card_checkout', 'payments_providers')) {
-    phases.push('payments_providers');
-  }
   if (includeCollector('calcom_bookings', 'calcom_booking_link')) {
     phases.push('calcom_booking_link');
+  }
+  if (includeCollector('online_card_checkout', 'payments_providers')) {
+    phases.push('payments_providers');
   }
   return phases;
 }

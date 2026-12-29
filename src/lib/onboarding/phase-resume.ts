@@ -30,12 +30,12 @@ export const ONBOARDING_PHASE_ORDER: OnboardingPhase[] = [
   'products',
   'feature_consent',
   'optional_extras',
-  'payments_providers',
   'custom_domain_name',
   'calcom_booking_link',
+  'payments_providers',
+  'open_chat',
   'answer_review',
   'review',
-  'open_chat',
   'complete',
 ];
 

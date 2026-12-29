@@ -239,22 +239,28 @@ describe('onboardingOverallProgress', () => {
       },
       {
         ...pastLaunchBase(),
-        phase: 'payments_providers',
+        phase: 'calcom_booking_link',
         featureConsent: consent,
         requestedCustomDomain: 'shop.example.com',
       },
       {
         ...pastLaunchBase(),
-        phase: 'calcom_booking_link',
+        phase: 'payments_providers',
         featureConsent: consent,
         requestedCustomDomain: 'shop.example.com',
+        calcomBookingUrl: 'https://cal.com/team/demo',
+      },
+      {
+        ...pastLaunchBase(),
+        phase: 'open_chat',
+        featureConsent: consent,
         paymentProviderChoice: 'yoco',
       },
       {
         ...pastLaunchBase(),
         phase: 'answer_review',
         featureConsent: consent,
-        calcomBookingUrl: 'https://cal.com/team/demo',
+        paymentProviderChoice: 'yoco',
       },
       { ...pastLaunchBase(), phase: 'review', featureConsent: consent },
       { ...pastLaunchBase(), phase: 'complete', featureConsent: consent },
@@ -269,6 +275,53 @@ describe('onboardingOverallProgress', () => {
       );
       prev = pct;
     }
+  });
+
+  it('collector milestones follow custom_domain → calcom → payments script order', () => {
+    const consent = {
+      custom_domain: true,
+      online_card_checkout: true,
+      calcom_bookings: true,
+    };
+    const state = {
+      ...pastLaunchBase(),
+      featureConsent: consent,
+      optionalExtrasSelectedIds: ['custom_domain', 'online_card_checkout', 'calcom_bookings'],
+      optionalExtrasCompleted: true,
+      phase: 'optional_extras' as const,
+    };
+    const milestones = buildOnboardingProgressMilestones(state);
+    const extrasIdx = milestones.indexOf('optional_extras');
+    const domainIdx = milestones.indexOf('custom_domain_name');
+    const calcomIdx = milestones.indexOf('calcom_booking_link');
+    const paymentsIdx = milestones.indexOf('payments_providers');
+    assert.ok(extrasIdx < domainIdx && domainIdx < calcomIdx && calcomIdx < paymentsIdx);
+
+    const domainPct = onboardingOverallProgress(
+      { ...state, phase: 'custom_domain_name' },
+      'en'
+    ).percent;
+    const calcomPct = onboardingOverallProgress(
+      { ...state, phase: 'calcom_booking_link', requestedCustomDomain: 'shop.example.com' },
+      'en'
+    ).percent;
+    const paymentsPct = onboardingOverallProgress(
+      {
+        ...state,
+        phase: 'payments_providers',
+        requestedCustomDomain: 'shop.example.com',
+        calcomBookingUrl: 'https://cal.com/demo',
+      },
+      'en'
+    ).percent;
+    assert.ok(domainPct < calcomPct && calcomPct < paymentsPct);
+  });
+
+  it('open_chat precedes review in progress units', () => {
+    const base = { ...pastLaunchBase(), featureConsent: { custom_domain: true } };
+    const chatPct = onboardingOverallProgress({ ...base, phase: 'open_chat' }, 'en').percent;
+    const reviewPct = onboardingOverallProgress({ ...base, phase: 'review' }, 'en').percent;
+    assert.ok(chatPct < reviewPct);
   });
 
   it('calcom_booking_link uses booking copy, not account setup', () => {
