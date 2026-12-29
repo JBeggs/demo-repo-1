@@ -30,12 +30,13 @@ export function OnboardingTerminalChrome({
   return (
     <header
       className={cn(
-        'pointer-events-none absolute inset-x-0 top-0 z-20 flex min-w-0 max-w-full flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-2 sm:gap-3 sm:p-4',
+        'sticky top-0 z-20 flex w-full min-w-0 max-w-full shrink-0 flex-wrap items-start justify-between gap-x-2 gap-y-1.5 border-b border-[var(--terminal-border)]/60 bg-[var(--terminal-bg)]/95 p-2 backdrop-blur-sm sm:gap-3 sm:p-4',
         compact && 'p-2'
       )}
+      data-testid="onboarding-terminal-chrome"
     >
       <div
-        className="pointer-events-auto flex min-w-0 max-w-full flex-1 flex-col gap-1 sm:max-w-[min(100%,18rem)]"
+        className="flex min-w-0 max-w-full flex-1 flex-col gap-1 sm:max-w-[min(100%,18rem)]"
         data-testid="onboarding-terminal-step-counter"
       >
         <p
@@ -51,7 +52,7 @@ export function OnboardingTerminalChrome({
           className="max-w-full"
         />
       </div>
-      <div className="pointer-events-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1 sm:gap-2">
+      <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1 sm:gap-2">
         <Button
           type="button"
           variant="ghost"

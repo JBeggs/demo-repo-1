@@ -60,12 +60,12 @@
   justify-content: flex-start;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  padding-top: 3.25rem;
+  padding-top: 0.5rem;
   padding-bottom: 0.25rem;
 }
 
 .onboarding-terminal-root[data-terminal-compact='true'] .onboarding-terminal-stage-scroll {
-  padding-top: 3.25rem;
+  padding-top: 0.5rem;
   padding-bottom: 0.25rem;
 }
 

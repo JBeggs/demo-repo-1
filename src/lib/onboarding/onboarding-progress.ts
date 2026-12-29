@@ -1,4 +1,9 @@
 import { uiString } from '@/lib/i18n/onboarding-ui';
+import {
+  onboardingProgressPhaseLabel,
+  onboardingProgressSectionLabel,
+} from '@/lib/i18n/onboarding-progress-sections';
+import type { FeatureConsentId } from '@/lib/commerce/feature-consent';
 import type { OnboardingPhase, OnboardingState } from './types';
 import { isNewsSite } from './onboarding-news';
 import {
@@ -7,7 +12,8 @@ import {
   contextFieldFilled,
 } from './onboarding-context';
 import { isPageContentComplete, PAGE_CONTENT_ORDER } from './onboarding-page-content';
-import { onboardingProgressSectionLabel } from '@/lib/i18n/onboarding-progress-sections';
+import { ONBOARDING_PHASE_ORDER } from './phase-resume';
+import { selectedOptionalExtraIds } from './optional-extras';
 
 export type ProgressSectionId =
   | 'account'
@@ -39,7 +45,7 @@ const BASE_SECTIONS: OnboardingProgressSection[] = [
   {
     id: 'location',
     label: 'Location & contact',
-    phases: ['address', 'contact'],
+    phases: ['address', 'contact', 'social'],
   },
   {
     id: 'brand',
@@ -67,8 +73,9 @@ const BASE_SECTIONS: OnboardingProgressSection[] = [
     phases: [
       'optional_extras',
       'feature_consent',
-      'payments_providers',
       'custom_domain_name',
+      'payments_providers',
+      'calcom_booking_link',
       'answer_review',
       'open_chat',
       'review',
@@ -76,6 +83,27 @@ const BASE_SECTIONS: OnboardingProgressSection[] = [
     ],
   },
 ];
+
+const ACCOUNT_PHASES = new Set<OnboardingPhase>([
+  'language',
+  'choose_plan',
+  'account_email',
+  'social_confirm',
+  'account_names',
+  'account_password',
+]);
+
+const REVIEW_PHASES = new Set<OnboardingPhase>([
+  'optional_extras',
+  'feature_consent',
+  'custom_domain_name',
+  'payments_providers',
+  'calcom_booking_link',
+  'answer_review',
+  'open_chat',
+  'review',
+  'complete',
+]);
 
 function sectionsForState(state: OnboardingState): OnboardingProgressSection[] {
   const news = isNewsSite(state);
@@ -87,15 +115,6 @@ function sectionsForState(state: OnboardingState): OnboardingProgressSection[] {
     };
   });
 }
-
-const ACCOUNT_PHASES = new Set<OnboardingPhase>([
-  'language',
-  'choose_plan',
-  'account_email',
-  'social_confirm',
-  'account_names',
-  'account_password',
-]);
 
 function usesSocialAccountPath(state: OnboardingState): boolean {
   return (
@@ -123,89 +142,187 @@ function accountPasswordStepsTotal(state: OnboardingState): number {
   return usesSocialAccountPath(state) ? 0 : 1;
 }
 
-function accountStepsTotal(state: OnboardingState): number {
-  return (
-    3 +
-    (usesSocialAccountPath(state) ? 1 : 0) +
-    accountNameStepsTotal(state) +
-    accountPasswordStepsTotal(state)
-  );
+export function sectionIdForOnboardingPhase(phase: OnboardingPhase): ProgressSectionId {
+  if (ACCOUNT_PHASES.has(phase)) return 'account';
+  if (
+    phase === 'company_name' ||
+    phase === 'what_you_sell' ||
+    phase === 'business_context' ||
+    phase === 'news_coverage' ||
+    phase === 'news_sections' ||
+    phase === 'news_editors'
+  ) {
+    return 'business';
+  }
+  if (phase === 'address' || phase === 'contact' || phase === 'social') return 'location';
+  if (phase === 'brand_colors' || phase === 'logo') return 'brand';
+  if (phase === 'layout') return 'layout';
+  if (phase === 'page_content') return 'pages';
+  if (phase === 'products') return 'catalog';
+  if (REVIEW_PHASES.has(phase)) return 'review';
+  return 'review';
 }
 
-function accountStepPosition(state: OnboardingState): number {
-  const phase = state.phase;
-  if (!ACCOUNT_PHASES.has(phase)) {
-    return accountStepsTotal(state);
-  }
-  if (phase === 'language') return 1;
-  if (phase === 'choose_plan') return 2;
-  if (phase === 'account_email') return 3;
+function reviewCollectorPhases(state: OnboardingState): OnboardingPhase[] {
+  const phases: OnboardingPhase[] = [];
+  const consent = state.featureConsent ?? {};
+  const selected = new Set(selectedOptionalExtraIds(state));
+  const includeCollector = (id: FeatureConsentId, phase: OnboardingPhase) =>
+    consent[id] === true || selected.has(id) || state.phase === phase;
 
-  const social = usesSocialAccountPath(state);
-  let at = 3;
-  if (social) {
-    if (phase === 'social_confirm') return at + 1;
-    at += 1;
-    const names = accountNameStepsTotal(state);
-    if (phase === 'account_names') {
-      if (names === 0) return at + 1;
-      if (!state.firstName?.trim()) return at + 1;
-      return at + 2;
+  if (includeCollector('custom_domain', 'custom_domain_name')) {
+    phases.push('custom_domain_name');
+  }
+  if (includeCollector('online_card_checkout', 'payments_providers')) {
+    phases.push('payments_providers');
+  }
+  if (includeCollector('calcom_bookings', 'calcom_booking_link')) {
+    phases.push('calcom_booking_link');
+  }
+  return phases;
+}
+
+function shouldCountPipelinePhase(state: OnboardingState, phase: OnboardingPhase): boolean {
+  switch (phase) {
+    case 'social_confirm':
+      return usesSocialAccountPath(state);
+    case 'account_names':
+      return accountNameStepsTotal(state) > 0;
+    case 'account_password':
+      return accountPasswordStepsTotal(state) > 0;
+    case 'news_coverage':
+    case 'news_sections':
+    case 'news_editors':
+      return isNewsSite(state);
+    case 'products':
+      return !isNewsSite(state);
+    case 'feature_consent':
+    case 'payments_providers':
+    case 'custom_domain_name':
+    case 'calcom_booking_link':
+      return false;
+    default:
+      return true;
+  }
+}
+
+export function buildOnboardingProgressMilestones(state: OnboardingState): OnboardingPhase[] {
+  const milestones: OnboardingPhase[] = [];
+  for (const phase of ONBOARDING_PHASE_ORDER) {
+    if (!shouldCountPipelinePhase(state, phase)) continue;
+    if (phase === 'optional_extras') {
+      milestones.push('optional_extras');
+      for (const collector of reviewCollectorPhases(state)) {
+        milestones.push(collector);
+      }
+      continue;
     }
-    return at + names;
+    if (phase === 'business_context') {
+      for (let i = 0; i < CONTEXT_FIELD_ORDER.length; i += 1) {
+        milestones.push('business_context');
+      }
+      continue;
+    }
+    if (phase === 'page_content') {
+      for (let i = 0; i < PAGE_CONTENT_ORDER.length; i += 1) {
+        milestones.push('page_content');
+      }
+      continue;
+    }
+    if (phase === 'account_names') {
+      for (let i = 0; i < accountNameStepsTotal(state); i += 1) {
+        milestones.push('account_names');
+      }
+      continue;
+    }
+    milestones.push(phase);
+  }
+  return milestones;
+}
+
+export function onboardingProgressUnits(state: OnboardingState): { current: number; total: number } {
+  const milestones = buildOnboardingProgressMilestones(state);
+  const total = Math.max(milestones.length, 1);
+  const phase = state.phase === 'feature_consent' ? 'optional_extras' : state.phase;
+  const firstIdx = milestones.indexOf(phase);
+  if (firstIdx < 0) {
+    const fallbackIdx = ONBOARDING_PHASE_ORDER.indexOf(phase);
+    const approx = fallbackIdx >= 0 ? Math.min(fallbackIdx + 1, total) : 1;
+    return { current: approx, total };
   }
 
-  const names = accountNameStepsTotal(state);
-  if (phase === 'account_names') {
-    if (names === 0) return at + 1;
-    if (!state.firstName?.trim()) return at + 1;
-    return at + 2;
+  if (phase === 'business_context') {
+    const answered = CONTEXT_FIELD_ORDER.filter((f) => contextFieldFilled(state, f)).length;
+    const onStep = Math.min(Math.max(answered + 1, 1), CONTEXT_FIELD_ORDER.length);
+    return { current: firstIdx + onStep, total };
   }
-  if (phase === 'account_password') return at + names + 1;
-  return 1;
+  if (phase === 'page_content') {
+    const key = state.pageContentCollect || PAGE_CONTENT_ORDER[0];
+    const onStep = PAGE_CONTENT_ORDER.indexOf(key) + 1;
+    return { current: firstIdx + onStep, total };
+  }
+  if (phase === 'account_names') {
+    let onStep = 1;
+    if (state.firstName?.trim()) onStep = 2;
+    const cap = accountNameStepsTotal(state);
+    if (cap === 0) onStep = 1;
+    else onStep = Math.min(onStep, cap);
+    return { current: firstIdx + onStep, total };
+  }
+
+  const lastIdx = milestones.lastIndexOf(phase);
+  return { current: lastIdx + 1, total };
 }
 
 function stepsInSection(state: OnboardingState, section: OnboardingProgressSection): number {
-  if (section.id === 'account') return accountStepsTotal(state);
-  if (section.id === 'business' && section.phases.includes('business_context')) {
-    const newsExtra =
-      (isNewsSite(state) ? 3 : 0) +
-      2; /* company_name + what_you_sell */
-    return newsExtra + CONTEXT_FIELD_ORDER.length;
-  }
-  if (section.id === 'pages') return PAGE_CONTENT_ORDER.length;
-  if (section.id === 'review') return section.phases.length;
-  return section.phases.length;
+  const milestones = buildOnboardingProgressMilestones(state);
+  return milestones.filter((m) => sectionIdForOnboardingPhase(m) === section.id).length;
 }
 
 function stepInSection(state: OnboardingState, section: OnboardingProgressSection): number {
+  const milestones = buildOnboardingProgressMilestones(state);
+  const { current } = onboardingProgressUnits(state);
+  let seen = 0;
+  for (let i = 0; i < milestones.length; i += 1) {
+    if (sectionIdForOnboardingPhase(milestones[i]) === section.id) {
+      seen += 1;
+    }
+    if (i + 1 === current) {
+      return seen;
+    }
+  }
+  return milestones.filter((m) => sectionIdForOnboardingPhase(m) === section.id).length;
+}
+
+function progressDescription(state: OnboardingState, language?: string): string {
   const phase = state.phase;
-  if (section.id === 'account') {
-    return Math.min(accountStepPosition(state), accountStepsTotal(state));
+  const phaseLabel = onboardingProgressPhaseLabel(phase, language);
+  if (phaseLabel && REVIEW_PHASES.has(phase)) {
+    return phaseLabel;
   }
-  if (section.id === 'business') {
-    if (phase === 'company_name') return 1;
-    if (phase === 'what_you_sell') return 2;
-    if (phase === 'business_context') {
-      const answered = CONTEXT_FIELD_ORDER.filter((f) => contextFieldFilled(state, f)).length;
-      const lastContextStep = 2 + CONTEXT_FIELD_ORDER.length;
-      return Math.min(3 + answered, lastContextStep);
-    }
-    if (phase === 'news_coverage') return 3 + CONTEXT_FIELD_ORDER.length;
-    if (phase === 'news_sections') return 4 + CONTEXT_FIELD_ORDER.length;
-    if (phase === 'news_editors') return 5 + CONTEXT_FIELD_ORDER.length;
-    if (['address', 'contact', 'brand_colors', 'logo', 'layout', 'page_content', 'products', 'feature_consent', 'review', 'complete'].includes(phase)) {
-      return stepsInSection(state, section);
-    }
+  const sectionId = sectionIdForOnboardingPhase(phase);
+  let label = onboardingProgressSectionLabel(sectionId, language);
+  if (phase === 'business_context' && !isBusinessContextComplete(state)) {
+    const story: Record<string, string> = {
+      en: 'Business story',
+      af: 'Besigheidsverhaal',
+      zu: 'Indaba yebhizinisi',
+      xh: 'Ibali leshishini',
+    };
+    const lang = language === 'af' || language === 'zu' || language === 'xh' ? language : 'en';
+    label = story[lang] ?? story.en;
   }
-  if (section.id === 'pages' && phase === 'page_content') {
-    const key = state.pageContentCollect || PAGE_CONTENT_ORDER[0];
-    return PAGE_CONTENT_ORDER.indexOf(key) + 1;
+  if (phase === 'page_content' && !isPageContentComplete(state)) {
+    const pages: Record<string, string> = {
+      en: 'Page copy',
+      af: 'Bladsyteks',
+      zu: 'Umbhalo wekhasi',
+      xh: 'Umbhalo wephepha',
+    };
+    const lang = language === 'af' || language === 'zu' || language === 'xh' ? language : 'en';
+    label = pages[lang] ?? pages.en;
   }
-  const idx = section.phases.indexOf(phase);
-  if (idx >= 0) return idx + 1;
-  if (phase === 'review' || phase === 'complete') return stepsInSection(state, section);
-  return 1;
+  return label;
 }
 
 export function onboardingProgressForPhase(
@@ -219,46 +336,13 @@ export function onboardingProgressForPhase(
   stepsInSection: number;
 } {
   const sections = sectionsForState(state);
-  const phase = state.phase;
-  let sectionIndex = 1;
-  let sectionLabel = sections[0]?.label ?? 'Setup';
-  let active = sections[0];
-
-  for (let i = 0; i < sections.length; i += 1) {
-    const section = sections[i];
-    const contains =
-      section.phases.includes(phase) ||
-      (section.id === 'business' && phase === 'business_context') ||
-      (section.id === 'pages' && phase === 'page_content') ||
-      (section.id === 'review' && (phase === 'review' || phase === 'complete'));
-    if (contains) {
-      active = section;
-      sectionIndex = i + 1;
-      sectionLabel = onboardingProgressSectionLabel(section.id, language);
-      if (phase === 'business_context' && !isBusinessContextComplete(state)) {
-        const story: Record<string, string> = {
-          en: 'Business story',
-          af: 'Besigheidsverhaal',
-          zu: 'Indaba yebhizinisi',
-          xh: 'Ibali leshishini',
-        };
-        const lang = language === 'af' || language === 'zu' || language === 'xh' ? language : 'en';
-        sectionLabel = story[lang] ?? story.en;
-      }
-      if (phase === 'page_content' && !isPageContentComplete(state)) {
-        const pages: Record<string, string> = {
-          en: 'Page copy',
-          af: 'Bladsyteks',
-          zu: 'Umbhalo wekhasi',
-          xh: 'Umbhalo wephepha',
-        };
-        const lang = language === 'af' || language === 'zu' || language === 'xh' ? language : 'en';
-        sectionLabel = pages[lang] ?? pages.en;
-      }
-      break;
-    }
-  }
-
+  const sectionId = sectionIdForOnboardingPhase(state.phase);
+  const sectionIndex = Math.max(
+    1,
+    sections.findIndex((s) => s.id === sectionId) + 1
+  );
+  const active = sections[sectionIndex - 1] ?? sections[0];
+  const sectionLabel = progressDescription(state, language);
   const stepsInSec = stepsInSection(state, active);
   const stepInSec = Math.min(stepInSection(state, active), stepsInSec);
 
@@ -279,28 +363,10 @@ export function onboardingOverallProgress(
   description: string;
   ariaLabel: string;
 } {
-  const sections = sectionsForState(state);
-  const phaseProgress = onboardingProgressForPhase(state, language);
-  const activeIndex = Math.max(0, phaseProgress.sectionIndex - 1);
-  const active = sections[activeIndex] ?? sections[0];
-
-  let totalSteps = 0;
-  let completedBefore = 0;
-  for (let i = 0; i < sections.length; i += 1) {
-    const steps = stepsInSection(state, sections[i]);
-    totalSteps += steps;
-    if (i < activeIndex) completedBefore += steps;
-  }
-
-  const currentStep = stepInSection(state, active);
-  const weighted = completedBefore + currentStep;
-  const percent = Math.min(
-    100,
-    Math.max(0, Math.round((weighted / Math.max(totalSteps, 1)) * 100))
-  );
-
+  const { current, total } = onboardingProgressUnits(state);
+  const percent = Math.min(100, Math.max(0, Math.round((current / total) * 100)));
+  const description = progressDescription(state, language);
   const lang = language ?? state.chatLanguage ?? 'en';
-  const description = phaseProgress.sectionLabel;
   const ariaLabel = uiString(lang, 'onboardingOverallProgressAria')
     .replace('{description}', description)
     .replace('{percent}', String(percent));

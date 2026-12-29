@@ -7,7 +7,7 @@ import { isBusinessContextComplete } from './onboarding-context';
 import { isPageContentComplete } from './onboarding-page-content';
 import { isFeatureConsentPhaseComplete } from '@/lib/commerce/feature-consent';
 
-const PHASE_ORDER: OnboardingPhase[] = [
+export const ONBOARDING_PHASE_ORDER: OnboardingPhase[] = [
   'language',
   'choose_plan',
   'account_email',
@@ -40,7 +40,7 @@ const PHASE_ORDER: OnboardingPhase[] = [
 ];
 
 function phaseIndex(phase: OnboardingPhase): number {
-  const i = PHASE_ORDER.indexOf(phase);
+  const i = ONBOARDING_PHASE_ORDER.indexOf(phase);
   return i < 0 ? 0 : i;
 }
 

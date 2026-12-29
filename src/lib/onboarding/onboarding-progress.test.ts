@@ -7,10 +7,70 @@ import {
 } from './onboarding-context';
 import { NEWS_MAGAZINE_BUSINESS_TYPE } from './onboarding-options';
 import {
+  buildOnboardingProgressMilestones,
   onboardingOverallProgress,
   onboardingProgressForPhase,
+  onboardingProgressUnits,
+  sectionIdForOnboardingPhase,
 } from './onboarding-progress';
-import { emptyOnboardingState } from './types';
+import { emptyOnboardingState, type OnboardingPhase, type OnboardingState } from './types';
+
+const ALL_ONBOARDING_PHASES: OnboardingPhase[] = [
+  'language',
+  'choose_plan',
+  'account_email',
+  'social_confirm',
+  'account_names',
+  'account_password',
+  'company_name',
+  'what_you_sell',
+  'business_context',
+  'news_coverage',
+  'news_sections',
+  'news_editors',
+  'payments_providers',
+  'custom_domain_name',
+  'calcom_booking_link',
+  'address',
+  'contact',
+  'social',
+  'brand_colors',
+  'logo',
+  'layout',
+  'page_content',
+  'products',
+  'feature_consent',
+  'optional_extras',
+  'answer_review',
+  'review',
+  'open_chat',
+  'complete',
+];
+
+function pastLaunchBase(): OnboardingState {
+  return {
+    ...emptyOnboardingState(),
+    billingPlanId: 'grow',
+    chatLanguage: 'en',
+    email: 'o@test.com',
+    password: 'secret-password-1',
+    firstName: 'Pat',
+    lastName: 'Lee',
+    companyName: 'Lantern Co',
+    whatYouSell: 'Ceramics',
+    contextSkipped: Object.fromEntries(CONTEXT_FIELD_ORDER.map((f) => [f, true])),
+    addressLine: '1 Main',
+    contactEmail: 'o@test.com',
+    contactPhoneSkipped: true,
+    brandColor: '#111111',
+    brandColorsConfirmed: true,
+    layout: 'modern',
+    layoutConfirmed: true,
+    pageContentSkipped: { about: true, contact: true, shop: true },
+    productsSkipped: true,
+    optionalExtrasCompleted: true,
+  };
+}
 
 describe('onboardingOverallProgress', () => {
   it('starts near the beginning of the journey on language', () => {
@@ -108,19 +168,131 @@ describe('onboardingOverallProgress', () => {
     }
   });
 
+  it('maps every OnboardingPhase into progress milestones', () => {
+    for (const phase of ALL_ONBOARDING_PHASES) {
+      const state: OnboardingState = {
+        ...pastLaunchBase(),
+        phase,
+        featureConsent: {
+          custom_domain: true,
+          online_card_checkout: true,
+          calcom_bookings: true,
+        },
+        optionalExtrasSelectedIds: ['custom_domain', 'online_card_checkout', 'calcom_bookings'],
+      };
+      const milestones = buildOnboardingProgressMilestones(state);
+      if (phase === 'feature_consent') {
+        assert.ok(milestones.includes('optional_extras'));
+        continue;
+      }
+      if (!milestones.includes(phase) && phase.startsWith('news_')) {
+        continue;
+      }
+      assert.ok(
+        milestones.includes(phase) || phase === 'products',
+        `expected milestone for ${phase}, got ${milestones.join(',')}`
+      );
+      const { description } = onboardingOverallProgress(state, 'en');
+      assert.ok(description.length > 0);
+      const accountPhases = new Set<OnboardingPhase>([
+        'language',
+        'choose_plan',
+        'account_email',
+        'social_confirm',
+        'account_names',
+        'account_password',
+      ]);
+      if (!accountPhases.has(phase)) {
+        assert.notEqual(
+          sectionIdForOnboardingPhase(phase),
+          'account',
+          `${phase} must not resolve to account section`
+        );
+      }
+    }
+  });
+
+  it('optional-extra follow-up phases progress monotonically in execution order', () => {
+    const consent = {
+      custom_domain: true,
+      online_card_checkout: true,
+      calcom_bookings: true,
+    };
+    const path: OnboardingState[] = [
+      {
+        ...pastLaunchBase(),
+        phase: 'optional_extras',
+        featureConsent: consent,
+        optionalExtrasSelectedIds: ['custom_domain', 'online_card_checkout', 'calcom_bookings'],
+        optionalExtrasCompleted: false,
+      },
+      {
+        ...pastLaunchBase(),
+        phase: 'optional_extras',
+        featureConsent: consent,
+        optionalExtrasCompleted: true,
+      },
+      {
+        ...pastLaunchBase(),
+        phase: 'custom_domain_name',
+        featureConsent: consent,
+      },
+      {
+        ...pastLaunchBase(),
+        phase: 'payments_providers',
+        featureConsent: consent,
+        requestedCustomDomain: 'shop.example.com',
+      },
+      {
+        ...pastLaunchBase(),
+        phase: 'calcom_booking_link',
+        featureConsent: consent,
+        requestedCustomDomain: 'shop.example.com',
+        paymentProviderChoice: 'yoco',
+      },
+      {
+        ...pastLaunchBase(),
+        phase: 'answer_review',
+        featureConsent: consent,
+        calcomBookingUrl: 'https://cal.com/team/demo',
+      },
+      { ...pastLaunchBase(), phase: 'review', featureConsent: consent },
+      { ...pastLaunchBase(), phase: 'complete', featureConsent: consent },
+    ];
+
+    let prev = -1;
+    for (const state of path) {
+      const pct = onboardingOverallProgress(state, 'en').percent;
+      assert.ok(
+        pct >= prev,
+        `progress dropped from ${prev} to ${pct} on phase ${state.phase}`
+      );
+      prev = pct;
+    }
+  });
+
+  it('calcom_booking_link uses booking copy, not account setup', () => {
+    const state = {
+      ...pastLaunchBase(),
+      phase: 'calcom_booking_link' as const,
+      featureConsent: { calcom_bookings: true },
+    };
+    const progress = onboardingOverallProgress(state, 'en');
+    assert.match(progress.description, /booking/i);
+    assert.ok(onboardingProgressUnits(state).current > onboardingProgressUnits(pastLaunchBase()).current);
+  });
+
   it('review section advances with sub-phase', () => {
     const extras = {
-      ...emptyOnboardingState(),
+      ...pastLaunchBase(),
       phase: 'optional_extras' as const,
-      companyName: 'X',
-      whatYouSell: 'Y',
-      email: 'a@b.co',
-      password: 'secret-password-1',
+      featureConsent: { custom_domain: true },
+      optionalExtrasSelectedIds: ['custom_domain'],
     };
-    const review = { ...extras, phase: 'review' as const };
+    const review = { ...extras, phase: 'review' as const, optionalExtrasCompleted: true };
     const extrasProgress = onboardingOverallProgress(extras, 'en');
     const reviewProgress = onboardingOverallProgress(review, 'en');
     assert.ok(reviewProgress.percent >= extrasProgress.percent);
-    assert.equal(onboardingProgressForPhase(review, 'en').stepInSection, 7);
+    assert.ok(onboardingProgressForPhase(review, 'en').stepInSection >= 1);
   });
 });

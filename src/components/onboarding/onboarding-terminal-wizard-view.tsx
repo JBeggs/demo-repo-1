@@ -485,7 +485,7 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
         ) : (
           <>
             {state.phase === 'account_email' && !browsingHistory ? (
-              <div className="mx-auto w-full max-w-xl min-w-0 px-3 sm:px-4">
+              <div className="mx-auto w-full max-w-xl min-w-0 px-3 pt-1 sm:px-4 sm:pt-0">
                 <OnboardingSocialProviders
                   language={chatLang}
                   state={state}
