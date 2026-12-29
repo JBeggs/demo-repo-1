@@ -154,6 +154,7 @@ export type UiKey =
   | 'productsUseDraftDescription'
   | 'checkMyAnswers'
   | 'terminalStepCounter'
+  | 'onboardingOverallProgressAria'
   | 'terminalPreviewOpen'
   | 'terminalPreviewClose'
   | 'terminalPreviewTitle'
@@ -763,6 +764,7 @@ export const ONBOARDING_UI_EN: Record<UiKey, string> = {
   voiceListeningStop: 'Stop listening',
   checkMyAnswers: 'Check my answers',
   terminalStepCounter: '{section}/{sections} · {step}/{steps}',
+  onboardingOverallProgressAria: 'Onboarding: {description}, {percent} percent complete',
   terminalPreviewOpen: 'Preview',
   terminalPreviewClose: 'Close',
   terminalPreviewTitle: 'Live preview',
@@ -1115,6 +1117,7 @@ const af: Record<UiKey, string> = {
   voiceListeningStop: 'Stop luister',
   checkMyAnswers: 'Gaan jou antwoorde na',
   terminalStepCounter: '{section}/{sections} · {step}/{steps}',
+  onboardingOverallProgressAria: 'Aanboording: {description}, {percent} persent voltooi',
   terminalPreviewOpen: 'Voorskou',
   terminalPreviewClose: 'Maak toe',
   terminalPreviewTitle: 'Lewendige voorskou',
@@ -1466,6 +1469,7 @@ const zu: Record<UiKey, string> = {
   voiceListeningStop: 'Misa ukulalela',
   checkMyAnswers: 'Hlola izimpendulo zami',
   terminalStepCounter: '{section}/{sections} · {step}/{steps}',
+  onboardingOverallProgressAria: 'Ukuqalisa: {description}, {percent} amaphesenti aquketiwe',
   terminalPreviewOpen: 'Ukubuka',
   terminalPreviewClose: 'Vala',
   terminalPreviewTitle: 'Ukubuka bukhoma',

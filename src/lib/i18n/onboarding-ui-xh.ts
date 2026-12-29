@@ -186,6 +186,7 @@ export const xh: Record<UiKey, string> = {
   voiceListeningStop: 'Yeka ukumamela',
   checkMyAnswers: 'Jonga iimpendulo zam',
   terminalStepCounter: '{section}/{sections} · {step}/{steps}',
+  onboardingOverallProgressAria: 'Ukuqalisa: {description}, {percent} ipesenti igqityiwe',
   terminalPreviewOpen: 'Jonga',
   terminalPreviewClose: 'Vala',
   terminalPreviewTitle: 'Ukujonga bukhoma',
