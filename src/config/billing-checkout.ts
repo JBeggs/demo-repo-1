@@ -74,8 +74,3 @@ export type PlanCheckoutRequestBody = {
   interval: BillingInterval;
   domain?: PlanCheckoutDomainPayload;
 };
-
-export type PlanCheckoutQuoteFields = {
-  plan_recurring_zar?: number;
-  setup_fee_zar?: number;
-};

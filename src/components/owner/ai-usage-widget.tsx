@@ -12,6 +12,7 @@ import {
   SETUP_FEE_ZAR,
   planCheckoutPriceBreakdown,
 } from '@/config/billing-checkout';
+import { assertPlanCheckoutQuoteMatchesExpected } from '@/lib/billing/plan-checkout-quote';
 import { formatZarAmount } from '@/config/zar-format';
 import { type BillingInterval, planCheckoutEligible } from '@/config/billing-checkout';
 import { PlanBillingIntervalToggle } from '@/components/billing/plan-billing-interval-toggle';
@@ -75,22 +76,14 @@ export function AiUsageWidget() {
         planId,
         interval: billingInterval,
       });
-      if (
-        typeof result.plan_recurring_zar === 'number' &&
-        result.plan_recurring_zar !== expected.plan_recurring_zar
-      ) {
-        throw new Error(
-          `Backend returned ${result.plan_recurring_zar} for recurring plan price; expected ${expected.plan_recurring_zar}.`
-        );
-      }
-      if (
-        typeof result.setup_fee_zar === 'number' &&
-        result.setup_fee_zar !== expected.setup_fee_zar
-      ) {
-        throw new Error(
-          `Backend returned ${result.setup_fee_zar} for setup fee; expected ${expected.setup_fee_zar}.`
-        );
-      }
+      assertPlanCheckoutQuoteMatchesExpected(
+        {
+          plan_amount_zar: result.plan_amount_zar,
+          setup_fee_zar: result.setup_fee_zar,
+          setup_fee_already_paid: result.setup_fee_already_paid,
+        },
+        expected
+      );
       window.location.href = result.redirect_url;
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'Plan checkout failed');

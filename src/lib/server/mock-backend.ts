@@ -1096,8 +1096,9 @@ export const mockBackend = {
       ok: true,
       redirect_url: withCheckout,
       checkout_id,
-      plan_recurring_zar: quote.plan_recurring_zar,
+      plan_amount_zar: quote.plan_recurring_zar,
       setup_fee_zar: quote.setup_fee_zar,
+      setup_fee_already_paid: false,
     };
   },
 

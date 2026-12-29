@@ -1,8 +1,10 @@
 import type { AiPlanId } from '@/config/ai-allowances';
+import { type BillingInterval, planCheckoutPriceBreakdown } from '@/config/billing-checkout';
 import {
-  type BillingInterval,
-  planCheckoutPriceBreakdown,
-} from '@/config/billing-checkout';
+  parsePlanCheckoutQuoteFields,
+  type PlanCheckoutQuoteFromBackend,
+  validatePlanCheckoutQuoteAgainstExpected,
+} from '@/lib/billing/plan-checkout-quote';
 import { parseBackendErrorResponse } from './backend-api-error';
 import { mockApiEnabled, mockBackend } from './mock-backend';
 import { ownerFetch, type OwnerAiAuth } from './ai-usage-backend';
@@ -27,8 +29,9 @@ export type PlanCheckoutSuccess = {
   ok: true;
   redirect_url: string;
   checkout_id: string;
-  plan_recurring_zar: number;
+  plan_amount_zar: number;
   setup_fee_zar: number;
+  setup_fee_already_paid: boolean;
 };
 
 export type PlanCheckoutFailure = {
@@ -74,8 +77,9 @@ export async function backendPlanCheckout(
   const data = (await res.json().catch(() => ({}))) as {
     redirect_url?: string;
     checkout_id?: string;
-    plan_recurring_zar?: number;
+    plan_amount_zar?: number;
     setup_fee_zar?: number;
+    setup_fee_already_paid?: boolean;
     error?: string;
     detail?: string;
   };
@@ -92,17 +96,30 @@ export async function backendPlanCheckout(
       error: 'Checkout response missing redirect_url or checkout_id',
     };
   }
-  const quote = planCheckoutPriceBreakdown(input.planId, input.interval);
-  const plan_recurring_zar =
-    typeof data.plan_recurring_zar === 'number' ? data.plan_recurring_zar : quote.plan_recurring_zar;
-  const setup_fee_zar =
-    typeof data.setup_fee_zar === 'number' ? data.setup_fee_zar : quote.setup_fee_zar;
+  const parsed = parsePlanCheckoutQuoteFields(data);
+  if (!parsed.ok) {
+    return { ok: false, status: 502, error: parsed.error };
+  }
+  const expected = planCheckoutPriceBreakdown(input.planId, input.interval);
+  const mismatch = validatePlanCheckoutQuoteAgainstExpected(parsed.quote, expected);
+  if (mismatch) {
+    return { ok: false, status: 502, error: mismatch };
+  }
+  return checkoutSuccessFromQuote(redirect, checkout_id, parsed.quote);
+}
+
+function checkoutSuccessFromQuote(
+  redirect_url: string,
+  checkout_id: string,
+  quote: PlanCheckoutQuoteFromBackend
+): PlanCheckoutSuccess {
   return {
     ok: true,
-    redirect_url: redirect,
+    redirect_url,
     checkout_id,
-    plan_recurring_zar,
-    setup_fee_zar,
+    plan_amount_zar: quote.plan_amount_zar,
+    setup_fee_zar: quote.setup_fee_zar,
+    setup_fee_already_paid: quote.setup_fee_already_paid,
   };
 }
 
