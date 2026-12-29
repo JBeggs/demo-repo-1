@@ -19,6 +19,8 @@ import { launchCursorBuild } from '@/lib/server/cursor-build-launch';
 import { showDebugErrorsEnabled } from '@/lib/server/show-debug-errors';
 import type { SiteBlueprint } from '@/lib/server/site-clone-analyzer';
 import { buildClonePrompt } from '@/lib/server/site-clone-launch-prompt';
+import { readRawSiteConfigJson } from '@/lib/server/load-site-config';
+import { resolveIncludeSourceContentInClonePrompt } from '@/lib/server/site-clone-site-content';
 
 export const maxDuration = 60;
 
@@ -50,12 +52,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const prompt = buildClonePrompt(
-      body.blueprint,
-      body.ownerNotes?.trim() ?? '',
-      owner.companyId,
-      companySlug
-    );
+    const ownerNotes = body.ownerNotes?.trim() ?? '';
+    const siteConfigOnDisk = await readRawSiteConfigJson();
+    const includeSourceContent = resolveIncludeSourceContentInClonePrompt({
+      siteConfig: siteConfigOnDisk,
+      ownerNotes,
+    });
+
+    const prompt = buildClonePrompt(body.blueprint, ownerNotes, owner.companyId, companySlug, {
+      includeSourceContent,
+    });
 
     const result = await launchCursorBuild({
       prompt,
@@ -69,6 +75,7 @@ export async function POST(request: Request) {
       status: result.status ?? 'queued',
       prUrl: result.prUrl ?? '',
       modelUsed: result.modelUsed,
+      includeSourceContent,
     });
   } catch (err) {
     if (err instanceof PublishAuthError) {

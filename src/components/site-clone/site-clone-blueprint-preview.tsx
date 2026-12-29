@@ -12,7 +12,14 @@ function BlueprintRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function SiteCloneBlueprintPreview({ blueprint }: { blueprint: SiteBlueprint }) {
+export function SiteCloneBlueprintPreview({
+  blueprint,
+  omitSourceCopy = false,
+}: {
+  blueprint: SiteBlueprint;
+  /** When true, hide scraped body copy and contact (visual/structure reference only). */
+  omitSourceCopy?: boolean;
+}) {
   const pageCount = blueprint.pages?.length ?? 0;
 
   return (
@@ -20,8 +27,12 @@ export function SiteCloneBlueprintPreview({ blueprint }: { blueprint: SiteBluepr
       className="min-w-0 space-y-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4"
       data-testid="site-clone-blueprint-preview"
     >
-      <BlueprintRow label="Title" value={blueprint.title} />
-      <BlueprintRow label="Description" value={blueprint.metaDescription} />
+      {!omitSourceCopy && (
+        <>
+          <BlueprintRow label="Title" value={blueprint.title} />
+          <BlueprintRow label="Description" value={blueprint.metaDescription} />
+        </>
+      )}
 
       {pageCount > 0 && (
         <div className="min-w-0 text-sm">
@@ -86,16 +97,17 @@ export function SiteCloneBlueprintPreview({ blueprint }: { blueprint: SiteBluepr
         </div>
       )}
 
-      {blueprint.pages?.[0]?.bodyText && (
+      {!omitSourceCopy && blueprint.pages?.[0]?.bodyText && (
         <div className="min-w-0 text-sm">
           <span className="font-medium text-[var(--foreground)]">Home content preview:</span>
           <p className="mt-1 line-clamp-4 text-[var(--muted)]">{blueprint.pages[0].bodyText}</p>
         </div>
       )}
 
-      {(blueprint.contactInfo.emails.length > 0 ||
-        blueprint.contactInfo.phones.length > 0 ||
-        blueprint.contactInfo.socialLinks.length > 0) && (
+      {!omitSourceCopy &&
+        (blueprint.contactInfo.emails.length > 0 ||
+          blueprint.contactInfo.phones.length > 0 ||
+          blueprint.contactInfo.socialLinks.length > 0) && (
         <div className="min-w-0 space-y-1 text-sm">
           <p className="font-medium text-[var(--foreground)]">Contact detected</p>
           {blueprint.contactInfo.emails.length > 0 && (
