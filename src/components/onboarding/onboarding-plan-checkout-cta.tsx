@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import type { OnboardingState } from '@/lib/onboarding/types';
 import type { AiPlanId } from '@/config/ai-allowances';
-import { planCheckoutEligible } from '@/config/billing-checkout';
+import { planCheckoutEligible, planCheckoutPriceBreakdown } from '@/config/billing-checkout';
+import { assertPlanCheckoutQuoteMatchesExpected } from '@/lib/billing/plan-checkout-quote';
 import { formatPlanPriceLine, planPublicLabelLocalized } from '@/config/plan-display';
+import { PlanCheckoutPriceBreakdown } from '@/components/billing/plan-checkout-price-breakdown';
 import { hostLabelForPlanCheckout } from '@/lib/billing/plan-checkout-domain';
 import { PlanBillingIntervalToggle } from '@/components/billing/plan-billing-interval-toggle';
 import { startOwnerPlanCheckout } from '@/lib/client/plan-checkout-client';
@@ -58,6 +60,7 @@ export function OnboardingPlanCheckoutCta({
           lang={scripted}
         />
       </div>
+      <PlanCheckoutPriceBreakdown planId={planId} interval={interval} lang={lang} />
       <p className="text-xs text-[var(--muted)]">
         {uiString(scripted, 'planCheckoutYocoHint').replace(
           '{plan}',
@@ -78,8 +81,17 @@ export function OnboardingPlanCheckoutCta({
           setBusy(true);
           setError(null);
           void startOwnerPlanCheckout({ planId, interval, domain })
-            .then(({ redirect_url }) => {
-              window.location.href = redirect_url;
+            .then((result) => {
+              const expected = planCheckoutPriceBreakdown(planId, interval);
+              assertPlanCheckoutQuoteMatchesExpected(
+                {
+                  plan_amount_zar: result.plan_amount_zar,
+                  setup_fee_zar: result.setup_fee_zar,
+                  setup_fee_already_paid: result.setup_fee_already_paid,
+                },
+                expected
+              );
+              window.location.href = result.redirect_url;
             })
             .catch((e) => {
               setError(e instanceof Error ? e.message : 'Checkout failed');

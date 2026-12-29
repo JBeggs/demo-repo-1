@@ -146,7 +146,7 @@ export const xh: Record<UiKey, string> = {
   planUpgradeStay: 'Gcina iplani yam yangoku',
   planCheckoutTitle: 'Hlawula i-{plan} nge-Yoco card checkout',
   planCheckoutYocoHint:
-    'Uya kugqiba intlawulo ku-Yoco checkout ekhuselekileyo. Xa intlawulo iphumelela sisebenzisa i-{plan} kwi-akhawunti yakho.',
+    'Uya kugqiba intlawulo ku-Yoco checkout ekhuselekileyo. Isishwankathelo esingasentla sibonisa ixabiso leplani eliphindaphindwayo nemirhumo yokuseta kanye. Xa intlawulo iphumelela sisebenzisa i-{plan} kwi-akhawunti yakho.',
   planCheckoutPayButton: 'Hlawula nge-Yoco',
   planCheckoutNeedAccount:
     'Gcina i-imeyili nepaswedi yomnini kwi-Account tab ngaphambi kohlawulo.',

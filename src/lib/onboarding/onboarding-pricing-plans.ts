@@ -39,7 +39,7 @@ export function buildOnboardingPricingPlanCards(
     return {
       id,
       title: pricingPlanTitle(lang, id, features.priceZarMonthly, allowance.label, interval),
-      lines: pricingPlanCardLines(lang, id, features, allowance.monthlyEdits),
+      lines: pricingPlanCardLines(lang, id, features, allowance.monthlyEdits, interval),
     };
   });
   return { lead: pricingPlansLead(lang), plans };

@@ -33,13 +33,20 @@ import { uiString } from '@/lib/i18n/onboarding-ui';
 import { LANGUAGE_OPTIONS } from '@/lib/i18n/onboarding-languages';
 import { SCRIPTED_CHAT_LANG_CODES, type ScriptedChatLang } from '@/lib/i18n/scripted-chat-lang';
 import { planPublicLabelLocalized } from '@/config/plan-display';
+import {
+  SETUP_FEE_ANNUAL_DISCOUNT_PERCENT,
+  SETUP_FEE_ANNUAL_ZAR,
+  SETUP_FEE_ZAR,
+  type BillingInterval,
+} from '@/config/billing-checkout';
+import { PlanBillingIntervalToggle } from '@/components/billing/plan-billing-interval-toggle';
 import { formatZaCount, formatZarAmount, formatZarMoney } from '@/config/zar-format';
 import {
   HOSTING_FEE_ZAR_ANNUAL,
   HOSTING_FEE_ZAR_MONTHLY,
   WALKTHROUGH_PLAN_IDS,
   walkthroughDomainPriceZarPerYear,
-  walkthroughMonthlyBill,
+  walkthroughBill,
   walkthroughPlanFacts,
   type WalkthroughPlanId,
 } from '@/config/walkthrough-pricing';
@@ -102,6 +109,7 @@ export function FirstVisitWalkthrough({
   }, [lang]);
   const [stepIndex, setStepIndex] = useState(() => WALKTHROUGH_STEPS.indexOf(initialStep));
   const [plan, setPlan] = useState<WalkthroughPlanId>('free');
+  const [billingInterval, setBillingInterval] = useState<BillingInterval>('monthly');
   const [businessName, setBusinessName] = useState('');
   const headingRef = useRef<HTMLHeadingElement>(null);
   const movedRef = useRef(false);
@@ -274,6 +282,8 @@ export function FirstVisitWalkthrough({
               lang={lang}
               plan={plan}
               onPlan={setPlan}
+              billingInterval={billingInterval}
+              onBillingIntervalChange={setBillingInterval}
               businessName={businessName}
               onBusinessName={setBusinessName}
               headingRef={headingRef}
@@ -383,6 +393,8 @@ function PricingStep({
   lang,
   plan,
   onPlan,
+  billingInterval,
+  onBillingIntervalChange,
   businessName,
   onBusinessName,
   headingRef,
@@ -390,13 +402,17 @@ function PricingStep({
   lang: ScriptedChatLang;
   plan: WalkthroughPlanId;
   onPlan: (p: WalkthroughPlanId) => void;
+  billingInterval: BillingInterval;
+  onBillingIntervalChange: (interval: BillingInterval) => void;
   businessName: string;
   onBusinessName: (v: string) => void;
   headingRef: RefObject<HTMLHeadingElement | null>;
 }) {
   const t = (key: WalkthroughKey, params?: Record<string, string | number>) => wtString(lang, key, params);
-  const bill = walkthroughMonthlyBill(plan);
+  const bill = walkthroughBill(plan, billingInterval);
   const planLabel = planPublicLabelLocalized(plan, lang);
+  const recurringTotal =
+    billingInterval === 'annual' ? bill.totalRecurringAnnualZar : bill.totalRecurringMonthlyZar;
   return (
     <div className="min-w-0">
       <StepHeading kicker={t('s3Kicker')} title={t('s3Title')} headingRef={headingRef} />
@@ -406,10 +422,22 @@ function PricingStep({
           hostingYear: formatZarAmount(HOSTING_FEE_ZAR_ANNUAL),
         })}
       </p>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">{t('s3Sub')}</p>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
+        {t('s3Sub', {
+          setupMonthly: formatZarAmount(SETUP_FEE_ZAR),
+          setupAnnual: formatZarAmount(SETUP_FEE_ANNUAL_ZAR),
+          discount: SETUP_FEE_ANNUAL_DISCOUNT_PERCENT,
+        })}
+      </p>
 
       <div className="mt-5 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
+          <PlanBillingIntervalToggle
+            value={billingInterval}
+            onChange={onBillingIntervalChange}
+            lang={lang}
+            className="max-w-md"
+          />
           <fieldset className="min-w-0">
             <legend className="mb-2 text-sm font-semibold text-[var(--foreground)]">{t('s3PlanLegend')}</legend>
             <div className="grid grid-cols-2 gap-2">
@@ -489,7 +517,9 @@ function PricingStep({
             <dl className="mt-3 space-y-1.5 text-sm">
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="min-w-0 text-[var(--muted)]">{t('billPlan', { plan: planLabel })}</dt>
-                <dd className="shrink-0 font-medium text-[var(--foreground)]">{formatZarAmount(bill.planMonthlyZar)}</dd>
+                <dd className="shrink-0 font-medium text-[var(--foreground)]">
+                  {formatZarAmount(bill.planRecurringZar)}
+                </dd>
               </div>
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="min-w-0 text-[var(--muted)]">{t('billHosting')}</dt>
@@ -497,16 +527,34 @@ function PricingStep({
                   {bill.hostingMonthlyZar ? formatZarAmount(bill.hostingMonthlyZar) : t('billIncluded')}
                 </dd>
               </div>
+              <div
+                className="flex items-baseline justify-between gap-3"
+                data-testid="walkthrough-bill-setup-fee"
+              >
+                <dt className="min-w-0 text-[var(--muted)]">
+                  {t('billSetupFee')}
+                  {billingInterval === 'annual' && bill.setupFeeOnceOffZar > 0
+                    ? ` ${t('billSetupFeeAnnualNote', { discount: SETUP_FEE_ANNUAL_DISCOUNT_PERCENT })}`
+                    : ''}
+                </dt>
+                <dd className="shrink-0 font-medium text-[var(--foreground)]">
+                  {formatZarAmount(bill.setupFeeOnceOffZar)}
+                </dd>
+              </div>
               <div className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-2">
-                <dt className="min-w-0 font-semibold text-[var(--foreground)]">{t('billTotal')}</dt>
+                <dt className="min-w-0 font-semibold text-[var(--foreground)]">
+                  {billingInterval === 'annual' ? t('billTotalAnnual') : t('billTotal')}
+                </dt>
                 <dd className="shrink-0 text-base font-bold text-[var(--foreground)]" data-testid="walkthrough-bill-total">
-                  {formatZarAmount(bill.totalMonthlyZar)}
+                  {formatZarAmount(recurringTotal)}
                 </dd>
               </div>
             </dl>
-            <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
-              {t('billYear', { price: formatZarAmount(bill.totalAnnualZar) })}
-            </p>
+            {billingInterval === 'monthly' ? (
+              <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
+                {t('billYear', { price: formatZarAmount(bill.totalRecurringAnnualZar) })}
+              </p>
+            ) : null}
             <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
               {t('billDomain', {
                 price: formatZarMoney(walkthroughDomainPriceZarPerYear()),
