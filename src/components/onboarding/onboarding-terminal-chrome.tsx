@@ -1,7 +1,8 @@
 'use client';
 
+import { OnboardingOverallProgressBar } from '@/components/onboarding/onboarding-overall-progress-bar';
 import { ThemeToggle } from '@/components/theme/theme-toggle';
-import { onboardingProgressForPhase } from '@/lib/onboarding/onboarding-progress';
+import { onboardingOverallProgress } from '@/lib/onboarding/onboarding-progress';
 import type { OnboardingState } from '@/lib/onboarding/types';
 import { uiString } from '@/lib/i18n/onboarding-ui';
 import { Button } from '@/components/ui/button';
@@ -24,26 +25,32 @@ export function OnboardingTerminalChrome({
   onPreviewToggle: () => void;
   onChatToggle: () => void;
 }) {
-  const { sectionIndex, sectionTotal, stepInSection, stepsInSection } =
-    onboardingProgressForPhase(state, language);
+  const { percent, description, ariaLabel } = onboardingOverallProgress(state, language);
 
   return (
     <header
       className={cn(
-        'pointer-events-none absolute inset-x-0 top-0 z-20 flex min-w-0 max-w-full flex-wrap items-start justify-between gap-x-1 gap-y-1 p-2 sm:gap-2 sm:p-4',
+        'pointer-events-none absolute inset-x-0 top-0 z-20 flex min-w-0 max-w-full flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-2 sm:gap-3 sm:p-4',
         compact && 'p-2'
       )}
     >
-      <p
-        className="pointer-events-auto min-w-0 max-w-full flex-1 text-[10px] uppercase leading-tight tracking-widest text-[var(--terminal-muted)] [overflow-wrap:anywhere] sm:max-w-[min(100%,14rem)] sm:text-[11px]"
+      <div
+        className="pointer-events-auto flex min-w-0 max-w-full flex-1 flex-col gap-1 sm:max-w-[min(100%,18rem)]"
         data-testid="onboarding-terminal-step-counter"
       >
-        {uiString(language, 'terminalStepCounter')
-          .replace('{section}', String(sectionIndex))
-          .replace('{sections}', String(sectionTotal))
-          .replace('{step}', String(stepInSection))
-          .replace('{steps}', String(stepsInSection))}
-      </p>
+        <p
+          className="min-w-0 text-[10px] font-medium normal-case leading-snug tracking-normal text-[var(--terminal-fg)] [overflow-wrap:anywhere] sm:text-[11px]"
+          data-testid="onboarding-terminal-progress-description"
+        >
+          {description}
+        </p>
+        <OnboardingOverallProgressBar
+          percent={percent}
+          ariaLabel={ariaLabel}
+          variant="terminal"
+          className="max-w-full"
+        />
+      </div>
       <div className="pointer-events-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1 sm:gap-2">
         <Button
           type="button"

@@ -1,3 +1,4 @@
+import { uiString } from '@/lib/i18n/onboarding-ui';
 import type { OnboardingPhase, OnboardingState } from './types';
 import { isNewsSite } from './onboarding-news';
 import {
@@ -87,7 +88,85 @@ function sectionsForState(state: OnboardingState): OnboardingProgressSection[] {
   });
 }
 
+const ACCOUNT_PHASES = new Set<OnboardingPhase>([
+  'language',
+  'choose_plan',
+  'account_email',
+  'social_confirm',
+  'account_names',
+  'account_password',
+]);
+
+function usesSocialAccountPath(state: OnboardingState): boolean {
+  return (
+    state.authMode === 'social' ||
+    Boolean(state.socialAuthConfirmed) ||
+    Boolean(state.socialProfilePending) ||
+    state.phase === 'social_confirm'
+  );
+}
+
+function accountNameStepsTotal(state: OnboardingState): number {
+  if (state.ownerEmailUseExistingAccount && state.authMode !== 'social') {
+    return 0;
+  }
+  if (usesSocialAccountPath(state)) {
+    let steps = 0;
+    if (!state.firstName?.trim()) steps += 1;
+    if (!state.lastName?.trim()) steps += 1;
+    return steps;
+  }
+  return 2;
+}
+
+function accountPasswordStepsTotal(state: OnboardingState): number {
+  return usesSocialAccountPath(state) ? 0 : 1;
+}
+
+function accountStepsTotal(state: OnboardingState): number {
+  return (
+    3 +
+    (usesSocialAccountPath(state) ? 1 : 0) +
+    accountNameStepsTotal(state) +
+    accountPasswordStepsTotal(state)
+  );
+}
+
+function accountStepPosition(state: OnboardingState): number {
+  const phase = state.phase;
+  if (!ACCOUNT_PHASES.has(phase)) {
+    return accountStepsTotal(state);
+  }
+  if (phase === 'language') return 1;
+  if (phase === 'choose_plan') return 2;
+  if (phase === 'account_email') return 3;
+
+  const social = usesSocialAccountPath(state);
+  let at = 3;
+  if (social) {
+    if (phase === 'social_confirm') return at + 1;
+    at += 1;
+    const names = accountNameStepsTotal(state);
+    if (phase === 'account_names') {
+      if (names === 0) return at + 1;
+      if (!state.firstName?.trim()) return at + 1;
+      return at + 2;
+    }
+    return at + names;
+  }
+
+  const names = accountNameStepsTotal(state);
+  if (phase === 'account_names') {
+    if (names === 0) return at + 1;
+    if (!state.firstName?.trim()) return at + 1;
+    return at + 2;
+  }
+  if (phase === 'account_password') return at + names + 1;
+  return 1;
+}
+
 function stepsInSection(state: OnboardingState, section: OnboardingProgressSection): number {
+  if (section.id === 'account') return accountStepsTotal(state);
   if (section.id === 'business' && section.phases.includes('business_context')) {
     const newsExtra =
       (isNewsSite(state) ? 3 : 0) +
@@ -95,12 +174,15 @@ function stepsInSection(state: OnboardingState, section: OnboardingProgressSecti
     return newsExtra + CONTEXT_FIELD_ORDER.length;
   }
   if (section.id === 'pages') return PAGE_CONTENT_ORDER.length;
-  if (section.id === 'review') return 1;
+  if (section.id === 'review') return section.phases.length;
   return section.phases.length;
 }
 
 function stepInSection(state: OnboardingState, section: OnboardingProgressSection): number {
   const phase = state.phase;
+  if (section.id === 'account') {
+    return Math.min(accountStepPosition(state), accountStepsTotal(state));
+  }
   if (section.id === 'business') {
     if (phase === 'company_name') return 1;
     if (phase === 'what_you_sell') return 2;
@@ -187,4 +269,41 @@ export function onboardingProgressForPhase(
     stepInSection: stepInSec,
     stepsInSection: stepsInSec,
   };
+}
+
+export function onboardingOverallProgress(
+  state: OnboardingState,
+  language?: string
+): {
+  percent: number;
+  description: string;
+  ariaLabel: string;
+} {
+  const sections = sectionsForState(state);
+  const phaseProgress = onboardingProgressForPhase(state, language);
+  const activeIndex = Math.max(0, phaseProgress.sectionIndex - 1);
+  const active = sections[activeIndex] ?? sections[0];
+
+  let totalSteps = 0;
+  let completedBefore = 0;
+  for (let i = 0; i < sections.length; i += 1) {
+    const steps = stepsInSection(state, sections[i]);
+    totalSteps += steps;
+    if (i < activeIndex) completedBefore += steps;
+  }
+
+  const currentStep = stepInSection(state, active);
+  const weighted = completedBefore + currentStep;
+  const percent = Math.min(
+    100,
+    Math.max(0, Math.round((weighted / Math.max(totalSteps, 1)) * 100))
+  );
+
+  const lang = language ?? state.chatLanguage ?? 'en';
+  const description = phaseProgress.sectionLabel;
+  const ariaLabel = uiString(lang, 'onboardingOverallProgressAria')
+    .replace('{description}', description)
+    .replace('{percent}', String(percent));
+
+  return { percent, description, ariaLabel };
 }

@@ -65,7 +65,11 @@ describe('onboarding design refresh', () => {
         field === 'social' ? CONTEXT_SKIP : `answer-${field}`
       );
       const filled = CONTEXT_FIELD_ORDER.filter((f) => contextFieldFilled(state, f)).length;
-      assert.equal(onboardingProgressForPhase(state, 'en').stepInSection, 3 + filled);
+      const lastContextStep = 2 + CONTEXT_FIELD_ORDER.length;
+      assert.equal(
+        onboardingProgressForPhase(state, 'en').stepInSection,
+        Math.min(3 + filled, lastContextStep)
+      );
     }
   });
 

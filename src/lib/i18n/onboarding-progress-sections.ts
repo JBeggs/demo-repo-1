@@ -3,16 +3,16 @@ import { asScriptedChatLang, type ScriptedChatLang } from './scripted-chat-lang'
 
 const LABELS: Record<ProgressSectionId, Record<ScriptedChatLang, string>> = {
   account: {
-    en: 'Account',
-    af: 'Rekening',
-    zu: 'I-akhawunti',
-    xh: 'Iakhawunti',
+    en: 'Account setup',
+    af: 'Rekeningopstelling',
+    zu: 'Ukusetha i-akhawunti',
+    xh: 'Ukumisela iakhawunti',
   },
   business: {
-    en: 'Business',
-    af: 'Besigheid',
-    zu: 'Ibhizinisi',
-    xh: 'Ishishini',
+    en: 'Your business',
+    af: 'Jou besigheid',
+    zu: 'Ibhizinisi lakho',
+    xh: 'Ishishini lakho',
   },
   location: {
     en: 'Location & contact',
