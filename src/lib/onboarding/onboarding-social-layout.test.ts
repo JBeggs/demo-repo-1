@@ -39,4 +39,13 @@ describe('social onboarding narrow layout', () => {
     assert.ok(providersInStage > emailStageStart);
     assert.ok(stageClose > providersInStage);
   });
+
+  it('hides social provider buttons during social profile edit mode', () => {
+    const wizard = read('src/components/onboarding/onboarding-terminal-wizard-view.tsx');
+    assert.ok(wizard.includes('!state.socialProfileEditMode'));
+    assert.ok(wizard.includes('<OnboardingSocialProviders'));
+    const guardIdx = wizard.indexOf('!state.socialProfileEditMode');
+    const providersIdx = wizard.indexOf('<OnboardingSocialProviders', guardIdx);
+    assert.ok(providersIdx > guardIdx);
+  });
 });

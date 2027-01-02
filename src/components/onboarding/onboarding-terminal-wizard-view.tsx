@@ -487,13 +487,15 @@ export function OnboardingTerminalWizardView(props: TerminalWizardViewProps) {
             prompt={displayPrompt || '…'}
             compact={terminalCompact}
           >
-            <OnboardingSocialProviders
-              language={chatLang}
-              state={state}
-              messages={messages}
-              screen={screen}
-              disabled={loading || launching || brandImageBusy}
-            />
+            {!state.socialProfileEditMode ? (
+              <OnboardingSocialProviders
+                language={chatLang}
+                state={state}
+                messages={messages}
+                screen={screen}
+                disabled={loading || launching || brandImageBusy}
+              />
+            ) : null}
             <OnboardingTerminalPrompt
               embedded
               prompt={displayPrompt || '…'}
