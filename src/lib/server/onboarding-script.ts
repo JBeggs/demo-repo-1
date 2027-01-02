@@ -1422,7 +1422,6 @@ export function runScriptedOnboardingTurn(
       const langCode = scriptedLang(next);
       if (!next.brandingStep) next.brandingStep = 'logo_intro';
       const step = next.brandingStep;
-      let pricingNote = '';
 
       if (rawInput && isBrandColorProtocolMessage(rawInput)) {
         return {
