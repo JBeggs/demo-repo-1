@@ -49,11 +49,43 @@ function unsealPayload<T>(value: string | undefined): T | null {
   }
 }
 
+function appServedOverHttps(): boolean {
+  if (process.env.NODE_ENV === 'production') return true;
+  if (process.env.VERCEL === '1' || process.env.VERCEL_ENV) return true;
+  const origin =
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    '';
+  return origin.startsWith('https://');
+}
+
+/** Pending OAuth cookie must use SameSite=None on HTTPS for Apple form_post callbacks. */
+export function socialOAuthPendingCookieAttributes(): {
+  sameSite: 'lax' | 'none';
+  secure: boolean;
+} {
+  if (appServedOverHttps()) {
+    return { sameSite: 'none', secure: true };
+  }
+  return { sameSite: 'lax', secure: false };
+}
+
 function baseCookieOptions(maxAgeSec: number) {
   return {
     httpOnly: true,
     sameSite: 'lax' as const,
     secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: maxAgeSec,
+  };
+}
+
+function oauthPendingCookieOptions(maxAgeSec: number) {
+  const { sameSite, secure } = socialOAuthPendingCookieAttributes();
+  return {
+    httpOnly: true,
+    sameSite,
+    secure,
     path: '/',
     maxAge: maxAgeSec,
   };
@@ -72,11 +104,15 @@ export function writeSocialOAuthCookie(
     exp: Date.now() + OAUTH_TTL_MS,
   } satisfies SocialOAuthPendingCookie);
   if (!sealed) return;
-  response.cookies.set(SOCIAL_OAUTH_COOKIE, sealed, baseCookieOptions(OAUTH_TTL_MS / 1000));
+  response.cookies.set(
+    SOCIAL_OAUTH_COOKIE,
+    sealed,
+    oauthPendingCookieOptions(OAUTH_TTL_MS / 1000)
+  );
 }
 
 export function clearSocialOAuthCookie(response: NextResponse): void {
-  response.cookies.set(SOCIAL_OAUTH_COOKIE, '', { ...baseCookieOptions(0), maxAge: 0 });
+  response.cookies.set(SOCIAL_OAUTH_COOKIE, '', { ...oauthPendingCookieOptions(0), maxAge: 0 });
 }
 
 export function readSocialOAuthCookie(

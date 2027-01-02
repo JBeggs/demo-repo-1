@@ -61,6 +61,10 @@ describe('onboarding social flow', () => {
     const edited = applySocialConfirmEdit(state);
     assert.equal(edited.phase, 'account_names');
     assert.equal(edited.authMode, 'social');
+    assert.equal(edited.socialProfileEditMode, true);
+    assert.equal(edited.socialEditPhase, 'first_name');
+    assert.equal(edited.socialEditOriginalEmail, 'sam@example.com');
+    assert.equal(edited.socialAuthConfirmed, true);
   });
 
   it('changing email away from social clears auth mode', () => {

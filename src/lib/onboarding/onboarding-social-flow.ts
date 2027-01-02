@@ -44,10 +44,24 @@ export function applySocialConfirmYes(state: OnboardingState): OnboardingState {
 export function applySocialConfirmEdit(state: OnboardingState): OnboardingState {
   return {
     ...state,
-    socialProfilePending: true,
-    socialAuthConfirmed: false,
+    socialProfilePending: false,
+    socialAuthConfirmed: true,
+    socialProfileEditMode: true,
+    socialEditPhase: 'first_name',
+    socialEditOriginalEmail: state.email,
     authMode: 'social',
     phase: 'account_names',
+  };
+}
+
+export function clearSocialProfileEditMode(state: OnboardingState): OnboardingState {
+  return {
+    ...state,
+    socialProfileEditMode: undefined,
+    socialEditPhase: undefined,
+    socialEditOriginalEmail: undefined,
+    socialProfilePending: false,
+    socialAuthConfirmed: true,
   };
 }
 
