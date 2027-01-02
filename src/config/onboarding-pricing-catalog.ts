@@ -5,6 +5,7 @@ import {
   getCreditPack,
 } from './ai-allowances';
 import { PLAN_FEATURES } from './plan-features';
+import { SETUP_FEE_ZAR, setupFeeZarForPlan } from './billing-checkout';
 import { SITE_RESET_PRICING_COPY } from './site-reset';
 import { newsPlanGentleMention } from '@/lib/i18n/onboarding-pricing-copy';
 import { customDomainPlanIncludesNote } from '@/lib/i18n/custom-domain-pricing-copy';
@@ -39,8 +40,14 @@ export type PricingCatalogEntry = {
 
 const planMention = (planId: AiPlanId): string => {
   const plan = AI_PLANS[planId];
-  return `${plan.label} plan — R${plan.priceZar}/month (${plan.monthlyEdits} AI edits/month)`;
+  const setup =
+    setupFeeZarForPlan(planId, 'monthly') > 0
+      ? ` R${setupFeeZarForPlan(planId, 'monthly')} once-off setup fee (R${setupFeeZarForPlan(planId, 'annual')} on annual billing).`
+      : '';
+  return `${plan.label} plan — R${plan.priceZar}/month (${plan.monthlyEdits} AI edits/month).${setup}`;
 };
+
+const paidSetupNote = `Paid plans include a R${SETUP_FEE_ZAR} once-off setup fee (R${setupFeeZarForPlan('start', 'annual')} on annual billing). Free plan has no setup fee.`;
 
 /** Prices and allowances from src/config/ai-allowances.ts only. */
 export const ONBOARDING_PRICING_CATALOG: Record<OnboardingPricingFeatureId, PricingCatalogEntry> = {
@@ -50,7 +57,7 @@ export const ONBOARDING_PRICING_CATALOG: Record<OnboardingPricingFeatureId, Pric
     priceZarMonthly: AI_PLANS.free.priceZar,
     planId: 'free',
     configured: true,
-    gentleMention: `You get ${AI_PLANS.free.monthlyEdits} free AI-assisted edits each month on the Free plan. Paid plans add more (Start R${AI_PLANS.start.priceZar}, Grow R${AI_PLANS.grow.priceZar}, Business R${AI_PLANS.business.priceZar} per month).`,
+    gentleMention: `You get ${AI_PLANS.free.monthlyEdits} free AI-assisted edits each month on the Free plan. Paid plans add more (Start R${AI_PLANS.start.priceZar}, Grow R${AI_PLANS.grow.priceZar}, Business R${AI_PLANS.business.priceZar} per month). ${paidSetupNote}`,
   },
   ai_image_generation: {
     id: 'ai_image_generation',

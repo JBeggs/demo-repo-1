@@ -154,6 +154,7 @@ export type UiKey =
   | 'productsUseDraftDescription'
   | 'checkMyAnswers'
   | 'terminalStepCounter'
+  | 'onboardingOverallProgressAria'
   | 'terminalPreviewOpen'
   | 'terminalPreviewClose'
   | 'terminalPreviewTitle'
@@ -727,7 +728,7 @@ export const ONBOARDING_UI_EN: Record<UiKey, string> = {
   planUpgradeStay: 'Keep my current plan',
   planCheckoutTitle: 'Pay for {plan} with Yoco card checkout',
   planCheckoutYocoHint:
-    'You will complete payment on Yoco’s secure checkout. When payment succeeds we apply {plan} to your account.',
+    'You will complete payment on Yoco’s secure checkout. The summary above shows your recurring plan price and once-off setup fee. When payment succeeds we apply {plan} to your account.',
   planCheckoutPayButton: 'Pay with Yoco',
   planCheckoutNeedAccount:
     'Save your owner email and password in the Account tab before paying.',
@@ -763,6 +764,7 @@ export const ONBOARDING_UI_EN: Record<UiKey, string> = {
   voiceListeningStop: 'Stop listening',
   checkMyAnswers: 'Check my answers',
   terminalStepCounter: '{section}/{sections} · {step}/{steps}',
+  onboardingOverallProgressAria: 'Onboarding: {description}, {percent} percent complete',
   terminalPreviewOpen: 'Preview',
   terminalPreviewClose: 'Close',
   terminalPreviewTitle: 'Live preview',
@@ -1000,7 +1002,7 @@ const af: Record<UiKey, string> = {
   planUpgradeStay: 'Behou my huidige plan',
   planCheckoutTitle: 'Betaal vir {plan} met Yoco-kaartcheckout',
   planCheckoutYocoHint:
-    'Jy voltooi betaling op Yoco se veilige checkout. By sukses pas ons {plan} op jou rekening toe.',
+    'Jy voltooi betaling op Yoco se veilige checkout. Die opsomming hierbo wys jou herhalende planprys en eenmalige opstelfooi. By sukses pas ons {plan} op jou rekening toe.',
   planCheckoutPayButton: 'Betaal met Yoco',
   planCheckoutNeedAccount:
     'Stoor eers jou eienaars-e-pos en wagwoord op die Rekening-oortjie voor betaling.',
@@ -1115,6 +1117,7 @@ const af: Record<UiKey, string> = {
   voiceListeningStop: 'Stop luister',
   checkMyAnswers: 'Gaan jou antwoorde na',
   terminalStepCounter: '{section}/{sections} · {step}/{steps}',
+  onboardingOverallProgressAria: 'Aanboording: {description}, {percent} persent voltooi',
   terminalPreviewOpen: 'Voorskou',
   terminalPreviewClose: 'Maak toe',
   terminalPreviewTitle: 'Lewendige voorskou',
@@ -1351,7 +1354,7 @@ const zu: Record<UiKey, string> = {
   planUpgradeStay: 'Gcina uhlelo lwami lwamanje',
   planCheckoutTitle: 'Khokha i-{plan} nge-Yoco card checkout',
   planCheckoutYocoHint:
-    'Uzokhokha ku-Yoco checkout evikelekile. Uma inkokhelo iphumelela sisebenzisa i-{plan} ku-akhawunti yakho.',
+    'Uzokhokha ku-Yoco checkout evikelekile. Isifinyezo esingenhla sibonisa intengo yohlelo ophindaphindwayo nemali yokusetha eyodwa. Uma inkokhelo iphumelela sisebenzisa i-{plan} ku-akhawunti yakho.',
   planCheckoutPayButton: 'Khokha nge-Yoco',
   planCheckoutNeedAccount:
     'Gcina i-imeyili nephasiwedi yomnikazi ku-Account tab ngaphambi kokukhokha.',
@@ -1466,6 +1469,7 @@ const zu: Record<UiKey, string> = {
   voiceListeningStop: 'Misa ukulalela',
   checkMyAnswers: 'Hlola izimpendulo zami',
   terminalStepCounter: '{section}/{sections} · {step}/{steps}',
+  onboardingOverallProgressAria: 'Ukuqalisa: {description}, {percent} amaphesenti aquketiwe',
   terminalPreviewOpen: 'Ukubuka',
   terminalPreviewClose: 'Vala',
   terminalPreviewTitle: 'Ukubuka bukhoma',

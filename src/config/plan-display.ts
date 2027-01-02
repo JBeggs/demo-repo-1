@@ -1,8 +1,10 @@
 import type { AiPlanId } from './ai-allowances';
 import { AI_PLANS } from './ai-allowances';
 import {
+  SETUP_FEE_ANNUAL_DISCOUNT_PERCENT,
   type BillingInterval,
   planPriceZarForInterval,
+  setupFeeZarForPlan,
 } from './billing-checkout';
 import { formatZarAmount } from './zar-format';
 
@@ -50,4 +52,43 @@ export function formatPlanPriceLine(
   }
   const perMo = { en: '/mo', af: '/maand', zu: '/inyanga', xh: '/inyanga' };
   return `${label}, ${formatted}${perMo[lang]}`;
+}
+
+export function formatSetupFeeOnceOffLine(
+  planId: AiPlanId,
+  interval: BillingInterval,
+  lang: 'en' | 'af' | 'zu' | 'xh' = 'en'
+): string {
+  const zar = setupFeeZarForPlan(planId, interval);
+  const amount = formatZarAmount(zar);
+  const labels: Record<'en' | 'af' | 'zu' | 'xh', string> = {
+    en: 'Once-off setup fee',
+    af: 'Eenmalige opstelfooi',
+    zu: 'Imali yokusetha eyodwa',
+    xh: 'Imirhumo yokuseta kanye',
+  };
+  if (zar === 0) {
+    return `${labels[lang]} — ${amount}`;
+  }
+  if (interval === 'annual') {
+    const discountNote: Record<'en' | 'af' | 'zu' | 'xh', string> = {
+      en: ` (${SETUP_FEE_ANNUAL_DISCOUNT_PERCENT}% off on annual billing)`,
+      af: ` (${SETUP_FEE_ANNUAL_DISCOUNT_PERCENT}% af op jaarfakturering)`,
+      zu: ` (${SETUP_FEE_ANNUAL_DISCOUNT_PERCENT}% isaphulelo ekubhalisweni konyaka)`,
+      xh: ` (${SETUP_FEE_ANNUAL_DISCOUNT_PERCENT}% isaphulelo ekubhalisweni konyaka)`,
+    };
+    return `${labels[lang]} — ${amount}${discountNote[lang]}`;
+  }
+  return `${labels[lang]} — ${amount}`;
+}
+
+export function formatPlanCheckoutSummaryLines(
+  planId: AiPlanId,
+  interval: BillingInterval,
+  lang: 'en' | 'af' | 'zu' | 'xh' = 'en'
+): { recurring: string; setup: string } {
+  return {
+    recurring: formatPlanPriceLine(planId, interval, lang),
+    setup: formatSetupFeeOnceOffLine(planId, interval, lang),
+  };
 }

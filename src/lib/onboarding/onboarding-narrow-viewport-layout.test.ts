@@ -33,6 +33,8 @@ describe('onboarding narrow viewport layout guards', () => {
     const card = read('src/components/onboarding/onboarding-terminal-wizard-view.tsx');
 
     assert.ok(chrome.includes('max-w-full'));
+    assert.ok(chrome.includes('sticky'));
+    assert.ok(chrome.includes('data-testid="onboarding-terminal-chrome"'));
     assert.ok(chrome.includes('[overflow-wrap:anywhere]'));
     assert.ok(stage.includes('[overflow-wrap:anywhere]'));
     assert.ok(card.includes('data-testid="onboarding-chat-card"'));

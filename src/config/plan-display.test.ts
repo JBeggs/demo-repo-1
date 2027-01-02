@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatPlanPriceLine, planPublicLabel } from './plan-display';
+import { formatPlanPriceLine, formatSetupFeeOnceOffLine, planPublicLabel } from './plan-display';
 import { formatZarAmount } from './zar-format';
 
 describe('planPublicLabel', () => {
@@ -14,5 +14,12 @@ describe('planPublicLabel', () => {
     assert.equal(formatZarAmount(449), 'R449');
     assert.match(formatPlanPriceLine('business', 'monthly', 'en'), /R449\/mo/);
     assert.match(formatPlanPriceLine('news', 'monthly', 'en'), /R1 298\/mo/);
+  });
+
+  it('setup fee lines for paid and free plans', () => {
+    assert.match(formatSetupFeeOnceOffLine('free', 'monthly', 'en'), /R0/);
+    assert.match(formatSetupFeeOnceOffLine('start', 'monthly', 'en'), /R1 000/);
+    assert.match(formatSetupFeeOnceOffLine('start', 'annual', 'en'), /R800/);
+    assert.match(formatSetupFeeOnceOffLine('start', 'annual', 'en'), /20%/);
   });
 });

@@ -1,18 +1,19 @@
 import type { ProgressSectionId } from '@/lib/onboarding/onboarding-progress';
+import type { OnboardingPhase } from '@/lib/onboarding/types';
 import { asScriptedChatLang, type ScriptedChatLang } from './scripted-chat-lang';
 
 const LABELS: Record<ProgressSectionId, Record<ScriptedChatLang, string>> = {
   account: {
-    en: 'Account',
-    af: 'Rekening',
-    zu: 'I-akhawunti',
-    xh: 'Iakhawunti',
+    en: 'Account setup',
+    af: 'Rekeningopstelling',
+    zu: 'Ukusetha i-akhawunti',
+    xh: 'Ukumisela iakhawunti',
   },
   business: {
-    en: 'Business',
-    af: 'Besigheid',
-    zu: 'Ibhizinisi',
-    xh: 'Ishishini',
+    en: 'Your business',
+    af: 'Jou besigheid',
+    zu: 'Ibhizinisi lakho',
+    xh: 'Ishishini lakho',
   },
   location: {
     en: 'Location & contact',
@@ -51,6 +52,74 @@ const LABELS: Record<ProgressSectionId, Record<ScriptedChatLang, string>> = {
     xh: 'Uphononongo',
   },
 };
+
+const PHASE_LABELS: Partial<Record<OnboardingPhase, Record<ScriptedChatLang, string>>> = {
+  optional_extras: {
+    en: 'Optional add-ons',
+    af: 'Opsionele byvoegings',
+    zu: 'Izengezo ezikhethwayo',
+    xh: 'Izongezo ezikhethwayo',
+  },
+  feature_consent: {
+    en: 'Optional add-ons',
+    af: 'Opsionele byvoegings',
+    zu: 'Izengezo ezikhethwayo',
+    xh: 'Izongezo ezikhethwayo',
+  },
+  custom_domain_name: {
+    en: 'Custom domain',
+    af: 'Pasgemaakte domein',
+    zu: 'Isizinda sangokwezifiso',
+    xh: 'Isizinda sangokwezifiso',
+  },
+  payments_providers: {
+    en: 'Payment setup',
+    af: 'Betalingopstelling',
+    zu: 'Ukusetha inkokhelo',
+    xh: 'Ukuseta inkokhelo',
+  },
+  calcom_booking_link: {
+    en: 'Booking link',
+    af: 'Besprekingskakel',
+    zu: 'Isixhumanisi sokubhuka',
+    xh: 'Ikhonkci yokubhukisha',
+  },
+  social: {
+    en: 'Social links',
+    af: 'Sosiale skakels',
+    zu: 'Izixhumanisi zenkundla yokuxhumana',
+    xh: 'Iikhonkci zenkqubo yoluntu',
+  },
+  answer_review: {
+    en: 'Answer check',
+    af: 'Antwoord-hersiening',
+    zu: 'Ukuhlola izimpendulo',
+    xh: 'Ukujonga iimpendulo',
+  },
+  open_chat: {
+    en: 'Final questions',
+    af: 'Laaste vrae',
+    zu: 'Imibuzo yokugcina',
+    xh: 'Imibuzo yokugqibela',
+  },
+  review: {
+    en: 'Final review',
+    af: 'Laaste hersiening',
+    zu: 'Ukubuyekeza kokugcina',
+    xh: 'Uphononongo lokugqibela',
+  },
+  complete: {
+    en: 'Complete',
+    af: 'Voltooi',
+    zu: 'Qedile',
+    xh: 'Igqityiwe',
+  },
+};
+
+export function onboardingProgressPhaseLabel(phase: OnboardingPhase, lang?: string): string {
+  const scripted = asScriptedChatLang(lang);
+  return PHASE_LABELS[phase]?.[scripted] ?? onboardingProgressSectionLabel('review', lang);
+}
 
 export function onboardingProgressSectionLabel(
   sectionId: ProgressSectionId,

@@ -266,6 +266,8 @@ test('(W3) 375px terminal step counter stays within viewport', async ({ page }) 
   await expect(page.getByTestId('onboarding-progress-hydrated')).toBeVisible({ timeout: 60_000 });
   const counter = page.getByTestId('onboarding-terminal-step-counter');
   await expect(counter).toBeVisible();
+  await expect(page.getByTestId('onboarding-overall-progress-bar')).toBeVisible();
+  await expect(page.getByTestId('onboarding-terminal-progress-description')).not.toContainText('/');
   const box = await counter.boundingBox();
   expect(box?.width).toBeLessThanOrEqual(375);
 });

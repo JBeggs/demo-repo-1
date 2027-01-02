@@ -15,6 +15,8 @@ describe('onboarding pricing plan cards', () => {
     assert.match(plans[0].title, /Free/i);
     assert.ok(plans[0].lines.some((l) => /vercel\.app/i.test(l)));
     assert.ok(plans[0].lines.some((l) => /Newsletter/i.test(l)));
+    assert.ok(plans[0].lines.some((l) => /setup fee.*R0/i.test(l)));
+    assert.ok(plans[1].lines.some((l) => /setup fee.*R1 000/i.test(l)));
     assert.ok(!plans[2].lines.some((l) => /^Newsletter sign-up$/i.test(l)));
     assert.ok(
       plans[1].lines.some((l) => /custom domain|replaces the free/i.test(l)),

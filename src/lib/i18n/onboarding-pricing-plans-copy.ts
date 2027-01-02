@@ -3,7 +3,7 @@ import type { PlanFeatureSet } from '@/config/plan-features';
 import { AI_PLANS } from '@/config/ai-allowances';
 import type { ScriptedChatLang } from './scripted-chat-lang';
 import { customDomainYearlyPricesPlanLine } from './custom-domain-pricing-copy';
-import { formatPlanPriceLine } from '@/config/plan-display';
+import { formatPlanPriceLine, formatSetupFeeOnceOffLine } from '@/config/plan-display';
 import { formatZaCount, formatZarAmount } from '@/config/zar-format';
 import type { BillingInterval } from '@/config/billing-checkout';
 
@@ -63,7 +63,8 @@ export function pricingPlanCardLines(
   lang: ScriptedChatLang,
   id: AiPlanId,
   f: PlanFeatureSet,
-  monthlyEdits: number
+  monthlyEdits: number,
+  interval: BillingInterval = 'monthly'
 ): string[] {
   const builders: Record<AiPlanId, Record<ScriptedChatLang, string[]>> = {
     free: {
@@ -210,5 +211,6 @@ export function pricingPlanCardLines(
     },
   };
 
-  return builders[id][lang];
+  const lines = builders[id][lang];
+  return [...lines, formatSetupFeeOnceOffLine(id, interval, lang)];
 }
